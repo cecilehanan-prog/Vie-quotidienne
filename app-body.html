@@ -140,6 +140,17 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; mar
 .recipe { background: var(--surface); border-radius: 14px; padding: 10px 12px; margin-top: 8px; }
 .recipe ol { margin: 6px 0 0; padding-left: 20px; font-size: .9rem; }
 .leg.link { text-decoration: none; color: inherit; }
+.tcal { border: 2px solid var(--sec, var(--accent)); border-radius: 16px; padding: 8px; margin: 6px 0 10px; background: var(--surface); }
+.tcal-big { text-align: center; font-weight: 700; font-size: 1.1rem; background: var(--sec, var(--accent)); color: #fff; border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.tcal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-weight: 600; }
+.tcal-nav button { border: 0; background: var(--surface-2); border-radius: 10px; width: 40px; height: 36px; font-size: 1.2rem; color: inherit; }
+.tcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.tcal-grid b { font-size: .75rem; opacity: .7; padding: 2px 0; }
+.tcal-grid button { border: 0; background: var(--surface-2); border-radius: 10px; height: 38px; font-size: 1rem; color: inherit; padding: 0; }
+.tcal-grid button.today { outline: 2px solid var(--sec, var(--accent)); }
+.tcal-grid button.sel { background: var(--sec, var(--accent)); color: #fff; font-weight: 700; }
+.tcal-grid button:disabled { opacity: .3; }
+.tcal-grid i { display: block; }
 .go-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .go-row input { flex: 1; min-width: 0; font-size: 1.05rem; padding: 10px 12px; }
 .go-ic { font-size: 1.1rem; width: 1.4rem; text-align: center; }
@@ -934,7 +945,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
         <p class="small muted">Tes rendez-vous loin de Tarare et Lyon (dans ton agenda) sont surveillés tout seuls. Tu peux aussi noter un déplacement ici.</p>
         <form class="inline" id="trip-form">
           <input type="text" id="trip-city" placeholder="Ville (ex. Paris)" required aria-label="Ville" autocomplete="off">
-          <input type="date" id="trip-date" required aria-label="Date">
+          <input type="date" id="trip-plan-date" required aria-label="Date">
           <button class="btn primary" type="submit">Surveiller</button>
         </form>
         <div class="list" id="trip-list"></div>
@@ -1016,9 +1027,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     </article>
     <article class="card" data-sec="trip">
       <h2>✈️ Préparer un voyage</h2>
-      <div class="label">1️⃣ Je réserve où dormir</div>
-      <div class="grid2" id="trip-stay" style="margin:6px 0 12px"></div>
-      <div class="label">2️⃣ Je choisis comment y aller</div>
+      <div class="label">1️⃣ Je choisis comment y aller</div>
       <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="trip-from" value="Tarare" aria-label="Départ"><button class="btn" type="button" id="trip-here" title="Ma position">📍</button></div>
       <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="trip-to" placeholder="Destination (ville ou adresse)" aria-label="Destination"></div>
       <div class="tabs" id="trip-quick"></div>
@@ -1026,12 +1035,15 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
         <div class="seg" role="group" id="trip-when"><button class="btn" type="button" data-arr="0" aria-pressed="true">Partir à</button><button class="btn" type="button" data-arr="1" aria-pressed="false">Arriver à</button></div>
         <input type="time" id="trip-time" aria-label="Heure">
       </div>
-      <div class="go-row"><span class="go-ic">📅</span><input type="date" id="trip-date" aria-label="Jour"></div>
+      <div class="label" style="margin-top:12px">📅 Quel jour ?</div>
+      <div class="tcal" id="trip-cal"></div><input type="hidden" id="trip-date">
       <div class="tabs" role="group" id="trip-mode" aria-label="Mode de transport"><button class="btn" type="button" data-m="best"><span>✨</span>Le mieux</button><button class="btn" type="button" data-m="car"><span>🚗</span>Voiture</button><button class="btn" type="button" data-m="rail"><span>🚆</span>Train</button><button class="btn" type="button" data-m="air"><span>✈️</span>Avion</button></div>
       <button class="btn primary go-btn" type="button" id="trip-go">🔎 Trouver le meilleur trajet</button>
       <p class="small muted" id="trip-msg"></p>
       <div id="trip-res"></div>
       <div id="trip-wx"></div>
+      <div class="label" style="margin-top:16px">2️⃣ Je réserve où dormir</div>
+      <div class="grid2" id="trip-stay" style="margin:6px 0 12px"></div>
       <details>
         <summary>🧳 Ma valise</summary>
         <div class="list" id="pack-list" style="margin-top:10px"></div>
@@ -2556,11 +2568,37 @@ $("#guide-form").addEventListener("submit", e => { e.preventDefault(); loadGuide
 if (window.SpeechRecognition || window.webkitSpeechRecognition) { const gm = $("#guide-mic"); gm.hidden = false; gm.addEventListener("click", () => dictate(gm, t => { t = t.trim().replace(/[.!?]+$/, "").replace(/^(?:visiter|visite de|visite|voyage à|voyage en|à|au|en)\s+/i, ""); $("#guide-q").value = t; loadGuide(t); })); }
 /* ----- trajet calculé par l'appli ----- */
 const QUICK = ["Lyon Part-Dieu", "Lyon Perrache", "Tarare", "Paris"];
+/* Calendrier visuel du voyage : une grille avec les chiffres, la date choisie en grand */
+let tcalMonth = null;
+const tcalISO = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function paintTripCal() {
+  const box = $("#trip-cal"); if (!box) return;
+  const val = $("#trip-date").value || tcalISO(new Date());
+  const sel = new Date(val + "T12:00:00");
+  if (!tcalMonth) tcalMonth = new Date(sel.getFullYear(), sel.getMonth(), 1);
+  const todayIso = tcalISO(new Date());
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const big = el("div", { class: "tcal-big", text: "📅 " + cap(sel.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) });
+  const nav = el("div", { class: "tcal-nav" },
+    el("button", { type: "button", "aria-label": "Mois précédent", text: "‹", onclick: () => { tcalMonth = new Date(tcalMonth.getFullYear(), tcalMonth.getMonth() - 1, 1); paintTripCal(); } }),
+    el("span", { text: cap(tcalMonth.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })) }),
+    el("button", { type: "button", "aria-label": "Mois suivant", text: "›", onclick: () => { tcalMonth = new Date(tcalMonth.getFullYear(), tcalMonth.getMonth() + 1, 1); paintTripCal(); } }));
+  const grid = el("div", { class: "tcal-grid" }, ...["L", "M", "M", "J", "V", "S", "D"].map(x => el("b", { text: x })));
+  const lead = (tcalMonth.getDay() + 6) % 7, days = new Date(tcalMonth.getFullYear(), tcalMonth.getMonth() + 1, 0).getDate();
+  for (let i = 0; i < lead; i++) grid.append(el("i"));
+  for (let d = 1; d <= days; d++) {
+    const iso = tcalMonth.getFullYear() + "-" + pad(tcalMonth.getMonth() + 1) + "-" + pad(d);
+    const b = el("button", { type: "button", text: String(d), class: (iso === val ? "sel " : "") + (iso === todayIso ? "today" : ""), onclick: () => { $("#trip-date").value = iso; $("#trip-date").dispatchEvent(new Event("change")); paintTripCal(); } });
+    if (iso < todayIso) b.disabled = true;
+    grid.append(b);
+  }
+  box.replaceChildren(big, nav, grid);
+}
 $("#trip-quick").replaceChildren(...QUICK.map(c => el("button", { class: "btn", type: "button", text: c, onclick: () => { $("#trip-to").value = c; findTrip(); } })));
 let tripHere = null, arriveBy = false;
 const pad = n => String(n).padStart(2, "0");
 const hm = d => `${pad(d.getHours())}h${pad(d.getMinutes())}`;
-(() => { const d = new Date(Date.now() + 10 * 60000); $("#trip-time").value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; $("#trip-date").value = d.toISOString().slice(0, 10); })();
+(() => { const d = new Date(Date.now() + 10 * 60000); $("#trip-time").value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; $("#trip-date").value = tcalISO(new Date()); paintTripCal(); })();
 /* Mode de transport choisi par CéHa (par défaut : le mieux, tout est comparé) */
 let tripMode = store.get("tripMode", "best");
 const paintMode = () => { for (const x of $("#trip-mode").children) x.setAttribute("aria-pressed", String(x.dataset.m === tripMode)); };
@@ -2816,7 +2854,7 @@ function renderDreams() {
   const sorted = [...dreams].sort((a, b) => (a.date || "9999") < (b.date || "9999") ? -1 : 1);
   $("#dream-list").replaceChildren(...(sorted.length ? sorted.map(d => el("div", { class: "shop-item" },
     el("button", { class: "what", type: "button", style: "border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0", onclick: () => {
-      $("#trip-to").value = d.place; if (d.date) $("#trip-date").value = d.date; tripExtraLinks(); $("#trip-to").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("#trip-to").value = d.place; if (d.date) { $("#trip-date").value = d.date; tcalMonth = null; paintTripCal(); } tripExtraLinks(); $("#trip-to").scrollIntoView({ behavior: "smooth", block: "center" });
     } }, el("i", { class: "emo", "aria-hidden": "true", text: "📍" }), el("strong", { text: d.place }),
       el("span", { class: "muted", text: d.date ? " · " + new Date(d.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : " · un jour ✨" })),
     el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + d.place, text: "✕", onclick: () => { dreams = dreams.filter(x => x !== d); store.set("dreams", dreams); renderDreams(); } })))
@@ -2942,7 +2980,7 @@ function renderTrips() {
 $("#trip-form").addEventListener("submit", e => {
   e.preventDefault();
   const city = $("#trip-city").value.trim(); if (!city) return;
-  tripsPlanned.push({ city: city[0].toUpperCase() + city.slice(1), date: $("#trip-date").value }); store.set("tripsPlanned", tripsPlanned);
+  tripsPlanned.push({ city: city[0].toUpperCase() + city.slice(1), date: $("#trip-plan-date").value }); store.set("tripsPlanned", tripsPlanned);
   e.target.reset(); loadAlerts();
 });
 function alertsHere(silent) {
