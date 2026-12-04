@@ -151,6 +151,11 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; mar
 .tcal-grid button.sel { background: var(--sec, var(--accent)); color: #fff; font-weight: 700; }
 .tcal-grid button:disabled { opacity: .3; }
 .tcal-grid i { display: block; }
+.route .plan { margin-top: 8px; }
+.route .plan svg { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 12px; }
+.route .plan .cap { font-size: .75rem; opacity: .75; margin-top: 4px; }
+#tr-day { margin: 4px 0 8px; }
+#tr-day .btn[aria-pressed="true"] { background: var(--sec, var(--accent)); color: #fff; }
 .go-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .go-row input { flex: 1; min-width: 0; font-size: 1.05rem; padding: 10px 12px; }
 .go-ic { font-size: 1.1rem; width: 1.4rem; text-align: center; }
@@ -951,6 +956,23 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
         <div class="list" id="trip-list"></div>
       </details>
     </article>
+    <article class="card" data-sec="car">
+      <h2>🧭 Aller à…</h2>
+      <p class="small muted">Bus, train, car, voiture + bus : je combine tout, partout dans le monde 🌍</p>
+      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn" type="button" id="tr-here" title="Ma position">📍</button></div>
+      <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"></div>
+      <div class="tabs" id="tr-quick"></div>
+      <div class="go-row"><div class="seg" role="group" id="tr-when"><button class="btn" type="button" data-arr="0" aria-pressed="true">🟢 Partir à</button><button class="btn" type="button" data-arr="1" aria-pressed="false">🔴 Arriver à</button></div></div>
+      <div class="go-row"><span class="go-ic">⏰</span><input type="time" id="tr-time" aria-label="Heure"></div>
+      <div class="go-row"><span class="go-ic">📅</span><input type="date" id="tr-date" aria-label="Jour"></div>
+      <div class="tabs" id="tr-day"><button class="btn" type="button" data-d="0">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
+      <button class="btn primary go-btn" type="button" id="tr-go">🔎 Voir les façons d'y aller</button>
+      <p class="small muted" id="tr-msg"></p>
+      <div class="tabs" id="tr-filter" hidden></div>
+      <div id="tr-res"></div>
+      <div class="label" style="margin-top:12px">🚌 Cars longue distance</div>
+      <div class="grid2" id="tr-coach"></div>
+    </article>
     <article class="card" data-sec="drive">
       <h2>⛽ En voiture</h2>
       <div class="grid2">
@@ -979,19 +1001,6 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
         <a class="linkbox" href="https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic" target="_blank" rel="noopener"><i class="emo">🚆</i><strong>TER Auvergne-Rhône-Alpes</strong><span>Info trafic des trains</span></a>
         <a class="linkbox" href="https://www.sncf-connect.com/" target="_blank" rel="noopener"><i class="emo">🎟️</i><strong>SNCF Connect</strong><span>Billets</span></a>
       </div>
-    </article>
-    <article class="card" data-sec="car">
-      <h2>🧭 Aller à…</h2>
-      <p class="small muted">Bus, train, car, voiture + bus : je combine tout, partout dans le monde 🌍</p>
-      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn" type="button" id="tr-here" title="Ma position">📍</button></div>
-      <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"></div>
-      <div class="tabs" id="tr-quick"></div>
-      <button class="btn primary go-btn" type="button" id="tr-go">🔎 Voir les façons d'y aller</button>
-      <p class="small muted" id="tr-msg"></p>
-      <div class="tabs" id="tr-filter" hidden></div>
-      <div id="tr-res"></div>
-      <div class="label" style="margin-top:12px">🚌 Cars longue distance</div>
-      <div class="grid2" id="tr-coach"></div>
     </article>
     <article class="card" data-sec="near">
       <h2>📍 Autour de moi</h2>
@@ -2646,7 +2655,17 @@ $("#tr-here").addEventListener("click", () => { $("#tr-from").value = "📍 Ma p
 $("#tr-from").addEventListener("focus", e => { if (/Ma position/.test(e.target.value)) e.target.select(); });
 $("#tr-coach").replaceChildren(lb("https://www.flixbus.fr/", "🟢", "FlixBus"), lb("https://www.blablacar.fr/bus", "🔵", "BlaBlaCar Bus"),
   lb("https://www.blablacar.fr/", "🚗", "Covoiturage"), lb("https://www.thetrainline.com/fr", "🚄", "Trainline (Europe)"));
-let trCards = [], trFilter = "all", trDest = null;
+let trCards = [], trFilter = "all", trDest = null, trArrive = false, trTouched = false, trCar = null;
+/* Heure et jour souhaités : partir à / arriver à (déterminant pour bus, métro, trains) */
+const trDateISO = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+(() => { const d = new Date(Date.now() + 10 * 60000); $("#tr-time").value = pad(d.getHours()) + ":" + pad(d.getMinutes()); $("#tr-date").value = trDateISO(new Date()); })();
+const trPaintDay = () => { for (const b of $("#tr-day").children) { const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d)); b.setAttribute("aria-pressed", String(trDateISO(d) === $("#tr-date").value)); } };
+for (const b of $("#tr-when").children) b.addEventListener("click", () => { trArrive = b.dataset.arr === "1"; trTouched = true; for (const x of $("#tr-when").children) x.setAttribute("aria-pressed", String(x === b)); if ($("#tr-to").value.trim() && trCards.length) findTrains(); });
+for (const b of $("#tr-day").children) b.addEventListener("click", () => { const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d)); $("#tr-date").value = trDateISO(d); trTouched = true; trPaintDay(); });
+$("#tr-date").addEventListener("change", () => { trTouched = true; trPaintDay(); });
+$("#tr-time").addEventListener("change", () => { trTouched = true; });
+trPaintDay();
+const trWhen = () => { if (!trTouched) return new Date(); const w = new Date(($("#tr-date").value || trDateISO(new Date())) + "T" + ($("#tr-time").value || "12:00")); return isNaN(w) ? new Date() : w; };
 async function findTrains() {
   const to = $("#tr-to").value.trim(), from = $("#tr-from").value.trim(), msg = $("#tr-msg"), res = $("#tr-res");
   if (!to) { msg.textContent = "👆 Écris où tu vas"; $("#tr-to").focus(); return; }
@@ -2661,11 +2680,14 @@ async function findTrains() {
     B = await geocode(to);
   } catch { msg.textContent = "😕 Je ne trouve pas cet endroit. Essaie avec le nom de la ville."; return; }
   store.set("trRecent", [to, ...store.get("trRecent", []).filter(x => x !== to)].slice(0, 3)); trChips();
-  const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, now = new Date().toISOString();
+  const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, when = trWhen(), now = when.toISOString() + (trArrive ? "&arriveBy=true" : "");
   const base = `https://api.transitous.org/api/v1/plan?fromPlace=${ll(A.pos)}&toPlace=${ll(B.pos)}&time=${now}`;
   const gmT = `https://www.google.com/maps/dir/?api=1&origin=${ll(A.pos)}&destination=${ll(B.pos)}&travelmode=transit`;
-  const [pt, pc] = await Promise.allSettled([getJSON(base + "&numItineraries=6", 15000),
-    getJSON(base + "&numItineraries=3&preTransitModes=CAR_PARKING&maxPreTransitTime=2700", 15000)]);
+  const [pt, pc, po] = await Promise.allSettled([getJSON(base + "&numItineraries=6", 15000),
+    getJSON(base + "&numItineraries=3&preTransitModes=CAR_PARKING&maxPreTransitTime=2700", 15000),
+    getJSON(`https://router.project-osrm.org/route/v1/driving/${A.pos[1].toFixed(5)},${A.pos[0].toFixed(5)};${B.pos[1].toFixed(5)},${B.pos[0].toFixed(5)}?overview=full&geometries=geojson`, 12000)]);
+  trCar = null;
+  if (po.status === "fulfilled" && po.value.routes && po.value.routes[0]) { const r = po.value.routes[0]; trCar = { dur: r.duration, km: r.distance / 1000, pts: (r.geometry.coordinates || []).map(c => [c[1], c[0]]), A, B, gm: `https://www.google.com/maps/dir/?api=1&origin=${ll(A.pos)}&destination=${ll(B.pos)}&travelmode=driving` }; }
   const seen = new Set(), its = [];
   for (const r of [pt, pc]) if (r.status === "fulfilled") for (const it of r.value.itineraries || []) {
     if (!it.legs?.some(l => l.mode !== "WALK" && l.mode !== "CAR")) continue;
@@ -2673,7 +2695,8 @@ async function findTrains() {
     if (!seen.has(k)) { seen.add(k); its.push(it); }
   }
   if (!its.length) {
-    msg.textContent = "😕 Pas de transport trouvé pour l'instant. Voici les applis qui le font :";
+    trDest = B.pos;
+    msg.textContent = "😕 Pas de transport trouvé pour cette heure. Voici les applis qui le font :";
     res.replaceChildren(el("div", { class: "grid2" }, lb(gmT, "🗺️", "Google Maps"), lb("https://www.sncf-connect.com/", "🚄", "SNCF Connect")));
     return;
   }
@@ -2691,8 +2714,9 @@ async function findTrains() {
     const first = moving.find(l => l.mode !== "CAR");
     return { cat, end: new Date(it.endTime), card: { emo: chain.split(" ")[0], title: `${chain}${it.transfers ? " · " + it.transfers + " correspondance" + (it.transfers > 1 ? "s" : "") : " · direct"}${first?.from?.name ? " · départ " + first.from.name : ""}`,
       start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, legs, warns: [...new Set(warns)], color: cat === "rail" ? "#0e7fc0" : cat === "car" ? "#f26b1d" : "#1f9d55",
-      acts: [[ticket, "🎟️ Billet"], [gmT, "🗺️ Détails"]] } };
-  }).sort((a, b) => a.end - b.end);
+      acts: [[ticket, "🎟️ Billet"], [gmT, "🗺️ Détails"]],
+      plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = A.name === "ta position" ? "Toi" : A.name; sg.endName = B.name; return sg; } } };
+  }).sort((a, b) => trArrive ? new Date(b.card.start) - new Date(a.card.start) : a.end - b.end);
   const ok = trCards.filter(c => !c.card.warns.length);
   (ok[0] || trCards[0]).card.best = true;
   msg.textContent = `🧭 ${A.name} → ${B.name} · ${trCards.length} façon${trCards.length > 1 ? "s" : ""} d'y aller`;
@@ -2705,7 +2729,9 @@ async function findTrains() {
 function trShow() {
   for (const b of $("#tr-filter").children) b.setAttribute("aria-pressed", String(b.dataset.f === trFilter));
   const ll = trDest ? `${trDest[0].toFixed(5)},${trDest[1].toFixed(5)}` : "";
-  $("#tr-res").replaceChildren(...trCards.filter(c => trFilter === "all" || c.cat === trFilter).slice(0, 6).map(c => routeCard(c.card)),
+  const carCard = trCar ? [routeCard({ emo: "🚗", title: `En voiture · ${Math.round(trCar.km)} km`, start: new Date(trWhen().getTime() - (trArrive ? trCar.dur * 1000 : 0)), end: new Date(trWhen().getTime() + (trArrive ? 0 : trCar.dur * 1000)), dur: trCar.dur, legs: [el("span", { class: "leg" }, "🚗 direct, sans changement")], color: "#f26b1d",
+    acts: [[trCar.gm, "🗺️ Navigation"]], plan: () => { const sg = [{ pts: trCar.pts, color: "#f26b1d", walk: false, from: trCar.A.name }]; sg.startName = trCar.A.name === "ta position" ? "Toi" : trCar.A.name; sg.endName = trCar.B.name; return sg; } })] : [];
+  $("#tr-res").replaceChildren(...(trFilter === "all" || trFilter === "car" ? carCard : []), ...trCards.filter(c => trFilter === "all" || c.cat === trFilter).slice(0, 6).map(c => routeCard(c.card)),
     ...(ll ? [el("div", { class: "grid2", style: "margin-top:10px" }, lb(`https://waze.com/ul?ll=${ll}&navigate=yes`, "🚙", "En voiture avec Waze"), lb(`https://maps.apple.com/?daddr=${ll}`, "🗺️", "Plans (iPhone)"))] : []));
 }
 $("#tr-go").addEventListener("click", findTrains);
@@ -2776,13 +2802,57 @@ async function loadDepartures() {
 }
 $("#dep-go").addEventListener("click", loadDepartures);
 
-function routeCard({ emo, title, start, end, dur, legs = [], warns = [], acts = [], best, color }) {
+/* Petit plan (croquis) : le trajet dessiné, sans carte externe (gratuit, marche hors ligne) */
+function decodePoly(str, prec) { let i = 0, lat = 0, lon = 0; const out = [], f = Math.pow(10, prec); while (i < str.length) { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); lat += (r & 1) ? ~(r >> 1) : (r >> 1); sh = 0; r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); lon += (r & 1) ? ~(r >> 1) : (r >> 1); out.push([lat / f, lon / f]); } return out; }
+function legPts(l) {
+  const a = [l.from && l.from.lat, l.from && l.from.lon], z = [l.to && l.to.lat, l.to && l.to.lon];
+  if (a[0] == null || z[0] == null) return null;
+  const g = l.legGeometry && l.legGeometry.points;
+  if (g) for (const pr of [l.legGeometry.precision || 6, 5, 6]) { try { const p = decodePoly(g, pr); if (p.length > 1 && Math.abs(p[0][0] - a[0]) < 0.05 && Math.abs(p[0][1] - a[1]) < 0.05) return p; } catch (e) {} }
+  return [a, z];
+}
+const MAP_COL = m => /WALK/.test(m) ? "#7d8a89" : /CAR/.test(m) ? "#f26b1d" : /TRAM/.test(m) ? "#8e44ad" : /SUBWAY|METRO/.test(m) ? "#d6336c" : isRail(m) ? "#0e7fc0" : "#1f9d55";
+function drawPlan(segs) {
+  const NS = "http://www.w3.org/2000/svg", W = 320, H = 200, P = 18;
+  const all = []; segs.forEach(g => g.pts.forEach(q => all.push(q)));
+  if (all.length < 2) return el("div", { class: "small muted", text: "Pas de plan pour ce trajet." });
+  const la = all.map(q => q[0]), lo = all.map(q => q[1]);
+  const minLa = Math.min(...la), maxLa = Math.max(...la), minLo = Math.min(...lo), maxLo = Math.max(...lo);
+  const k = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180);
+  const dx = Math.max((maxLo - minLo) * k, 1e-5), dy = Math.max(maxLa - minLa, 1e-5);
+  const sc = Math.min((W - 2 * P) / dx, (H - 2 * P) / dy), offX = (W - dx * sc) / 2, offY = (H - dy * sc) / 2;
+  const X = q => offX + (q[1] - minLo) * k * sc, Y = q => H - offY - (q[0] - minLa) * sc;
+  const mk = (n, at, txt) => { const e = document.createElementNS(NS, n); for (const key in at) e.setAttribute(key, at[key]); if (txt != null) e.textContent = txt; return e; };
+  const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Plan du trajet" });
+  segs.forEach(g => {
+    const pts = g.pts.map(q => X(q).toFixed(1) + "," + Y(q).toFixed(1)).join(" ");
+    svg.append(mk("polyline", { points: pts, fill: "none", stroke: g.color, "stroke-width": g.walk ? 3 : 5, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": g.walk ? "2 6" : "none", opacity: g.walk ? 0.9 : 1 }));
+  });
+  const stops = [];
+  segs.forEach(g => { if (!g.walk && g.from) stops.push([g.pts[0], g.from]); });
+  const last = segs[segs.length - 1], first = segs[0];
+  stops.forEach(([q, nm]) => { svg.append(mk("circle", { cx: X(q), cy: Y(q), r: 4, fill: "#fff", stroke: "#334", "stroke-width": 2 })); });
+  const s0 = first.pts[0], e0 = last.pts[last.pts.length - 1];
+  svg.append(mk("circle", { cx: X(s0), cy: Y(s0), r: 8, fill: "#1f9d55", stroke: "#fff", "stroke-width": 2 }));
+  svg.append(mk("circle", { cx: X(e0), cy: Y(e0), r: 8, fill: "#e03131", stroke: "#fff", "stroke-width": 2 }));
+  const lab = (q, t, up) => { const x = Math.min(Math.max(X(q), 40), W - 40), y = Y(q) + (up ? -13 : 22); svg.append(mk("text", { x, y, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#222", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, String(t).slice(0, 22))); };
+  if (segs.startName) lab(s0, segs.startName, Y(s0) > 40);
+  if (segs.endName) lab(e0, segs.endName, Y(e0) > 40);
+  return el("div", {}, svg, el("div", { class: "cap", text: "🟢 départ · 🔴 arrivée · ⚪ changement" }));
+}
+function routeCard({ emo, title, start, end, dur, legs = [], warns = [], acts = [], best, color, plan }) {
+  const planBox = el("div", { class: "plan", hidden: true });
+  const planBtn = plan ? el("button", { class: "btn", type: "button", "aria-expanded": "false", text: "🗺️ Voir le plan", onclick: () => {
+    const open = planBox.hidden; planBox.hidden = !open; planBtn.setAttribute("aria-expanded", String(open)); planBtn.textContent = open ? "🗺️ Cacher le plan" : "🗺️ Voir le plan";
+    if (open && !planBox.firstChild) planBox.replaceChildren(drawPlan(typeof plan === "function" ? plan() : plan));
+  } }) : null;
   return el("div", { class: "route" + (best ? " best" : ""), style: `--mc:${color}` },
     el("div", { class: "top" }, el("span", { class: "hours", text: `${emo} ${hm(start)} → ${hm(end)}` }), el("span", { class: "dur", text: fmtDur(dur) }), best ? el("span", { class: "star", text: "⭐ Le mieux" }) : el("span")),
     title ? el("div", { class: "small", text: title }) : el("span"),
     legs.length ? el("div", { class: "legs" }, ...legs) : el("span"),
     ...warns.map(w => el("div", { class: "warn", text: "⚠️ " + w })),
-    acts.length ? el("div", { class: "acts" }, ...acts.map(([href, t]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: t }))) : el("span"));
+    (acts.length || planBtn) ? el("div", { class: "acts" }, ...(planBtn ? [planBtn] : []), ...acts.map(([href, t]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: t }))) : el("span"),
+    planBox);
 }
 async function findTrip() {
   const to = $("#trip-to").value.trim(), res = $("#trip-res"), msg = $("#trip-msg");
