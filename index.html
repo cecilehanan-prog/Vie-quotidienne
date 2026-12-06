@@ -2624,11 +2624,14 @@ const LY_DEF = { bus: "gdl", exp: "vai", ter: "pd" };
 function paintLyHop() {
   const st = $("#ly-st"); if (!st) return;
   st.replaceChildren(...Object.entries(LY_ST).map(([k, v]) => el("button", { class: "btn", type: "button", "aria-pressed": String(k === lySt), text: "📍 " + v[0], onclick: () => { lySt = k; paintLyHop(); if (lyDestSel) lyGo(lyDestSel); } })));
-  $("#ly-dest").replaceChildren(...LY_DEST.map(d => el("button", { class: "linkbox", type: "button", style: lyDestSel === d[0] ? "outline:3px solid #0e7fc0" : "", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] }))));
+  $("#ly-dest").replaceChildren(...lyDests().map(d => el("div", { style: "position:relative;display:grid" },
+    el("button", { class: "linkbox", type: "button", style: lyDestSel === d[0] ? "outline:3px solid #0e7fc0" : "", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] })),
+    el("button", { type: "button", "aria-label": "Retirer " + d[2], text: "✕", style: "position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:24px;height:24px;font-size:.8rem;cursor:pointer", onclick: () => { favs = favs.filter(f => f.name !== d[0]); if (lyDestSel === d[0]) lyDestSel = null; favSave(); } }))),
+    el("button", { class: "linkbox", type: "button", onclick: () => { $("#fav-box").open = true; $("#voice-card").scrollIntoView({ block: "start" }); $("#fav-name").focus(); } }, el("i", { class: "emo", text: "➕" }), el("strong", { text: "Ajouter un lieu" })));
 }
 async function lyGo(id) {
   lyDestSel = id; paintLyHop();
-  const d = LY_DEST.find(x => x[0] === id), a = LY_ST[lySt], msg = $("#ly-hop-msg"), box = $("#ly-hop");
+  const d = lyDests().find(x => x[0] === id), a = LY_ST[lySt]; if (!d) return; const _u = 0, msg = $("#ly-hop-msg"), box = $("#ly-hop");
   const day = lyDate(), t = $("#ly-at").value, when = new Date(day);
   if (t) { const [h, m] = t.split(":"); when.setHours(+h, +m); } else if (lyDay === 0) when.setTime(Date.now()); else when.setHours(8, 0);
   const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
@@ -2651,7 +2654,6 @@ async function lyGo(id) {
   } catch { msg.textContent = "😕 Le calcul ne répond pas pour l'instant."; }
 }
 $("#ly-at").addEventListener("change", () => { if (lyDestSel) lyGo(lyDestSel); });
-paintLyHop();
 
 
 /* ---------- mes applis + autour de moi ---------- */
@@ -2997,6 +2999,17 @@ const favNorm = x => noAccF(x).replace(/^(?:a la |au |aux |a l'|chez |la |le |le
 function noAccF(x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’]/g, "'").trim(); }
 const HOME_RX = /^(?:maison|moi|domicile|home|la maison|chez moi|rentrer|a la maison)$/;
 let favs = store.get("favPlaces", []);
+const LYON_C = [45.764, 4.835];
+/* 6/12 : les cases de « Ma destination à Lyon » sont mes lieux préférés (une seule liste, synchronisée) */
+if (!store.get("favSeed2", false)) {
+  [["Bellecour", "Place Bellecour, 69002 Lyon", [45.7578, 4.8320]], ["Vieux-Lyon", "Vieux-Lyon, 69005 Lyon", [45.7600, 4.8270]], ["Guillotière", "Guillotière, 69007 Lyon", [45.7553, 4.8420]],
+   ["ENS Lyon", "44 avenue Debourg, 69007 Lyon", [45.7300, 4.8320]], ["Confluence (centre commercial)", "Cours Charlemagne, 69002 Lyon", [45.7416, 4.8167]], ["Musée des Confluences", "Quai Perrache, 69002 Lyon", [45.7326, 4.8181]],
+   ["Part-Dieu (gare et centre commercial)", "Part-Dieu, 69003 Lyon", [45.7605, 4.8590]], ["Perrache (gare)", "Perrache, 69002 Lyon", [45.7491, 4.8265]]]
+    .forEach(([name, label, pos]) => { if (!favs.some(f => noAccF(f.name).includes(noAccF(name).split(" ")[0]) && distKm(f.pos || [0, 0], pos) < 3)) favs.push({ name, label, pos }); });
+  store.set("favPlaces", favs); store.set("favSeed2", true);
+}
+const lyIcon = n => /mosqu/i.test(n) ? "🕌" : /mus[ée]e/i.test(n) ? "🏛️" : /gare|perrache|part-dieu/i.test(n) ? "🚉" : /centre|confluence/i.test(n) ? "🛍️" : /ens|[ée]cole|univ/i.test(n) ? "🎓" : "⭐";
+const lyDests = () => favs.filter(f => f.pos && distKm(f.pos, LYON_C) < 30).map(f => [f.name, lyIcon(f.name), f.name, f.pos]);
 const favSave = () => { store.set("favPlaces", favs); favPaint(); };
 function favFind(q) { const n = favNorm(q); if (!n) return null; const home = HOME_RX.test(n) || HOME_RX.test(noAccF(q)); return favs.find(f => favNorm(f.name) === n) || (n.length > 3 ? favs.find(f => favNorm(f.name).includes(n) || n.includes(favNorm(f.name))) : null) || (home ? favs.find(f => /^(?:maison|domicile)$/.test(favNorm(f.name))) : null) || null; }
 const favIsHome = q => HOME_RX.test(favNorm(q)) || HOME_RX.test(noAccF(q));
@@ -3036,6 +3049,7 @@ const favOnType = () => { favPick = null; const q = ($("#fav-addr").value.trim()
   favSugT = setTimeout(async () => { const mine = q; const r = await favSuggest(mine); if (mine !== ($("#fav-addr").value.trim() || $("#fav-name").value.trim())) return; if (r.length) favSugPaint(r); else box.replaceChildren(el("p", { class: "small muted", text: "🔎 Je ne trouve rien pour l'instant : continue d'écrire (ajoute la ville)." })); }, 500); };
 let favOld = null;
 function favPaint() {
+  try { paintLyHop(); } catch {}
   const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
   chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: (/^(?:maison|domicile)$/i.test(f.name) ? "🏠 " : "⭐ ") + f.name, onclick: () => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = f.name; findTrains(); $("#tr-to").scrollIntoView({ block: "center" }); } })));
   list.replaceChildren(...favs.map(f => el("div", { class: "row", style: "align-items:center;gap:8px;margin:4px 0" }, el("span", { style: "flex:1", text: f.name + " · " + (f.label || "") }),
