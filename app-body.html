@@ -942,13 +942,13 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
   <section class="view" id="view-move" hidden>
     <article class="card" data-sec="tarare">
       <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn" id="ta-refresh" type="button">🔄</button></div>
-      <p class="small muted">Lignes 164 et JD 409, 419, 402, 420 : arrêt le plus proche de toi, toute la journée.</p>
+      <p class="small muted">📍 Lignes 164 et JD 402, 409, 419, 420 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
       <div class="seg" role="group" id="ta-tabs"></div>
       <div class="tabs" id="ta-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <p style="font-weight:700;margin:8px 0 0" id="ta-daylbl"></p>
       <div id="ta-body"></div>
       <details style="margin-top:8px"><summary class="small">Ce n'est pas le bon arrêt ?</summary>
-        <form class="inline" id="ta-form"><input type="text" id="ta-stop" placeholder="Nom de l'arrêt (ex. Tarare Gare)" aria-label="Nom de l'arrêt"><button class="btn" type="submit">Chercher</button></form></details>
+        <form class="inline" id="ta-form"><input type="text" id="ta-stop" placeholder="Nom de l'arrêt (ex. Arquillère), vide = ma position" aria-label="Nom de l'arrêt"><button class="btn" type="submit">Chercher</button></form></details>
     </article>
     <article class="card" data-sec="gab">
       <h2>🎒 Trajet de Gabriel · lycée de Cibeins</h2>
@@ -2491,7 +2491,9 @@ $("#ly-refresh").addEventListener("click", () => loadLyon(true));
 /* Mon trajet à Tarare : lignes 164 et JD 409 / 419 / 402 / 420 près de la maison, toute la journée */
 const TA_LINES = ["164", "402", "409", "419", "420"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
 const taNorm = t => rn(t).replace(/^JD/, "");
-let taDay = 0, taLine = "164", taCache = null, taPick = store.get("taPick", "");
+let taGeo = true, taDay = 0, taLine = "164", taCache = null, taPick = store.get("taPick", "") || "";
+const noAcc = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TA_TO = /centre|cit[eé]|scolaire|lyc[eé]e|coll[eè]ge|mairie|gare|h[oô]tel de ville/i;
 async function loadTarare(force) {
   const body = $("#ta-body"); if (!body) return;
   const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + taDay);
@@ -2503,18 +2505,29 @@ async function loadTarare(force) {
     body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires…" }));
     let stops = [];
     try {
-      if (taPick) { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(taPick)}&type=STOP&language=fr`, 12000); stops = (Array.isArray(g) ? g : []).filter(x => x.id).slice(0, 4); }
-      else { const me = (await hereOnce()) || TARARE; const r = await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${me[0].toFixed(5)},${me[1].toFixed(5)}&type=STOP`, 12000); stops = (Array.isArray(r) ? r : []).filter(x => x.id).sort((a, b) => distKm(me, [a.lat, a.lon]) - distKm(me, [b.lat, b.lon])).slice(0, 8); }
+      if (taPick) { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent("Tarare " + taPick)}&type=STOP&language=fr`, 12000); const k = noAcc(taPick.replace(/^tarare\s+/i, "")); stops = (Array.isArray(g) ? g : []).filter(x => x.id && noAcc(x.name).includes(k)).slice(0, 4); }
+      else { const here = await hereOnce(); taGeo = !!here; const me = here || TARARE; const r = await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${me[0].toFixed(5)},${me[1].toFixed(5)}&type=STOP`, 12000); stops = (Array.isArray(r) ? r : []).filter(x => x.id).sort((x, y) => distKm(me, [x.lat, x.lon]) - distKm(me, [y.lat, y.lon])).slice(0, 10); }
     } catch {}
     const rows = [];
     const days = [day]; if (taDay === 0) { const n = new Date(day); n.setDate(n.getDate() + 1); days.push(n); }
-    for (const dd of days) for (const st of stops) { try { (await lyDay_(st, dd, t => TA_LINES.includes(taNorm(t)))).forEach(t => rows.push(t)); } catch {} }
-    rows.sort((x, y) => tOf(x) - tOf(y)); taCache = { key, at: Date.now(), rows };
+    let mine = "", used = [];
+    for (const st of stops) {
+      if (mine && st.name !== mine) continue;
+      const got = []; for (const dd of days) { try { (await lyDay_(st, dd, t => TA_LINES.includes(taNorm(t)))).forEach(t => got.push(t)); } catch {} }
+      if (got.length) { mine = mine || st.name; used.push(st); rows.push(...got); if (taPick) { continue; } }
+    }
+    stops = used;
+    rows.sort((x, y) => tOf(x) - tOf(y)); taCache = { key, at: Date.now(), rows, stops: stops.map(x => x.name) };
   }
   const mine = taCache.rows.filter(t => taNorm(t) === taLine && (taDay > 0 || tOf(t) > Date.now() - 60000)), save = lyDay; lyDay = taDay;
+  const stopNames = [...new Set(taCache.stops)];
   const byDir = {}; mine.forEach(t => { const k = (t.headsign || "?") + "|" + t._stop; (byDir[k] = byDir[k] || []).push(t); });
-  const blocks = Object.entries(byDir).map(([k, rows]) => { const [h, st] = k.split("|"); return el("div", { style: "margin-top:16px" }, el("div", { style: "font-weight:800;font-size:1.2rem", text: "➡️ vers " + h }), el("div", { class: "small", text: "🚏 " + st }), lyGroup((taLine === "164" ? "" : "JD ") + taLine, rows, TA_COL[taLine], false, false)); });
-  body.replaceChildren(...(blocks.length ? blocks : [el("p", { class: "small muted", text: `😕 Pas de ${taLine === "164" ? "" : "JD "}${taLine} trouvé près de toi ce jour-là (ou horaires indisponibles). Essaie « Ce n'est pas le bon arrêt ? ».` })]));
+  const mk = ([k, rows]) => { const [h, st] = k.split("|"); return el("div", { style: "margin-top:16px" }, el("div", { style: "font-weight:800;font-size:1.2rem", text: "➡️ vers " + h }), el("div", { class: "small", text: "🚏 " + st }), lyGroup((taLine === "164" ? "" : "JD ") + taLine, rows, TA_COL[taLine], false, false)); };
+  const ents = Object.entries(byDir), main = ents.filter(([k]) => TA_TO.test(k.split("|")[0])), others = ents.filter(e => !main.includes(e));
+  const shown = main.length ? main : ents;
+  body.replaceChildren(el("p", { class: "small", text: stopNames.length ? (taPick ? "🚏 Arrêt choisi : " : taGeo ? "📍 Arrêt le plus proche de toi : " : "📍 Position introuvable, arrêt près du centre : ") + stopNames[0] : "" }),
+    ...(shown.length ? shown.map(mk) : [el("p", { class: "small muted", text: stopNames.length ? `😕 La ${taLine === "164" ? "" : "JD "}${taLine} ne passe pas à ${stopNames[0]} (ou pas d'horaire pour ce jour).` : `😕 Je ne trouve pas d'arrêt de ces lignes ${taPick ? "« " + taPick + " »" : "près de toi"}. Essaie « Ce n'est pas le bon arrêt ? ».` })]),
+    ...(main.length && others.length ? [el("details", { style: "margin-top:10px" }, el("summary", { class: "small", text: "Autres directions" }), ...others.map(mk))] : []));
   lyDay = save;
 }
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
