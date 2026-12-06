@@ -2357,46 +2357,52 @@ $("#mybus-refresh").addEventListener("click", loadMyBus);
 /* 06/12 : Mon trajet à Lyon : car 216, TER, bus express du P+R Porte de Lyon. Aller + retour, en direct (Transitous). */
 const LYON = {
   bus: { note: "Car 216 Tarare ↔ Lyon, toute la journée choisie", dirs: [
-    { k: "a", title: "➡️ Aller · Tarare ➜ Lyon", qs: ["Tarare"], ok: t => String(t.routeShortName || "") === "216" && !/tarare/i.test(t.headsign || "") },
-    { k: "r", title: "⬅️ Retour · Lyon ➜ Tarare", qs: ["Lyon Gorge de Loup", "Gare de Vaise", "Lyon Perrache"], ok: t => String(t.routeShortName || "") === "216" && /tarare/i.test(t.headsign || "") }] },
+    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ Gorge de Loup", dq: ["Gorge de Loup Lyon", "Gorge de Loup"], qs: ["Gare de Tarare", "Tarare"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
+    { k: "r", title: "⬅️ Retour · Gorge de Loup ➜ Gare de Tarare", dq: ["Gare de Tarare", "Tarare"], qs: ["Gorge de Loup Lyon", "Gorge de Loup"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /tarare/i.test(t.headsign || "")) && /tarare/i.test(t.headsign || "") }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
-    { k: "a", title: "➡️ Aller · Tarare ➜ Lyon", qs: ["Tarare"], rail: true, ok: t => /lyon|perrache|part-dieu|vaise|v[eè]ze/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
-    { k: "r", title: "⬅️ Retour · Lyon ➜ Tarare", qs: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise"], rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ gares de Lyon", dq: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], qs: ["Tarare"], rail: true, ok: t => /lyon|perrache|part-dieu|vaise|v[eè]ze/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · gares de Lyon ➜ Gare de Tarare", dq: ["Tarare"], qs: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
   exp: { note: "Je me gare au P+R Porte de Lyon. Express seulement : le 110 Express en priorité, et le 89 Express. Horaires de la journée choisie (semaine, samedi, dimanche, férié).", dirs: [
-    { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", qs: ["Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
-    { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+    { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", dq: ["Gare de Vaise"], qs: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", dq: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
 };
 const lyCache = {}; let lyMode = "bus", lyDay = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
 const tOf = t => new Date(t.place?.departure || t.place?.scheduledDeparture);
-async function lyDir(d, day) {
-  const seen = new Set(), rows = []; let stopName = "";
-  const end = new Date(day); end.setDate(end.getDate() + 1);
-  const startT = day.getTime() < Date.now() ? new Date(Math.max(day.getTime(), Date.now() - 3 * 3600000)) : day;
-  for (const q of d.qs) {
-    let g; try { g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); } catch { continue; }
-    for (const st of (Array.isArray(g) ? g : []).filter(x => x.id).slice(0, 4)) {
-      try {
-        let from = new Date(day.getTime() < Date.now() ? day : startT), got = false;
-        for (let page = 0; page < 6 && from < end; page++) {
-          const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(st.id)}&n=120&radius=200&time=${from.toISOString()}`, 15000);
-          const all = j.stopTimes || []; if (!all.length) break;
-          all.filter(t => (d.rail ? isRail(t.mode) : true) && d.ok(t)).forEach(t => { const p = t.place || {}, key = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); rows.push(t); got = true; } });
-          const last = new Date(Math.max(...all.map(t => new Date(t.place?.scheduledDeparture || t.place?.departure))));
-          if (!(last > from)) break; from = new Date(last.getTime() + 60000);
-        }
-        if (got) { stopName = stopName || st.name; break; }
-      } catch {}
-    }
+async function lyScan(q, day, ok, rail) {
+  const end = new Date(day); end.setDate(end.getDate() + 1); const out = [];
+  let g; try { g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); } catch { return { rows: [], name: "" }; }
+  for (const st of (Array.isArray(g) ? g : []).filter(x => x.id).slice(0, 4)) {
+    try {
+      let from = new Date(day), got = false; const seen = new Set();
+      for (let page = 0; page < 6 && from < end; page++) {
+        const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(st.id)}&n=120&radius=200&time=${from.toISOString()}`, 15000);
+        const all = j.stopTimes || []; if (!all.length) break;
+        all.filter(t => (rail ? isRail(t.mode) : true) && ok(t)).forEach(t => { const p = t.place || {}, key = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); out.push(Object.assign(t, { _stop: st.name })); got = true; } });
+        const last = new Date(Math.max(...all.map(t => new Date(t.place?.scheduledDeparture || t.place?.departure || t.place?.scheduledArrival))));
+        if (!(last > from)) break; from = new Date(last.getTime() + 60000);
+      }
+      if (got) return { rows: out, name: st.name };
+    } catch {}
   }
+  return { rows: out, name: "" };
+}
+async function lyDir(d, day) {
+  const end = new Date(day); end.setDate(end.getDate() + 1);
+  const depRes = await Promise.all(d.qs.map(q => lyScan(q, day, d.ok, d.rail)));
+  const arrRes = await Promise.all((d.dq || []).map(q => lyScan(q, day, () => true, d.rail)));
+  const arr = new Map();
+  arrRes.forEach(r => r.rows.forEach(t => { if (t.tripId) { const a = t.place?.arrival || t.place?.scheduledArrival || t.place?.departure; const cur = arr.get(t.tripId); if (a && (!cur || new Date(a) > cur.at)) arr.set(t.tripId, { at: new Date(a), name: t._stop }); } }));
+  const seen = new Set(), rows = [];
+  depRes.forEach(r => r.rows.forEach(t => { const key = t.tripId || `${t.place?.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); t._arr = arr.get(t.tripId) || null; rows.push(t); } }));
   rows.sort((x, y) => tOf(x) - tOf(y));
-  return { rows: rows.filter(t => tOf(t) >= day && tOf(t) < end), stopName };
+  return { rows: rows.filter(t => tOf(t) >= day && tOf(t) < end), stopName: depRes.map(r => r.name).filter(Boolean)[0] || "", dest: d.dtitle || "" };
 }
 function lyChip(t, next) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure);
   const late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, past = d < Date.now() - 60000;
   return el("span", { class: "pill" + (off ? " warn" : late >= 2 ? " soon" : ""), style: `margin:3px;font-size:.95rem;padding:5px 9px;${past ? "opacity:.35;" : ""}${next ? "outline:3px solid #0e7fc0;font-weight:800;" : ""}${off ? "text-decoration:line-through;" : ""}`,
-    title: t.headsign || "", text: hm(d) + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") });
+    title: t.headsign || "", text: hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) + (lyMode === "ter" ? " " + String(t._arr.name || "").replace(/^(Lyon|Gare de)\s*/i, "") : "") : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") });
 }
 function lyGroup(label, rows, star) {
   const nextI = rows.findIndex(t => tOf(t) > Date.now() - 60000), nx = nextI < 0 ? null : rows[nextI];
