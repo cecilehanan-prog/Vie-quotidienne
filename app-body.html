@@ -297,6 +297,7 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 .item .emo, .shop-item .emo { font-size: 1.35rem; margin-right: 4px; vertical-align: -2px; }
 .linkbox { background: var(--surface) !important; justify-items: center; text-align: center; gap: 6px; padding: 14px 8px; border: 2px solid transparent; border: 2px solid color-mix(in srgb, var(--sec, var(--accent)) 22%, transparent); }
 .linkbox .emo { font-size: 1.9rem; }
+.linkbox.logo-box { background: var(--lbg) !important; color: var(--lfg) !important; justify-content: center; border-color: transparent; } .linkbox.logo-box strong { color: var(--lfg); font-size: 1.15rem; letter-spacing: -.5px; font-style: italic; font-weight: 900; }
 .linkbox span { display: none; }
 .grid2 { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 .linkbox strong { overflow-wrap: anywhere; hyphens: auto; font-size: .9rem; }
@@ -3004,16 +3005,25 @@ async function favAdd(name, addr) {
   const q = (addr || name).trim(), g = await favGeo(q);
   favs = favs.filter(f => favNorm(f.name) !== favNorm(name)); favs.push({ name, pos: g ? g.pos : null, label: g ? g.name : q }); favSave(); return { name, label: g ? g.name : q, exact: !!g };
 }
+let favOld = null;
 function favPaint() {
   const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
   chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: (/^(?:maison|domicile)$/i.test(f.name) ? "🏠 " : "⭐ ") + f.name, onclick: () => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = f.name; findTrains(); $("#tr-to").scrollIntoView({ block: "center" }); } })));
-  list.replaceChildren(...favs.map(f => el("div", { class: "row", style: "align-items:center;gap:8px;margin:4px 0" }, el("span", { style: "flex:1", text: f.name + " · " + (f.label || "") }), el("button", { class: "btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { favs = favs.filter(x => x !== f); favSave(); } }))));
+  list.replaceChildren(...favs.map(f => el("div", { class: "row", style: "align-items:center;gap:8px;margin:4px 0" }, el("span", { style: "flex:1", text: f.name + " · " + (f.label || "") }),
+    el("button", { class: "btn", type: "button", "aria-label": "Modifier", text: "✏️", onclick: () => { favOld = f; $("#fav-name").value = f.name; $("#fav-addr").value = f.label || ""; $("#fav-msg").textContent = "✏️ Change le nom ou l'adresse, puis touche ⭐ Garder."; $("#fav-addr").focus(); } }),
+    el("button", { class: "btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { favs = favs.filter(x => x !== f); favSave(); warnBar(`« ${f.name} » est retiré de tes lieux préférés.`, true); } }))));
 }
 favPaint();
 $("#fav-form").addEventListener("submit", async e => { e.preventDefault(); const n = $("#fav-name").value, a = $("#fav-addr").value || $("#tr-to").value, fm = $("#fav-msg");
   if (!n.trim()) { fm.textContent = "👆 Écris d'abord un nom (ex. Maison)"; $("#fav-name").focus(); return; }
   fm.textContent = "⏳ Je cherche l'adresse…";
-  try { const r = await favAdd(n, a || n); $("#fav-name").value = ""; $("#fav-addr").value = ""; fm.textContent = r.exact ? `✅ « ${r.name} » est gardé : ${r.label}` : `⚠️ « ${r.name} » est gardé, mais je ne trouve pas cette adresse.`; if (r.exact) warnBar(`⭐ « ${r.name} » est gardé : ${r.label}`, true); else warnBar(`⚠️ Adresse introuvable pour « ${r.name} ». Vérifie-la : ajoute le numéro, la rue, la ville ou le code postal, puis touche ⭐ Garder à nouveau.`); } catch { fm.textContent = "😕 Ça n'a pas marché, réessaie."; warnBar("😕 Je n'ai pas pu enregistrer « " + n + " ». Réessaie."); } });
+  try {
+    if (favOld && favNorm(favOld.name) !== favNorm(n)) { favs = favs.filter(x => x !== favOld); }
+    favOld = null;
+    const r = await favAdd(n, a || n); $("#fav-name").value = ""; $("#fav-addr").value = "";
+    if (r.exact) { fm.textContent = `✅ « ${r.name} » est gardé. Adresse trouvée : ${r.label}`; warnBar(`⭐ « ${r.name} » est gardé : ${r.label}`, true); }
+    else { fm.textContent = `⚠️ « ${r.name} » est gardé, mais je ne trouve pas cette adresse.`; warnBar(`⚠️ Adresse introuvable pour « ${r.name} ». Vérifie-la : ajoute le numéro, la rue, la ville ou le code postal, puis touche ⭐ Garder à nouveau.`); }
+  } catch { fm.textContent = "😕 Ça n'a pas marché, réessaie."; warnBar("😕 Je n'ai pas pu enregistrer « " + n + " ». Réessaie."); } });
 $("#tr-star").addEventListener("click", async () => { const q = $("#tr-to").value.trim(); if (!q) { $("#tr-msg").textContent = "👆 Écris d'abord où tu vas, puis touche ⭐"; return; }
   try { const r = await favAdd(q, q); $("#tr-msg").textContent = r.exact ? `⭐ « ${r.name} » est gardé dans tes lieux préférés.` : `⚠️ « ${r.name} » est gardé, mais l'endroit est introuvable.`; if (r.exact) warnBar(`⭐ « ${r.name} » est gardé dans tes lieux préférés.`, true); else warnBar(`⚠️ Je ne trouve pas « ${r.name} ». Écris l'adresse complète (rue, ville ou code postal) dans ⭐ Mes lieux préférés.`); } catch { $("#tr-msg").textContent = "😕 Ça n'a pas marché, réessaie."; } });
 const TR_FAV = ["Lyon Part-Dieu", "Lyon Perrache", "Tarare"];
@@ -3025,7 +3035,7 @@ function trChips() {
 trChips();
 $("#tr-here").addEventListener("click", () => { $("#tr-from").value = "📍 Ma position"; });
 $("#tr-from").addEventListener("focus", e => { if (/Ma position/.test(e.target.value)) e.target.select(); });
-const logoBox = (href, name, bg, fg) => el("a", { class: "linkbox", href, target: "_blank", rel: "noopener", style: `background:${bg};color:${fg};justify-content:center` }, el("strong", { style: "font-size:1.15rem;letter-spacing:-.5px;font-style:italic;font-weight:900", text: name }));
+const logoBox = (href, name, bg, fg) => el("a", { class: "linkbox logo-box", href, target: "_blank", rel: "noopener", style: `--lbg:${bg};--lfg:${fg}` }, el("strong", { text: name }));
 $("#tr-coach").replaceChildren(logoBox("https://www.flixbus.fr/", "FlixBus", "#73d700", "#1d1d1b"), logoBox("https://www.blablacar.fr/bus", "BlaBlaCar Bus", "#00b2ff", "#fff"),
   lb("https://www.blablacar.fr/", "🚗", "Covoiturage"), lb("https://www.thetrainline.com/fr", "🚄", "Trainline (Europe)"));
 let trCards = [], trFilter = "all", trDest = null, trArrive = false, trTouched = false, trCar = null;
