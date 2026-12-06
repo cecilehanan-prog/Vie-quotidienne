@@ -942,7 +942,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
   <section class="view" id="view-move" hidden>
     <article class="card" data-sec="tarare">
       <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn" id="ta-refresh" type="button">🔄</button></div>
-      <p class="small muted">📍 Lignes 164 et JD 402, 409, 419, 420 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
+      <p class="small muted">📍 Lignes 164, JD 409 et JD 419 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
       <div class="seg" role="group" id="ta-tabs"></div>
       <div class="tabs" id="ta-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <p style="font-weight:700;margin:8px 0 0" id="ta-daylbl"></p>
@@ -2489,7 +2489,7 @@ $("#ly-date").addEventListener("change", e => { if (!e.target.value) return; con
 $("#ly-refresh").addEventListener("click", () => loadLyon(true));
 
 /* Mon trajet à Tarare : lignes 164 et JD 409 / 419 / 402 / 420 près de la maison, toute la journée */
-const TA_LINES = ["164", "402", "409", "419", "420"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
+const TA_LINES = ["164", "409", "419"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
 const taNorm = t => rn(t).replace(/^JD/, "");
 let taGeo = true, taDay = 0, taLine = "164", taCache = null, taPick = store.get("taPick", "") || "";
 const noAcc = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
