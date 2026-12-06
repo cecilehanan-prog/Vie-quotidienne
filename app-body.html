@@ -1019,7 +1019,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <div class="grid2" id="net-body" style="margin-top:10px"></div>
     </article>
     <article class="card" data-sec="rail">
-      <div class="card-head"><h2>🚉 Prochains trains</h2><button class="btn loc-btn" type="button" id="dep-go">🔄 Actualiser</button></div>
+      <div class="card-head"><h2>🚉 Prochains trains</h2><button class="btn loc-btn" type="button" id="dep-go" hidden>🔄 Actualiser</button></div>
       <p class="small muted" id="dep-msg">📍 Je cherche la gare la plus proche de toi…</p>
       <div id="dep-res"></div>
       <div class="grid2" style="margin-top:10px">
@@ -1286,7 +1286,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <p class="small muted" style="margin-top:10px">Récitation : Mishary Alafasy · Traduction : Muhammad Hamidullah · Source : alquran.cloud</p>
     </article>
     <article class="card" data-sec="pray">
-      <div class="card-head"><h2>📣 Nouvelles de la Grande Mosquée</h2><button class="btn loc-btn" type="button" id="gml-refresh">🔄 Actualiser</button></div>
+      <div class="card-head"><h2>📣 Nouvelles de la Grande Mosquée</h2><button class="btn loc-btn" type="button" id="gml-refresh" hidden>🔄 Actualiser</button></div>
       <p class="small muted">Événements, marches, appels aux dons, informations importantes : ce que la presse en dit ces dernières semaines.</p>
       <div class="list" id="gml-news"></div>
       <div class="grid2" style="margin-top:10px">
@@ -2559,7 +2559,7 @@ async function loadTarare(force) {
   lyDay = save;
 }
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
-$("#geo-btn").addEventListener("click", relocateAll);
+$("#geo-btn").addEventListener("click", () => relocateAll());
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
 $("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", ""); loadTarare(true); });
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
@@ -2905,7 +2905,7 @@ const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` :
 let herePos = null, herePosAt = 0;
 { const i = store.get("herePosInfo", null); if (i && i.pos) { herePos = i.pos; herePosAt = i.at || 0; } }
 function hereOnce() {
-  if (herePos && Date.now() - herePosAt < 30 * 60000) return Promise.resolve(herePos);
+  if (herePos) return Promise.resolve(herePos); /* l'ancienne position sert de secours ; elle est relue à chaque ouverture (autoRelocate) */
   if (!navigator.geolocation) return Promise.resolve(herePos);
   return new Promise(ok => navigator.geolocation.getCurrentPosition(p => { saveHere([p.coords.latitude, p.coords.longitude]); ok(herePos); }, () => ok(herePos), { maximumAge: 300000, timeout: 10000 }));
 }
@@ -2922,13 +2922,14 @@ function paintGeo() {
   const i = store.get("herePosInfo", null), box = $("#geo-info"); if (!box) return;
   box.textContent = i && i.pos ? `📍 ${i.city || "Position enregistrée"} · mise à jour à ${hm(new Date(i.at))}` : "Appuie une fois : toute l'appli utilise ta position.";
 }
-async function relocateAll() {
+async function relocateAll(silent) {
   const btn = $("#geo-btn"), box = $("#geo-info");
+  if (silent === true && !navigator.geolocation) return;
   if (!navigator.geolocation) { box.textContent = "😕 La localisation n'est pas disponible sur cet appareil."; return; }
-  btn.disabled = true; box.textContent = "⏳ Je te cherche…";
+  btn.disabled = true; if (silent !== true) box.textContent = "⏳ Je te cherche…";
   const pos = await new Promise(ok => navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), () => ok(null), { maximumAge: 0, timeout: 15000, enableHighAccuracy: true }));
   btn.disabled = false;
-  if (!pos) { box.textContent = "😕 Position refusée ou introuvable. Autorise la localisation pour cette appli."; return; }
+  if (!pos) { if (silent !== true) box.textContent = "😕 Position refusée ou introuvable. Autorise la localisation pour cette appli."; else paintGeo(); return; }
   await saveHere(pos);
   /* tout se met à jour d'un coup */
   try { if (placeOf(wxPlace)?.here) loadWeather(); } catch {}
@@ -5206,8 +5207,8 @@ renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
 show("home");
 let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { show("home"); } });
-loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { show("home"); relocateAll(true); } });
+loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo(); relocateAll(true);
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
 $("#store-detect").addEventListener("click", () => detectStore(true));
 $("#store-form").addEventListener("submit", e => { e.preventDefault(); addStore($("#store-new").value); e.target.reset(); $("#store-add").open = false; $("#store-msg").textContent = `✅ ${STORES[curStore].name} ajouté. Range maintenant ses rayons dans « Ordre des rayons » ci-dessous, une seule fois.`; });
