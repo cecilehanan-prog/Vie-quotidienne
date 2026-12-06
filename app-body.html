@@ -2493,6 +2493,7 @@ function lyGroup(label, rows, col, ter, star) {
     rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
     rows.some(t => t._est) ? el("div", { class: "small muted", text: "≈ durée estimée (les horaires officiels ne donnent pas l'arrivée)" }) : null);
 }
+const dayLabelShort = d => { const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
 function lyDayLabel(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
 async function loadLyon(force) {
   const body = $("#ly-body"); if (!body) return;
@@ -2501,6 +2502,7 @@ async function loadLyon(force) {
   document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
   if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) {
+    $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche le prochain départ…" }));
     body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche tous les horaires de la journée…" }));
     lyCache[key] = { at: Date.now(), res: await Promise.all(LYON[m].dirs.map(d => lyDir(d, day))) };
   }
@@ -2517,10 +2519,15 @@ async function loadLyon(force) {
   }));
   const all = res.flatMap(r => r.rows), bad = all.filter(t => t.cancelled || t.place?.cancelled || Math.round((tOf(t) - new Date(t.place?.scheduledDeparture)) / 60000) >= 10).length;
   $("#ly-alert").replaceChildren(...(bad ? [el("div", { class: "pill warn", style: "margin-top:10px", text: `⚠️ ${bad} départ${bad > 1 ? "s" : ""} supprimé${bad > 1 ? "s" : ""} ou très en retard` })] : []));
-  const nx = k => { const r = res[k].rows.find(t => tOf(t) > Date.now() - 60000); return r ? hm(tOf(r)) : "–"; };
-  $("#ly-sum").replaceChildren(el("div", { class: "grid2" },
-    el("div", { class: "linkbox" }, el("strong", { text: "➡️ Prochain départ" }), el("b", { style: "display:block;font-size:1.6rem", text: lyDay === 0 ? nx(0) : "voir ci-dessous" })),
-    el("div", { class: "linkbox" }, el("strong", { text: "⬅️ Prochain retour" }), el("b", { style: "display:block;font-size:1.6rem", text: lyDay === 0 ? nx(1) : "voir ci-dessous" }))));
+  const nxt = k => res[k].rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
+  const box = (k, ic, lbl) => { const r = nxt(k), col = LY_COL[LYON[m].dirs[k].rail ? "TER" : m === "bus" ? "216" : rn(r || {})] || "#0e7fc0";
+    if (!r) return el("div", { class: "linkbox", style: "border-left:6px solid #999" }, el("strong", { text: ic + " " + lbl }), el("b", { style: "display:block;font-size:1.2rem", text: lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }));
+    const d = tOf(r), mins = Math.round((d - Date.now()) / 60000), line = LYON[m].dirs[k].rail ? "🚆 TER" : "🚌 " + (r.routeShortName || "");
+    return el("div", { class: "linkbox", style: `border-left:6px solid ${col}` }, el("strong", { text: ic + " " + (lyDay === 0 ? lbl : "Premier départ") }),
+      el("b", { style: "display:block;font-size:1.8rem;line-height:1.1", text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) }),
+      el("span", { style: `font-weight:800;color:${col}`, text: line }), el("small", { style: "display:block;font-weight:700", text: lyDay === 0 && mins >= 0 && mins < 180 ? `dans ${mins} min` : dayLabelShort(d) }));
+  };
+  $("#ly-sum").replaceChildren(el("div", { class: "grid2" }, box(0, "➡️", "Prochain départ"), box(1, "⬅️", "Prochain retour")));
 }
 document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; lySt = LY_DEF[lyMode]; paintLyHop(); loadLyon(); if (lyDestSel) lyGo(lyDestSel); }));
 document.querySelectorAll("#ly-days button").forEach(b => b.addEventListener("click", () => { lyDay = +b.dataset.d; loadLyon(); }));
