@@ -2684,7 +2684,6 @@ async function lyGo(id) {
       const warns = [];
       it.legs.forEach(l => { if (l.cancelled) warns.push(`${l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(x.headerText || "Perturbation sur la ligne")); });
       return routeCard({ it, B: d[2], start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, warns: [...new Set(warns)], best: i === 0, color: warns.length ? "#d33" : "#0e7fc0",
-        acts: [[`https://www.google.com/maps/dir/?api=1&origin=${ll(a[1])}&destination=${ll(d[3])}&travelmode=transit`, "🗺️ Voir sur Maps"]],
         plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = a[0]; sg.endName = d[2]; return sg; } });
     }));
   } catch { msg.textContent = "😕 Le calcul ne répond pas pour l'instant."; }
@@ -3183,7 +3182,7 @@ async function findTrains() {
     const dKm = distKm(A.pos, B.pos), cost = (() => { let c = 0; const ags = new Set(); moving.forEach(l => { if (l.mode === "CAR") c += (l.duration / 3600) * 50 * 0.12; else if (isRail(l.mode)) c += Math.max(2, dKm * 0.12); else if (/COACH/.test(l.mode) || /flix|blabla/i.test(l.agencyName || "")) c += Math.max(5, dKm * 0.06); else { const k = l.agencyName || "bus"; if (!ags.has(k)) { ags.add(k); c += 2; } } }); return c; })();
     return { cat, cost, dur: it.duration, end: new Date(it.endTime), card: { cost, emo: chain.split(" ")[0], title: `${chain}${it.transfers ? " · " + it.transfers + " correspondance" + (it.transfers > 1 ? "s" : "") : " · direct"}${first?.from?.name ? " · départ " + first.from.name : ""}`,
       start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, it, B: B.name, legs, warns: [...new Set(warns)], color: cat === "rail" ? "#0e7fc0" : cat === "car" ? "#f26b1d" : "#1f9d55",
-      acts: [[ticket, "🎟️ Billet"], [gmT, "🗺️ Voir sur Maps"]],
+      acts: ticket !== gmT ? [[ticket, "🎟️ Acheter le billet (site)"]] : [],
       plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = A.name === "ta position" ? "Toi" : A.name; sg.endName = B.name; return sg; } } };
   }).sort((a, b) => trCrit === "cheap" ? a.cost - b.cost || a.end - b.end : trCrit === "fast" ? a.dur - b.dur : trArrive ? new Date(b.card.start) - new Date(a.card.start) : a.end - b.end);
   const ok = trCards.filter(c => !c.card.warns.length), pick = ok[0] || trCards[0];
@@ -3330,7 +3329,7 @@ function stepsFromIt(it, B) {
     else {
       const line = String(l.routeShortName || l.tripShortName || "").trim(), n = (l.intermediateStops || []).length + 1, col = stepColor(l);
       out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, badge: (isRail(l.mode) && l.tripShortName && l.tripShortName !== line ? `${line || "Train"} ${l.tripShortName}` : line) || modeWord(l.mode), title: `${modeWord(l.mode)}${l.headsign ? " vers " + l.headsign : ""}`,
-        sub: `Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"}`, from: l.from?.name });
+        sub: `Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""} à ${hm(t0)}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"} à ${hm(t1)}${l.to?.track ? " · voie " + l.to.track : ""}`, from: l.from?.name, to: l.to?.name });
     }
     const nx = L[i + 1];
     if (nx && nx.mode !== "WALK") { const w = Math.round((new Date(nx.startTime) - t1) / 60000); if (w >= 3) out.push({ k: "wait", emo: "⏱️", t0: t1, t1: new Date(nx.startTime), mins: w, color: "#c9a227", title: `Attente · ${w} min`, sub: `À ${l.to?.name || "l'arrêt"}` }); }
@@ -3426,7 +3425,7 @@ async function findTrip() {
       const first = it.legs.find(l => l.mode !== "WALK");
       cards.push({ emo: LEG_EMO(first?.mode || "BUS"), title: `${it.transfers ? it.transfers + " correspondance" + (it.transfers > 1 ? "s" : "") : "Direct"}${first?.from?.name ? " · départ " + first.from.name : ""}`,
         start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, it, B: B.name, legs, warns: [...new Set(warns)], color: "#0e7fc0", rail: it.legs.some(l => isRail(l.mode)),
-        acts: [[/RAIL|TRAIN/.test(it.legs.map(l => l.mode).join()) ? "https://www.sncf-connect.com/" : gmT, "🎟️ Billet"], [gmT, "🗺️ Voir sur Maps"]] });
+        acts: /RAIL|TRAIN/.test(it.legs.map(l => l.mode).join()) ? [["https://www.sncf-connect.com/", "🎟️ Acheter le billet (site)"]] : [] });
     });
   }
   if (!cards.length) {
@@ -5608,17 +5607,19 @@ function runTalk(raw) {
     closeTalk(); show("move"); setTimeout(() => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = "Maison"; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300); return;
   }
   // 🧭 itinéraire à la voix : « je suis à Tarare, je voudrais me rendre à Lyon, le plus rapide / le moins cher »
-  if (/(?:me rendre|rendre à|rendre au|aller à|aller au|aller en|je vais|itin[ée]raire|trajet|rejoindre|arriver)/.test(low) && (m = /(?:me rendre|rendre|aller|vais|rejoindre|partir|arriver)\s+(?:à|a|au|aux|en|vers|jusqu'à)\s+(.+?)(?=\s*(?:,|\.|;|\bet\b|\bpr[ée]pare|\bavec\b|\ble (?:meilleur|plus|moins)\b|\bpour\b|\bdemain\b|\s(?:à|vers)\s*\d|$))/i.exec(t))) {
+  if (/(?:me rendre|rendre à|rendre au|aller à|aller au|aller en|je vais|itin[ée]raire|trajet|rejoindre|arriver)/.test(low) && (m = /(?:me rendre|rendre|aller|vais|rejoindre|partir|arriver)\s+(?:à|a|au|aux|en|vers|jusqu'à)\s+(.+?)(?=\s*(?:,|\.|;|\bet\b|\bpr[ée]pare|\bavec\b|\ble (?:meilleur|plus|moins)\b|\bpour\b|\bdemain\b|\bapr[èe]s[- ]demain\b|\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b|\s(?:à|vers)\s*\d|$))/i.exec(t))) {
     const dest = m[1].replace(/^(?:la|le|les|l')\s*/i, "").trim();
     const o = /je suis (?:actuellement |en ce moment |maintenant )?(?:à|a|au|aux|en)\s+(.+?)(?=\s*(?:,|\.|;|\bchez\b|\bet\b|\bje\b|$))/i.exec(t);
     const from = o && !/^(?:ici|la maison|moi)$/i.test(o[1].trim()) ? o[1].trim() : "";
     const crit = /moins (?:cher|on[ée]reux)|pas cher|[ée]conomi|le moins de frais/.test(low) ? "cheap" : /plus rapide|rapidement|le plus vite|plus court|au plus vite/.test(low) ? "fast" : "best";
     const tm = /(\d{1,2})\s*(?:h|heures?|:)\s*(\d{2})?/i.exec(low), arrive = /arriv|avant|pour être|il faut que je sois|je dois être/.test(low);
-    const dayN = /apr[èe]s[- ]demain/.test(low) ? 2 : /demain/.test(low) ? 1 : 0;
+    let dayN = /apr[èe]s[- ]demain/.test(low) ? 2 : /demain/.test(low) ? 1 : 0;
+    const wd = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"].findIndex(x => new RegExp("\\b" + x + "\\b").test(low));
+    if (wd >= 0 && !dayN) dayN = (wd - new Date().getDay() + 7) % 7;
     closeTalk(); show("move"); trCritNext = crit; trTouched = false;
     setTimeout(() => {
       if (tm) { $("#tr-time").value = pad(+tm[1]) + ":" + pad(+(tm[2] || 0)); trTouched = true; $(`#tr-when button[data-arr="${arrive ? 1 : 0}"]`)?.click(); }
-      if (dayN) $(`#tr-day button[data-d="${dayN}"]`)?.click(); $("#tr-from").value = from || "📍 Ma position"; $("#tr-to").value = dest; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300);
+      if (dayN) { const dd = new Date(); dd.setDate(dd.getDate() + dayN); $("#tr-date").value = trDateISO(dd); trTouched = true; trPaintDay(); } $("#tr-from").value = from || "📍 Ma position"; $("#tr-to").value = dest; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300);
     return;
   }
   if ((m = /(?:itin[ée]raire|aller|chemin|trajet|route|guide[- ]moi|dirige[- ]moi|emm[eè]ne[- ]moi|conduis[- ]moi)\s+(?:vers|à|a|au|aux|jusqu'à|pour aller à|pour)?\s*(.+)$/i.exec(t)) || (m = /^(?:comment )?(?:je vais|on va|aller) (?:à|a|au|aux|en) (.+)$/i.exec(t))) {
