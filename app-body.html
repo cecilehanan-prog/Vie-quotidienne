@@ -2489,7 +2489,7 @@ $("#ly-date").addEventListener("change", e => { if (!e.target.value) return; con
 $("#ly-refresh").addEventListener("click", () => loadLyon(true));
 
 /* Mon trajet à Tarare : lignes 164 et JD 409 / 419 / 402 / 420 près de la maison, toute la journée */
-const TA_LINES = ["164", "409", "419", "402", "420"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
+const TA_LINES = ["164", "402", "409", "419", "420"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
 const taNorm = t => rn(t).replace(/^JD/, "");
 let taDay = 0, taLine = "164", taCache = null, taPick = store.get("taPick", "");
 async function loadTarare(force) {
