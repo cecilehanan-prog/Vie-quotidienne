@@ -2839,10 +2839,18 @@ async function loadGuide(name) {
       ), el("details", { style: "margin-top:10px" }, el("summary", { class: "btn", text: "🎟️ Prix et réservation (sites officiels)" }), el("p", { class: "small muted", text: "Les prix des vols, trains et covoiturages ne sont pas disponibles gratuitement dans l'appli : ils se lisent sur les sites des compagnies." }), el("div", { class: "grid2" },
       L(`https://www.rome2rio.com/map/Tarare/${E(city)}`, "🧭", "Tous les moyens et prix (Rome2Rio)"), L(`https://www.google.com/travel/flights?q=${E("Vols de Lyon vers " + city)}`, "✈️", "Avions (Google Vols)"),
       L("https://www.thetrainline.com/fr", "🚆", "Trains (Trainline)"), L(`https://www.blablacar.fr/search?fn=Tarare&tn=${E(city)}`, "🤝", "Covoiturage (BlaBlaCar)"))));
+  const gd = store.get("guideDates", {}), ciIn = el("input", { type: "date", "aria-label": "Arrivée", value: gd.ci || "" }), coIn = el("input", { type: "date", "aria-label": "Départ", value: gd.co || "" });
+  const dq = () => ciIn.value && coIn.value ? `&checkin=${ciIn.value}&checkout=${coIn.value}&group_adults=1&no_rooms=1` : "&group_adults=1&no_rooms=1";
+  const hotelA = L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price`, "🏨", "Hôtels, du moins cher (Booking)"), spaA = L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price&nflt=hotelfacility%3D54`, "🧖", "Hôtels avec spa, du moins cher");
+  const upd = () => { store.set("guideDates", { ci: ciIn.value, co: coIn.value }); hotelA.href = `https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price` + dq(); spaA.href = `https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price&nflt=hotelfacility%3D54` + dq(); };
+  ciIn.addEventListener("change", upd); coIn.addEventListener("change", upd); upd();
   const stay = sec("🛏️ Dormir et manger pas cher",
-    el("div", { class: "grid2" }, L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price`, "🏨", "Hôtels, du moins cher (Booking)"), L(`https://www.hostelworld.com/s?q=${E(city)}`, "🛌", "Auberges de jeunesse"),
-      L(`https://www.airbnb.fr/s/${E(city)}/homes`, "🏠", "Locations (Airbnb)"), L(`https://www.google.com/maps/search/${E("restaurants végétariens pas chers " + city)}`, "🍜", "Restos végétariens pas chers (Maps)"), L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price&nflt=hotelfacility%3D54`, "🧖", "Hôtels avec spa, du moins cher"),
-      L(`https://www.thefork.fr/search?cityId=&queryText=${E(city)}`, "🍴", "Réserver un resto (TheFork)"), L(`https://www.getyourguide.fr/s/?q=${E(city)}`, "🎟️", "Visites et billets")));
+    el("p", { class: "small muted", text: "📅 Choisis tes dates : elles sont envoyées à Booking avec la ville." }),
+    el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "🛬" }), ciIn), el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "🛫" }), coIn),
+    el("div", { class: "grid2" }, hotelA, spaA, L(`https://www.hostelworld.com/s?q=${E(city)}`, "🛌", "Auberges de jeunesse"),
+      L(`https://www.airbnb.fr/s/${E(city)}/homes`, "🏠", "Locations (Airbnb)"), L(`https://www.google.com/maps/search/${E("restaurant végétarien " + city)}`, "🍜", "Restos végétariens (Google Maps)"),
+      L(`https://www.thefork.fr/search?cityId=&queryText=${E(city)}`, "🍴", "Réserver un resto (TheFork)"), L(`https://www.getyourguide.fr/s/?q=${E(city)}`, "🎟️", "Visites et billets")),
+    el("p", { class: "small muted", text: "ℹ️ Ces sites ne permettent pas de filtrer « sans alcool » ni « sans fumée » : regarde les avis et les photos. Dans « Pour toi », les adresses viennent d'OpenStreetMap." }));
   const safe = sec("🛡️ Infos importantes", el("div", { class: "grid2" }, L("https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/", "🇫🇷", "Conseils aux voyageurs (État)"),
     L(`https://fr.wikivoyage.org/wiki/Special:Search?search=${E(city)}`, "📚", "Guide complet (Wikivoyage)")));
   const forYouList = el("div"), forYouWv = el("div"), forYou = sec("💜 Pour toi", el("p", { class: "small muted", text: `Choisi selon tes goûts, sans ${prefList(guidePrefs.no).join(", ") || "rien à éviter"}.` }),
