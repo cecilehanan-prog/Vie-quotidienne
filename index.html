@@ -2768,7 +2768,7 @@ const PREFS_DEF = { no: "alcool, viande, poisson, cigarette", yes: "architecture
 let guidePrefs = Object.assign({}, PREFS_DEF, store.get("voyagePrefs", {}));
 const prefList = t => (t || "").split(",").map(x => x.trim()).filter(Boolean);
 const LOVE_Q = [[/islam|mosqu/i, "mosquée médersa architecture islamique", "🕌"], [/sou?fi/i, "soufisme zaouïa confrérie soufie", "🌀"], [/march|souk|bazar/i, "marché souk", "🧺"],
-  [/repas|resto|cuisine|manger/i, "restaurant végétarien halal sans alcool", "🍽️"], [/vue|panoram/i, "point de vue panorama", "🌅"], [/musique|concert/i, "concert musique live", "🎶"],
+  [/repas|resto|cuisine|manger/i, "restaurant", "🍽️"], [/vue|panoram/i, "point de vue panorama", "🌅"], [/musique|concert/i, "concert musique live", "🎶"],
   [/rue|ruelle|quartier|vieille ville|m[ée]dina/i, "vieille ville ruelles pittoresques", "🏘️"], [/po[ée]sie|litt[ée]r/i, "poésie librairie lieu littéraire", "📜"],
   [/farniente|plage|d[ée]tente/i, "plage jardin détente", "🏖️"], [/spa|hammam|bain/i, "hammam spa", "🧖"], [/jardin|parc/i, "jardin parc", "🌿"]];
 const loveQuery = it => { const m = LOVE_Q.find(([re]) => re.test(it)); return m ? [m[1], m[2]] : [it, "💜"]; };
@@ -2848,14 +2848,14 @@ async function loadGuide(name) {
     el("p", { class: "small muted", text: "📅 Choisis tes dates : elles sont envoyées à Booking avec la ville." }),
     el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "🛬" }), ciIn), el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "🛫" }), coIn),
     el("div", { class: "grid2" }, hotelA, spaA, L(`https://www.hostelworld.com/s?q=${E(city)}`, "🛌", "Auberges de jeunesse"),
-      L(`https://www.airbnb.fr/s/${E(city)}/homes`, "🏠", "Locations (Airbnb)"), L(`https://www.google.com/maps/search/${E("restaurant végétarien " + city)}`, "🍜", "Restos végétariens (Google Maps)"),
+      L(`https://www.airbnb.fr/s/${E(city)}/homes`, "🏠", "Locations (Airbnb)"), L(`https://www.google.com/maps/search/${E("restaurant " + city)}`, "🍜", "Restos (Google Maps)"),
       L(`https://www.thefork.fr/search?cityId=&queryText=${E(city)}`, "🍴", "Réserver un resto (TheFork)"), L(`https://www.getyourguide.fr/s/?q=${E(city)}`, "🎟️", "Visites et billets")),
-    el("p", { class: "small muted", text: "ℹ️ Ces sites ne permettent pas de filtrer « sans alcool » ni « sans fumée » : regarde les avis et les photos. Dans « Pour toi », les adresses viennent d'OpenStreetMap." }));
+    el("p", { class: "small muted", text: "ℹ️ Dans « Pour toi », les adresses viennent d'OpenStreetMap." }));
   const safe = sec("🛡️ Infos importantes", el("div", { class: "grid2" }, L("https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/", "🇫🇷", "Conseils aux voyageurs (État)"),
     L(`https://fr.wikivoyage.org/wiki/Special:Search?search=${E(city)}`, "📚", "Guide complet (Wikivoyage)")));
   const forYouList = el("div"), forYouWv = el("div"), forYou = sec("💜 Pour toi", el("p", { class: "small muted", text: `Choisi selon tes goûts, sans ${prefList(guidePrefs.no).join(", ") || "rien à éviter"}.` }),
     el("div", { class: "tabs" }, ...prefList(guidePrefs.yes).map(it => { const [q, e] = loveQuery(it); return el("a", { class: "btn", href: `https://www.google.com/maps/search/${E(q + " " + city)}`, target: "_blank", rel: "noopener", text: `${e} ${it}` }); }),
-      el("a", { class: "btn", href: `https://www.happycow.net/searchmap?s=3&location=${E(city)}`, target: "_blank", rel: "noopener", text: "🥗 Restos végétariens (HappyCow)" })), forYouWv, forYouList);
+      el("a", { class: "btn", href: `https://www.happycow.net/searchmap?s=3&location=${E(city)}`, target: "_blank", rel: "noopener", text: "🥗 Plats végétariens (HappyCow)" })), forYouWv, forYouList);
   box.append(monthsBox, forYou, seeBox, wvBox, mapBox, go, stay, lodgeBox, safe,
     el("p", { class: "small muted", style: "margin-top:12px", text: "ℹ️ En direct : la météo, le plan et les adresses. Les prix des vols, trains et hôtels se lisent en direct sur les sites qui s'ouvrent (je ne peux pas les afficher ici sans abonnement). Les guides viennent de Wikivoyage et Wikipédia, écrits par des voyageurs." }));
   body.replaceChildren(box);
@@ -2915,18 +2915,18 @@ async function loadGuide(name) {
     go.append(el("div", { class: "label", style: "margin-top:12px", text: "🚌 Transports sur place" }), el("div", { class: "grid2" }, ...links));
   });
   safe2(async () => {
+    const MEAT_ONLY = /steak|grill|barbecue|bbq|churrasc|rotisserie|rôtisserie|kebab|burger|chicken|poulet|boucherie|viande|wings|sushi|fish|poisson|seafood|fruits de mer|oyster|huître/i, SMOKY = /chicha|shisha|hookah|narguil|bar [àa] vin|wine|cave [àa] vin|dégustation|pub\b|brasserie|cocktail|\bbar\b/i;
     const A = (r, f) => `nwr(around:${r},${lat},${lon})${f};`;
-    const q = `[out:json][timeout:25];(${A(4000, '[amenity=restaurant]["diet:vegetarian"~"^(yes|only)$"][name]')}${A(4000, '[amenity=restaurant]["diet:vegan"~"^(yes|only)$"][name]')}${A(6000, "[amenity=public_bath][name]")}${A(6000, "[leisure=spa][name]")}${A(6000, "[amenity=spa][name]")}${A(5000, "[amenity=marketplace][name]")}${A(6000, "[tourism=viewpoint][name]")}${A(5000, "[amenity=place_of_worship][religion=muslim][name]")}${A(5000, "[amenity=music_venue][name]")});out center 150;`;
+    const q = `[out:json][timeout:25];(${A(3000, '[amenity=restaurant]["diet:vegetarian"!="no"][name]')}${A(6000, "[amenity=public_bath][name]")}${A(6000, "[leisure=spa][name]")}${A(6000, "[amenity=spa][name]")}${A(5000, "[amenity=marketplace][name]")}${A(6000, "[tourism=viewpoint][name]")}${A(5000, "[amenity=place_of_worship][religion=muslim][name]")}${A(5000, "[amenity=music_venue][name]")});out center 250;`;
     const o = await getJSON("https://overpass-api.de/api/interpreter?data=" + E(q), 30000);
     const T = x => x.tags || {}, seen = new Set(), cat = { resto: [], spa: [], marche: [], vue: [], mosq: [], music: [] };
     for (const x of o.elements || []) { const t = T(x), nm = t.name; if (!nm || seen.has(nm)) continue; seen.add(nm);
-      if (t.amenity === "restaurant") cat.resto.push([nm, (t["diet:vegetarian"] === "only" || t["diet:vegan"] === "only") ? "🥗" : "🌱"]);
+      if (t.amenity === "restaurant") { if (MEAT_ONLY.test((t.cuisine || "") + " " + nm) || SMOKY.test(nm + " " + (t.cuisine || "")) || t.hookah === "yes" || t.shisha === "yes" || t.smoking === "yes") continue; cat.resto.push([nm, "🍽️"]); }
       else if (t.amenity === "public_bath" || t.leisure === "spa" || t.amenity === "spa") cat.spa.push([nm, "🧖"]);
       else if (t.amenity === "marketplace") cat.marche.push([nm, "🧺"]); else if (t.tourism === "viewpoint") cat.vue.push([nm, "🌅"]);
       else if (t.amenity === "place_of_worship") cat.mosq.push([nm, "🕌"]); else if (t.amenity === "music_venue") cat.music.push([nm, "🎶"]); }
-    cat.resto.sort((a, b) => (a[1] === "🥗" ? 0 : 1) - (b[1] === "🥗" ? 0 : 1));
     const part = (title, arr) => arr.length ? [el("div", { class: "small", style: "margin-top:8px;font-weight:700", text: title }), ...arr.slice(0, 5).map(([n, e]) => el("a", { class: "item", href: `https://www.google.com/maps/search/?api=1&query=${E(n + " " + city)}`, target: "_blank", rel: "noopener", style: "display:block;text-decoration:none;color:inherit;margin-top:4px", text: `${e} ${n}` }))] : [];
-    forYouList.replaceChildren(...part("🍽️ Repas végétariens (🥗 tout végétarien, 🌱 propose du végétarien : à vérifier sur place)", cat.resto), ...part("🧖 Spas et hammams", cat.spa), ...part("🧺 Marchés", cat.marche), ...part("🌅 Belles vues", cat.vue), ...part("🕌 Mosquées et lieux de prière", cat.mosq), ...part("🎶 Musique", cat.music));
+    forYouList.replaceChildren(...part("🍽️ Restaurants (sans les adresses 100 % viande)", cat.resto), ...part("🧖 Spas et hammams", cat.spa), ...part("🧺 Marchés", cat.marche), ...part("🌅 Belles vues", cat.vue), ...part("🕌 Mosquées et lieux de prière", cat.mosq), ...part("🎶 Musique", cat.music));
   });
   safe2(async () => {
     const q = `[out:json][timeout:20];nwr(around:3500,${lat},${lon})[tourism~"^(hostel|guest_house|motel)$"][name];out center 12;`;
