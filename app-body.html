@@ -944,6 +944,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     <article class="card" data-sec="tarare">
       <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn" id="ta-refresh" type="button">🔄</button></div>
       <p class="small muted">📍 Lignes 164, JD 409 et JD 419 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
+      <button class="btn primary go-btn" type="button" id="ta-loc">📍 Me localiser</button>
       <div class="seg" role="group" id="ta-tabs"></div>
       <div class="tabs" id="ta-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <p style="font-weight:700;margin:8px 0 0" id="ta-daylbl"></p>
@@ -2535,9 +2536,10 @@ async function loadTarare(force) {
 }
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
+$("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", ""); herePosAt = 0; loadTarare(true); });
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
 setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); if (lyDay === 0) loadLyon(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) loadTarare(Date.now() - (taCache?.at || 0) > 120000); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) { if (Date.now() - (taCache?.at || 0) > 60000) { herePosAt = 0; loadTarare(true); } else loadTarare(); } });
 $("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); loadTarare(true); });
 
 /* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
