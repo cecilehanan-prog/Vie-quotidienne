@@ -2356,15 +2356,15 @@ $("#mybus-refresh").addEventListener("click", loadMyBus);
 
 /* 06/12 : Mon trajet à Lyon : car 216, TER, bus express du P+R Porte de Lyon. Aller + retour, en direct (Transitous). */
 const LYON = {
-  bus: { note: "Car 216 Tarare ↔ Lyon, toute la journée choisie", dirs: [
-    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ Gorge de Loup", dq: ["Gorge de Loup Lyon", "Gorge de Loup"], qs: ["Gare de Tarare", "Tarare"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
-    { k: "r", title: "⬅️ Retour · Gorge de Loup ➜ Gare de Tarare", dq: ["Gare de Tarare", "Tarare"], qs: ["Gorge de Loup Lyon", "Gorge de Loup"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /tarare/i.test(t.headsign || "")) && /tarare/i.test(t.headsign || "") }] },
+  bus: { note: "Car 216 : Gare de Tarare ↔ Gorge de Loup, toute la journée choisie", dirs: [
+    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ Gorge de Loup", fr: "Gare de Tarare", to: "Gorge de Loup", dq: ["Gorge de Loup Lyon", "Gorge de Loup"], qs: ["Gare de Tarare", "Tarare"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
+    { k: "r", title: "⬅️ Retour · Gorge de Loup ➜ Gare de Tarare", fr: "Gorge de Loup", to: "Gare de Tarare", dq: ["Gare de Tarare", "Tarare"], qs: ["Gorge de Loup Lyon", "Gorge de Loup"], ok: t => !isRail(t.mode) && (String(t.routeShortName || "") === "216" || /tarare/i.test(t.headsign || "")) && /tarare/i.test(t.headsign || "") }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
-    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ gares de Lyon", dq: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], qs: ["Tarare"], rail: true, ok: t => /lyon|perrache|part-dieu|vaise|v[eè]ze/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
-    { k: "r", title: "⬅️ Retour · gares de Lyon ➜ Gare de Tarare", dq: ["Tarare"], qs: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+    { k: "a", title: "➡️ Aller · Gare de Tarare ➜ gare de Lyon", fr: "Gare de Tarare", to: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", dq: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], qs: ["Tarare"], rail: true, ok: t => /lyon|perrache|part-dieu|vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · gare de Lyon ➜ Gare de Tarare", fr: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", to: "Gare de Tarare", dq: ["Tarare"], qs: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise", "Lyon Gorge de Loup", "Lyon Jean Macé"], rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
   exp: { note: "Je me gare au P+R Porte de Lyon. Express seulement : le 110 Express en priorité, et le 89 Express. Horaires de la journée choisie (semaine, samedi, dimanche, férié).", dirs: [
-    { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", dq: ["Gare de Vaise"], qs: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
-    { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", dq: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+    { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", fr: "Parc Relais TCL Porte de Lyon", to: "Gare de Vaise", dq: ["Gare de Vaise"], qs: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", fr: "Gare de Vaise", to: "Parc Relais TCL Porte de Lyon", dq: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"], qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
 };
 const lyCache = {}; let lyMode = "bus", lyDay = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
@@ -2427,7 +2427,7 @@ async function loadLyon(force) {
   if (key !== lyMode + lyDate().toISOString()) return;
   const res = lyCache[key].res;
   body.replaceChildren(...LYON[m].dirs.map((d, i) => {
-    const rows = res[i].rows, box = el("div", { style: "margin-top:14px" }, el("div", { style: "font-weight:800", text: d.title }), res[i].stopName ? el("div", { class: "small muted", text: "🚏 " + res[i].stopName }) : null);
+    const rows = res[i].rows, box = el("div", { style: "margin-top:14px" }, el("div", { style: "font-weight:800", text: d.title }), el("div", { class: "small", text: `🟢 Départ : ${d.fr}` }), el("div", { class: "small", text: `🔴 Arrivée : ${d.to}` }));
     if (m === "exp") { ["110E", "89E"].forEach((ln, k) => box.append(lyGroup(ln.replace("E", " Express"), rows.filter(t => String(t.routeShortName).toUpperCase() === ln), k === 0))); const others = [...new Set(rows.map(t => String(t.routeShortName).toUpperCase()).filter(x => x !== "110E" && x !== "89E"))]; others.forEach(ln => box.append(lyGroup(ln, rows.filter(t => String(t.routeShortName).toUpperCase() === ln)))); }
     else box.append(lyGroup(d.k === "a" ? "Tous les départs" : "Tous les retours", rows));
     return box;
