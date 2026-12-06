@@ -77,3 +77,8 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Toucher une information ouvre une page plein écran avec ⬅️ Retour (même style partout), jamais un contenu qui rallonge la carte.
 - Déjà fait : volets « details » (page automatique, voir le bloc « .sheet » du script), recettes (page de recette), résultats de trajet (cartes + page pas à pas avec progression, `openTripPage`).
 - Toute future fonction suit ce principe. Messages du chat : listes, titres courts en gras, une idée par ligne.
+
+## Règle de fiabilité (CéHa, 6/12)
+- Tout ce que l'appli affiche vient de sources réelles (TCL, TER/SNCF, Transitous, OpenStreetMap, sites des compagnies). Rien d'inventé.
+- Ce qui est estimé est marqué « estimé » ou « ≈ ». Ce qui est introuvable est écrit « non disponible ». Ne jamais afficher un prix ou un horaire qu'on ne peut pas sourcer.
+- Les trajets, comme les voyages : l'appli va chercher, synthétise, propose le choix, puis guide pas à pas, sans renvoyer vers un site pour l'essentiel (liens externes seulement pour acheter ou réserver).

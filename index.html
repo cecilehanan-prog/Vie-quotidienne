@@ -2836,9 +2836,9 @@ async function loadGuide(name) {
   const L = (href, e, t) => lb(href, e, t);
   const go = sec("🚆 Y aller, au meilleur prix",
     el("div", { class: "grid2" }, el("button", { class: "linkbox", type: "button", onclick: () => { $("#trip-to").value = city; $("#trip-to").scrollIntoView({ block: "center" }); $("#trip-go").click(); } }, el("i", { class: "emo", text: "🔎" }), el("strong", { text: "Trajet depuis Tarare (dans l'appli)" })),
+      ), el("details", { style: "margin-top:10px" }, el("summary", { class: "btn", text: "🎟️ Prix et réservation (sites officiels)" }), el("p", { class: "small muted", text: "Les prix des vols, trains et covoiturages ne sont pas disponibles gratuitement dans l'appli : ils se lisent sur les sites des compagnies." }), el("div", { class: "grid2" },
       L(`https://www.rome2rio.com/map/Tarare/${E(city)}`, "🧭", "Tous les moyens et prix (Rome2Rio)"), L(`https://www.google.com/travel/flights?q=${E("Vols de Lyon vers " + city)}`, "✈️", "Avions (Google Vols)"),
-      L("https://www.thetrainline.com/fr", "🚆", "Trains (Trainline)"), L(`https://www.google.com/maps/dir/?api=1&origin=Tarare&destination=${E(city)}&travelmode=driving`, "🚗", "Voiture (itinéraire)"),
-      L(`https://www.blablacar.fr/search?fn=Tarare&tn=${E(city)}`, "🤝", "Covoiturage (BlaBlaCar)")));
+      L("https://www.thetrainline.com/fr", "🚆", "Trains (Trainline)"), L(`https://www.blablacar.fr/search?fn=Tarare&tn=${E(city)}`, "🤝", "Covoiturage (BlaBlaCar)"))));
   const stay = sec("🛏️ Dormir et manger pas cher",
     el("div", { class: "grid2" }, L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price`, "🏨", "Hôtels, du moins cher (Booking)"), L(`https://www.hostelworld.com/s?q=${E(city)}`, "🛌", "Auberges de jeunesse"),
       L(`https://www.airbnb.fr/s/${E(city)}/homes`, "🏠", "Locations (Airbnb)"), L(`https://www.google.com/maps/search/${E("restaurants végétariens pas chers " + city)}`, "🍜", "Restos végétariens pas chers (Maps)"), L(`https://www.booking.com/searchresults.fr.html?ss=${E(city)}&order=price&nflt=hotelfacility%3D54`, "🧖", "Hôtels avec spa, du moins cher"),
@@ -3362,6 +3362,7 @@ function openTripPage(c) {
     el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeTripPage }), el("div", { class: "tp-title" }, el("b", { text: `${hm(c.start)} → ${hm(c.end)}` }), el("small", { text: lyDayLabel(new Date(c.start)) + " · " + fmtDur(c.dur) }))),
     bar, ...warns, list,
     c.plan ? el("button", { class: "btn", type: "button", style: "margin:10px 0", text: "🗺️ Voir le plan", onclick: e => { if (!planBox.firstChild) planBox.replaceChildren(drawPlan(typeof c.plan === "function" ? c.plan() : c.plan)); e.target.hidden = true; } }) : null, planBox,
+    c.cost != null ? el("p", { class: "small muted", text: "💶 Prix estimé par l'appli (pas un tarif officiel). Les tarifs exacts se lisent sur le site de la compagnie." }) : null,
     (c.acts || []).length ? el("div", { class: "acts", style: "margin:10px 0 30px" }, ...c.acts.map(([href, t]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: t }))) : null);
   document.body.append(page); document.body.style.overflow = "hidden";
   const rows = [...list.children];
@@ -3390,7 +3391,7 @@ function routeCard({ emo, title, start, end, dur, steps, it, B, warns = [], acts
   return el("div", { class: "route rc" + (best ? " best" : ""), style: `--mc:${color || "#0e7fc0"}`, role: "button", tabindex: "0", onclick: () => openTripPage(card), onkeydown: e => { if (e.key === "Enter") openTripPage(card); } },
     el("div", { class: "rc-top" }, el("b", { class: "rc-h", text: `${hm(start)} → ${hm(end)}` }), el("span", { class: "rc-d", text: fmtDur(dur) }), best ? el("i", { class: "rc-star", text: "⭐ " + (bestLabel || "Le mieux") }) : null),
     chain,
-    el("div", { class: "rc-sub" }, el("span", { text: [info, n > 1 ? `${n - 1} correspondance${n > 2 ? "s" : ""}` : (mv ? "direct" : "")].filter(Boolean).join(" · ") }), cost != null ? el("b", { text: "≈ " + Math.max(1, Math.round(cost)) + " €" }) : null),
+    el("div", { class: "rc-sub" }, el("span", { text: [info, n > 1 ? `${n - 1} correspondance${n > 2 ? "s" : ""}` : (mv ? "direct" : "")].filter(Boolean).join(" · ") }), cost != null ? el("b", { title: "Estimation, pas un prix officiel", text: "≈ " + Math.max(1, Math.round(cost)) + " € (estimé)" }) : null),
     ...warns.slice(0, 2).map(w => el("div", { class: "warn", text: "⚠️ " + w })),
     el("div", { class: "rc-more", text: "Touche pour le détail ›" }));
 }
