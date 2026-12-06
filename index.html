@@ -2402,7 +2402,7 @@ function lyChip(t, next) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure);
   const late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, past = d < Date.now() - 60000;
   return el("span", { class: "pill" + (off ? " warn" : late >= 2 ? " soon" : ""), style: `margin:3px;font-size:.95rem;padding:5px 9px;${past ? "opacity:.35;" : ""}${next ? "outline:3px solid #0e7fc0;font-weight:800;" : ""}${off ? "text-decoration:line-through;" : ""}`,
-    title: t.headsign || "", text: hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) + (lyMode === "ter" ? " " + String(t._arr.name || "").replace(/^(Lyon|Gare de)\s*/i, "") : "") : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") });
+    title: t.headsign || "", text: hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) + ` · ${Math.round((t._arr.at - d) / 60000)} min` + (lyMode === "ter" ? " " + String(t._arr.name || "").replace(/^(Lyon|Gare de)\s*/i, "") : "") : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") });
 }
 function lyGroup(label, rows, star) {
   const nextI = rows.findIndex(t => tOf(t) > Date.now() - 60000), nx = nextI < 0 ? null : rows[nextI];
@@ -2465,7 +2465,8 @@ async function lyGo(id) {
     const j = await getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${ll(a[1])}&toPlace=${ll(d[3])}&time=${when.toISOString()}`, 15000);
     const its = (j.itineraries || []).filter(it => it.legs?.some(l => l.mode !== "WALK")).slice(0, 3);
     if (!its.length) { msg.textContent = "😕 Je ne trouve pas de métro ou tram pour l'instant."; box.replaceChildren(el("a", { class: "btn", href: `https://www.google.com/maps/dir/?api=1&origin=${ll(a[1])}&destination=${ll(d[3])}&travelmode=transit`, target: "_blank", rel: "noopener", text: "🗺️ Voir sur Maps" })); return; }
-    msg.textContent = `✅ ${a[0]} ➜ ${d[2]} · ${lyDayLabel(day)}`;
+    const cc = lyCache[lyMode + lyDate().toISOString()], nm = cc && cc.res[0].rows.find(t => t._arr && tOf(t) > Date.now() - 60000), mainMin = nm ? Math.round((nm._arr.at - tOf(nm)) / 60000) : 0;
+    msg.textContent = `✅ ${a[0]} ➜ ${d[2]} · ${lyDayLabel(day)}` + (mainMin > 0 && its[0] ? ` · ⏱️ porte à porte ≈ ${mainMin + Math.round(its[0].duration / 60)} min (${mainMin} + ${Math.round(its[0].duration / 60)})` : "");
     box.replaceChildren(...its.map((it, i) => {
       const legs = it.legs.filter(l => l.mode !== "WALK" || l.duration > 240), warns = [];
       it.legs.forEach(l => { if (l.cancelled) warns.push(`${l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(x.headerText || "Perturbation sur la ligne")); });
