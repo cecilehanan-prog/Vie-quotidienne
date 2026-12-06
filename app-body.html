@@ -601,7 +601,7 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .habits-top .shop-item.off .icon-btn.add { color: var(--sec); font-weight: 700; }
 .habits-top .emo.star { font-size: .95em; }
 #habit-manage { margin-top: 8px; }
-/* Liste de courses (CéHa, 1/11) : « + » par rubrique, dictée 🎤, étoile pour les favoris */
+/* Liste de courses (CéHa, 1/11) : « + » par rubrique, dictée, étoile pour les favoris */
 .shop-item { grid-template-columns: auto 1fr auto auto auto; gap: 4px 6px; }
 .shop-item:not(.shop-edit) .icon-btn { padding: 2px 3px; font-size: .85rem; line-height: 1; opacity: .75; }
 .shop-item .fav { padding: 2px; font-size: 1.15rem; }
@@ -613,12 +613,16 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .grp-add[aria-expanded="true"] { transform: rotate(45deg); }
 .grp-form { display: flex; gap: 6px; align-items: center; }
 .grp-form input { flex: 1; min-width: 0; }
-.mic { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--sec); background: transparent; font-size: 1.15rem; cursor: pointer; }
+.mic { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: #b8860b; display: inline-grid; place-items: center; padding: 0; cursor: pointer; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.mic svg { width: 30px; height: 30px; }
+.mic.rec svg { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mic { color: #e2b04a; } } :root[data-theme="dark"] .mic { color: #e2b04a; }
+#talk .big-mic svg { width: 46px; height: 46px; }
 .mic.rec { background: #e53935; border-color: #e53935; animation: micpulse 1s infinite; }
 @keyframes micpulse { 50% { box-shadow: 0 0 0 8px rgba(229,57,53,.2); } }
 .fav { border: 0; background: transparent; cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 4px; color: #b9bec7; }
 .fav.on { color: inherit; }
-#shop-form .mic { width: 44px; height: 44px; }
+#shop-form .mic { width: 48px; height: 48px; }
 .gold-mic { flex: none; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; background: none; color: #b8860b; display: grid; place-items: center; padding: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .gold-mic svg { width: 40px; height: 40px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gold-mic { color: #e2b04a; } } :root[data-theme="dark"] .gold-mic { color: #e2b04a; }
@@ -1084,7 +1088,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <p class="small muted">Écris une ville du monde : l'appli prépare ta fiche (à voir, météo, meilleurs mois, plan, où dormir, comment y aller).</p>
       <form class="inline" id="guide-form">
         <input type="text" id="guide-q" placeholder="Ex. Rome, Lisbonne, Tokyo…" required aria-label="Ville à visiter" autocomplete="off">
-        <button class="btn mic" type="button" id="guide-mic" aria-label="Dicter la ville" hidden>🎤</button>
+        <button class="btn mic" type="button" id="guide-mic" aria-label="Dicter la ville" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
         <button class="btn primary" type="submit">Préparer</button>
       </form>
       <div class="tabs" id="guide-recent"></div>
@@ -1471,11 +1475,13 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
 const $ = (s, r = document) => r.querySelector(s);
 // Typographie française (CéHa, 26/10) : « ; : ! ? » et « » restent collés à leur mot (espace fine insécable), jamais seuls en début de ligne
 const frTypo = t => typeof t === "string" ? t.replace(/[ \u00a0]+([;:!?»])/g, "\u202f$1").replace(/«[ \u00a0]+/g, "«\u202f") : t;
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") n.className = v;
     else if (k === "text") n.textContent = frTypo(v);
+    else if (k === "html") n.innerHTML = v;
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
   }
@@ -4380,7 +4386,7 @@ function editRow(i) {
   const inQ = el("input", { type: "text", name: "q", value: i.qty || "", placeholder: "Qté", class: "num", "aria-label": "Quantité" });
   const sel = el("select", { name: "a", "aria-label": "Rayon" }, ...AISLES.map(([n, e]) => el("option", { value: n, text: `${e} ${aisleName(n)}`, ...(n === cur ? { selected: true } : {}) })));
   let touched = false; sel.addEventListener("change", () => { touched = true; });
-  const mic = SpeechRec ? el("button", { class: "btn mic", type: "button", "aria-label": "Dicter le nom", text: "🎤", onclick: () => dictate(mic, t => { t = t.trim().replace(/[.!?]+$/, ""); inN.value = t ? t[0].toUpperCase() + t.slice(1) : t; if (!touched) { const r = rayonReconnu(inN.value); if (r) sel.value = r; } }) }) : null;
+  const mic = SpeechRec ? el("button", { class: "btn mic", type: "button", "aria-label": "Dicter le nom", html: MIC_SVG, onclick: () => dictate(mic, t => { t = t.trim().replace(/[.!?]+$/, ""); inN.value = t ? t[0].toUpperCase() + t.slice(1) : t; if (!touched) { const r = rayonReconnu(inN.value); if (r) sel.value = r; } }) }) : null;
   const done = e => { e.preventDefault(); const nm = inN.value.trim(); if (!nm) return; const was = i.name;
     i.name = NOMS_FIXES[fold(nm)] || nm; i.qty = inQ.value.trim(); i.cat = rayonOf(i.name);
     const auto = rayonReconnu(i.name) || "Autre";
@@ -5535,10 +5541,10 @@ const talkFab = el("button", { id: "talk-fab", type: "button", "aria-label": "Pa
 talkFab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const talkIn = el("input", { type: "text", placeholder: "⌨️ Ou écris ici, en toute discrétion", "aria-label": "Ta demande", autocomplete: "off" });
 const talkOut = el("div", { id: "talk-out", "aria-live": "polite" });
-const talkState = el("p", { id: "talk-state", class: "talk-state", "aria-live": "polite", text: SpeechRec ? "🎤 Touche le micro pour parler" : "⌨️ Écris ta demande" });
-const bigMic = el("button", { class: "big-mic", type: "button", "aria-label": "Parler", text: "🎤", hidden: !SpeechRec });
+const talkState = el("p", { id: "talk-state", class: "talk-state", "aria-live": "polite", text: SpeechRec ? "Touche le micro pour parler" : "⌨️ Écris ta demande" });
+const bigMic = el("button", { class: "big-mic", type: "button", "aria-label": "Parler", html: MIC_SVG, hidden: !SpeechRec });
 const talk = el("div", { id: "talk", role: "dialog", "aria-label": "Parle-moi", hidden: true },
-  el("h2", {}, el("span", { text: "🎙️ Parle-moi" }), el("button", { class: "icon-btn", type: "button", "aria-label": "Fermer", text: "✕", onclick: () => closeTalk() })),
+  el("h2", {}, el("span", { text: "Parle-moi" }), el("button", { class: "icon-btn", type: "button", "aria-label": "Fermer", text: "✕", onclick: () => closeTalk() })),
   bigMic, talkState,
   el("form", { onsubmit: e => { e.preventDefault(); if (talkIn.value.trim()) runTalk(talkIn.value); } }, talkIn, el("button", { class: "btn primary", type: "submit", text: "OK" })),
   talkOut,
@@ -5569,7 +5575,7 @@ function startListen() {
     failed = true; const c = e.error || "";
     if (/not-allowed|service-not-allowed/.test(c)) { showFull(); setState(MIC_HELP, false); }
     else if (c === "no-speech") { showCompact(); setState("😶 Je n'ai rien entendu. Touche le micro et réessaie.", false); }
-    else if (c === "audio-capture") { showFull(); setState("🎙️ Je ne trouve pas de micro. Écris ta demande.", false); }
+    else if (c === "audio-capture") { showFull(); setState("😕 Je ne trouve pas de micro. Écris ta demande.", false); }
     else if (c === "network") { showFull(); setState("📡 Pas de connexion. Réessaie, ou écris ta demande.", false); }
     else if (c !== "aborted") { showFull(); setState("😕 Je n'ai pas pu écouter (" + c + "). Écris ta demande.", false); }
     else talkFab.classList.remove("rec");
