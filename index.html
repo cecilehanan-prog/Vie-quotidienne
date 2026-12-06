@@ -3165,7 +3165,9 @@ async function findTrains() {
   } catch { msg.textContent = `⚠️ Je ne trouve pas « ${from} ».`; warnBar(`⚠️ Départ introuvable : « ${from} ». Écris une ville ou une adresse plus précise, ou laisse « Ma position ».`); return; }
   store.set("trRecent", [to, ...store.get("trRecent", []).filter(x => x !== to)].slice(0, 3)); trChips();
   const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, when = trWhen(), now = when.toISOString() + (trArrive ? "&arriveBy=true" : "");
-  const base = `https://api.transitous.org/api/v1/plan?fromPlace=${ll(A.pos)}&toPlace=${ll(B.pos)}&time=${now}`;
+  /* Autour de Tarare, le train part toujours de la GARE DE TARARE (jamais L'Arbresle) : on ancre la recherche de train sur la gare */
+  const AT = distKm(A.pos, PL.tar.pos) <= 15 && distKm(A.pos, B.pos) > 20 ? { pos: PL.tar.pos, name: "Gare de Tarare" } : A;
+  const base = `https://api.transitous.org/api/v1/plan?fromPlace=${ll(AT.pos)}&toPlace=${ll(B.pos)}&time=${now}`;
   const gmT = `https://www.google.com/maps/dir/?api=1&origin=${ll(A.pos)}&destination=${ll(B.pos)}&travelmode=transit`;
   const [pt, pc, po] = await Promise.allSettled([getJSON(base + "&numItineraries=6", 15000),
     getJSON(base + "&numItineraries=3&preTransitModes=CAR_PARKING&maxPreTransitTime=2700", 15000),
@@ -3249,7 +3251,8 @@ async function nearStations(me) {
   [["Gare de Tarare", [45.8953, 4.4336]], ["Gare de L'Arbresle", [45.8337, 4.6120]], ["Gare de Sain-Bel", [45.8196, 4.6153]], ["Lyon Gorge de Loup", [45.7667, 4.8040]], ["Lyon Vaise", [45.7803, 4.8043]],
    ["Lyon Part-Dieu", [45.7605, 4.8590]], ["Lyon Perrache", [45.7491, 4.8265]], ["Lyon Jean Macé", [45.7456, 4.8420]], ["Villefranche-sur-Saône", [45.9890, 4.7213]], ["Roanne", [46.0470, 4.0687]]]
     .forEach(([name, pos]) => { const near = list.find(y => distKm(pos, y.pos) < 0.5); if (near) { if (/tarare/i.test(name)) near.name = name; } else list.push({ name, pos }); });
-  return list.filter(x => distKm(me, x.pos) <= 60).sort((a, b) => distKm(me, a.pos) - distKm(me, b.pos));
+  const nearTar = distKm(me, PL.tar.pos) <= 15; /* chez moi : Tarare d'abord, jamais L'Arbresle */
+  return list.filter(x => distKm(me, x.pos) <= 60).sort((a, b) => (nearTar ? (/gare de tarare/i.test(b.name) - /gare de tarare/i.test(a.name)) : 0) || distKm(me, a.pos) - distKm(me, b.pos));
 }
 function dayWord(d) {
   const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -3451,7 +3454,7 @@ async function findTrip() {
   const cards = [];
   const [car, pt] = await Promise.allSettled([
     getJSON(`https://router.project-osrm.org/route/v1/driving/${A.pos[1]},${A.pos[0]};${B.pos[1]},${B.pos[0]}?overview=false`, 12000),
-    getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${ll(A.pos)}&toPlace=${ll(B.pos)}&time=${when.toISOString()}&arriveBy=${arriveBy}`, 15000),
+    getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${ll(distKm(A.pos, PL.tar.pos) <= 15 && distKm(A.pos, B.pos) > 20 ? PL.tar.pos : A.pos)}&toPlace=${ll(B.pos)}&time=${when.toISOString()}&arriveBy=${arriveBy}`, 15000),
   ]);
   if (car.status === "fulfilled" && car.value.routes?.[0]) {
     const dur = car.value.routes[0].duration * 1.1, km = Math.round(car.value.routes[0].distance / 1000);
