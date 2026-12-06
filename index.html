@@ -650,10 +650,11 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 /* Date sur la ligne du salut, tout à droite, alignée au bord des cartes */
 header.top { flex-wrap: nowrap; align-items: flex-end; }
 header.top h1#greet { flex: 1 1 auto; min-width: 0; margin-bottom: 6px; }
-header.top #today-date { flex: none; margin: 0 0 26px auto; text-align: right; line-height: 1.15; display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+header.top #today-date { flex: none; margin: 0 0 14px auto; text-align: right; line-height: 1.05; display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
 #greet .gt { white-space: nowrap; } #greet .gt.long { font-size: 1.9rem; }
 header.top #today-date .dw { font-size: .78rem; text-transform: capitalize; letter-spacing: .02em; }
-header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg); }
+header.top #today-date .dm { font-size: .9rem; font-weight: 600; color: var(--fg); text-transform: capitalize; }
+header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg); line-height: 1; }
 </style>
 <div class="wrap">
   <header class="top">
@@ -1486,7 +1487,7 @@ async function getJSON(url, ms = 9000) {
 
 /* ---------- en-tête ---------- */
 const now = new Date();
-$("#today-date").replaceChildren(el("span", { class: "dw", text: now.toLocaleDateString("fr-FR", { weekday: "long" }) }), el("span", { class: "dm", text: now.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) }));
+$("#today-date").replaceChildren(el("span", { class: "dw", text: now.toLocaleDateString("fr-FR", { weekday: "long" }) }), el("span", { class: "dn", text: String(now.getDate()) }), el("span", { class: "dm", text: now.toLocaleDateString("fr-FR", { month: "long" }) }));
 const h = now.getHours();
 /* Salutation en or, écriture calligraphiée + dessin du moment (soleil levant, plein soleil, soleil couchant, lune et étoiles).
    La ligne d'horizon (ou un fin trait) file sous le mot et s'efface. viewBox 64x64, horizon à y=46. */
