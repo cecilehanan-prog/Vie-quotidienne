@@ -72,3 +72,8 @@ Ordre des rubriques : Entrées, Plats, Desserts / Boissons, Healthy, Pains / Mon
 Picto pain : 🥖 (jamais 🥐, réservé aux brioches/croissants). Anciennes recettes perso corrigées une fois (painEmo).
 Liste de recettes (22/11) : cartes carrées, 2 par ligne (case ☐, cœur ❤️, picto, titre, temps/appareils, ✕) ; la fiche ouverte prend toute la largeur. Import photo : plusieurs pages pour une même recette (« ➕ Ajouter une page », texte des pages lu dans l'ordre puis une seule fiche).
 Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur + « ➕ Page suivante » / « ✅ C'est tout, lire la recette » ; UNE lecture de toutes les pages, UNE fiche. Choix de plusieurs photos en bibliothèque possible.
+
+## Principe d'affichage (CéHa, 6/12) : des PAGES, pas de longs volets
+- Toucher une information ouvre une page plein écran avec ⬅️ Retour (même style partout), jamais un contenu qui rallonge la carte.
+- Déjà fait : volets « details » (page automatique, voir le bloc « .sheet » du script), recettes (page de recette), résultats de trajet (cartes + page pas à pas avec progression, `openTripPage`).
+- Toute future fonction suit ce principe. Messages du chat : listes, titres courts en gras, une idée par ligne.
