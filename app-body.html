@@ -2390,8 +2390,8 @@ async function lyStops(pl) {
   return out;
 }
 /* lit tous les passages de la journée à un arrêt (plusieurs pages) */
-async function lyDay_(stop, day, keep) {
-  const end = new Date(day); end.setDate(end.getDate() + 1); const out = [], seen = new Set(); let from = new Date(day);
+async function lyDay_(stop, day, keep, span = 1) {
+  const end = new Date(day); end.setDate(end.getDate() + span); const out = [], seen = new Set(); let from = new Date(day);
   for (let page = 0; page < 8 && from < end; page++) {
     const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=120&radius=200&time=${from.toISOString()}`, 15000);
     const all = j.stopTimes || []; if (!all.length) break;
@@ -2401,18 +2401,18 @@ async function lyDay_(stop, day, keep) {
   }
   return out;
 }
-async function lyScan(pls, day, keep, firstOnly) {
+async function lyScan(pls, day, keep, firstOnly, span) {
   const rows = []; let pos = null, name = "";
   for (const pl of pls) {
     let hit = false;
-    for (const st of await lyStops(pl)) { try { const r = await lyDay_(st, day, keep); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; if (firstOnly) break; } } catch {} if (hit) break; }
+    for (const st of await lyStops(pl)) { try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; if (firstOnly) break; } } catch {} if (hit) break; }
   }
   return { rows, name, pos };
 }
 async function lyDir(d, day) {
-  const end = new Date(day); end.setDate(end.getDate() + 1);
-  const dep = await lyScan(d.from, day, t => (d.rail ? isRail(t.mode) : true) && d.ok(t));
-  const arrR = await lyScan(d.to, day, t => (d.rail ? isRail(t.mode) : true), false);
+  const span = lyDay === 0 ? 2 : 1, end = new Date(day); end.setDate(end.getDate() + span);
+  const dep = await lyScan(d.from, day, t => (d.rail ? isRail(t.mode) : true) && d.ok(t), false, span);
+  const arrR = await lyScan(d.to, day, t => (d.rail ? isRail(t.mode) : true), false, span);
   const arr = new Map();
   arrR.rows.forEach(t => { if (t.tripId) { const a = t.place?.arrival || t.place?.scheduledArrival || t.place?.departure; const cur = arr.get(t.tripId); if (a && (!cur || new Date(a) > cur.at)) arr.set(t.tripId, { at: new Date(a), name: t._stop }); } });
   const seen = new Set(), rows = [];
@@ -2445,11 +2445,12 @@ function lyChip(t, next) {
     el("span", { text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") }), dur ? el("small", { style: "font-weight:600", text: (t._est ? "≈ " : "") + "🕒 " + lyDur(dur) }) : null);
 }
 function lyGroup(label, rows, col, ter, star) {
+  if (lyDay === 0) rows = rows.filter(t => tOf(t) > Date.now() - 60000);
   const nextI = rows.findIndex(t => tOf(t) > Date.now() - 60000), from = lyDay === 0 ? Math.max(nextI, 0) : 0, nx = nextI < 0 && lyDay === 0 ? [] : rows.slice(from, from + 3);
   return el("div", { style: "margin-top:12px" },
     el("div", { style: "font-weight:800", text: (star ? "⭐ " : "") + label + (rows.length ? ` · ${rows.length} départs` : "") }),
-    rows.length ? (nx.length ? el("div", {}, ...nx.map(t => lyLeg(t, col, ter))) : el("p", { class: "small muted", text: "Plus de départ aujourd'hui, regarde « Demain »." })) : el("p", { class: "small muted", text: "😕 Aucun départ trouvé ce jour-là." }),
-    rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
+    rows.length ? (nx.length ? el("div", {}, ...nx.map(t => lyLeg(t, col, ter))) : el("p", { class: "small muted", text: "Plus de départ pour l'instant." })) : el("p", { class: "small muted", text: "😕 Aucun départ trouvé ce jour-là." }),
+    rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
     rows.some(t => t._est) ? el("div", { class: "small muted", text: "≈ durée estimée (les horaires officiels ne donnent pas l'arrivée)" }) : null);
 }
 function lyDayLabel(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
@@ -2519,7 +2520,7 @@ async function loadTarare(force) {
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
-setInterval(() => { if (!document.hidden && !$("#view-move").hidden && taCache) loadTarare(); }, 60000);
+setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); if (lyDay === 0) loadLyon(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) loadTarare(Date.now() - (taCache?.at || 0) > 120000); });
 $("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); loadTarare(true); });
 
