@@ -250,6 +250,8 @@ form.inline > input { flex: 1 1 140px; }
 input.num { width: 7.5em; flex: 0 1 auto !important; }
 .seg { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 999px; }
 .seg .btn { border: 0; background: transparent; }
+#ly-tabs .btn { font-size: .85rem; padding-left: 8px; padding-right: 8px; line-height: 1.25; }
+#ly-tabs .btn[data-m="exp"] { white-space: nowrap; }
 .seg .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 
 /* Couleurs par rubrique */
@@ -964,6 +966,11 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <div class="row" style="align-items:center;gap:12px"><button class="gold-mic" type="button" id="voice-go" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><span>Appuie sur le micro et parle</span></div>
       <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »</p>
     </article>
+    <article class="card" data-sec="gab">
+      <h2>🎒 Trajet de Gabriel · lycée de Cibeins</h2>
+      <p class="small muted">Je l'affiche sur l'accueil tout seul, les semaines où il est avec toi : le dimanche pour le lundi matin, le jeudi pour le vendredi soir.</p>
+      <div id="gab-move-body"></div>
+    </article>
     <article class="card" data-sec="tarare">
       <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn loc-btn" id="ta-refresh" type="button" hidden>🔄 Actualiser</button></div>
       <p class="small muted">📍 Lignes 164, JD 409 et JD 419 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
@@ -975,15 +982,10 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <details style="margin-top:8px"><summary class="small">Ce n'est pas le bon arrêt ?</summary>
         <form class="inline" id="ta-form"><input type="text" id="ta-stop" placeholder="Nom de l'arrêt (ex. Arquillère), vide = ma position" aria-label="Nom de l'arrêt"><button class="btn" type="submit">Chercher</button></form></details>
     </article>
-    <article class="card" data-sec="gab">
-      <h2>🎒 Trajet de Gabriel · lycée de Cibeins</h2>
-      <p class="small muted">Je l'affiche sur l'accueil tout seul, les semaines où il est avec toi : le dimanche pour le lundi matin, le jeudi pour le vendredi soir.</p>
-      <div id="gab-move-body"></div>
-    </article>
     <article class="card" data-sec="lyon">
       <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn loc-btn" id="ly-refresh" type="button" hidden>🔄 Actualiser</button></div>
       <div id="ly-sum" class="ly-sum"></div>
-      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 110 / 89</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
+      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 110 Express<br>89 Express<br>110 / 89</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
       <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <div class="go-row"><span class="go-ic">📅</span><input type="date" id="ly-date" aria-label="Choisir un jour"></div>
       <p class="small muted" id="ly-note"></p>
