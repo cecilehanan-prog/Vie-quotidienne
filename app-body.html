@@ -946,7 +946,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     <article class="card" data-sec="lyon">
       <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn" id="ly-refresh" type="button">🔄</button></div>
       <div id="ly-sum" class="ly-sum"></div>
-      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 P+R express</button></div>
+      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 P+R express</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
       <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <div class="go-row"><span class="go-ic">📅</span><input type="date" id="ly-date" aria-label="Choisir un jour"></div>
       <p style="font-weight:700;margin:8px 0 0" id="ly-daylbl"></p>
@@ -2352,7 +2352,7 @@ const LYON = {
     { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", qs: ["Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
     { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
 };
-const lyCache = {}; let lyMode = "ter", lyDay = 0;
+const lyCache = {}; let lyMode = "bus", lyDay = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
 const tOf = t => new Date(t.place?.departure || t.place?.scheduledDeparture);
 async function lyDir(d, day) {
