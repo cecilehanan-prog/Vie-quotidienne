@@ -2434,8 +2434,8 @@ async function lyStops(pl) {
 }
 /* lit tous les passages de la journée à un arrêt (plusieurs pages) */
 async function lyDay_(stop, day, keep, span = 1) {
-  const end = new Date(day); end.setDate(end.getDate() + span); const out = [], seen = new Set(); let from = new Date(day);
-  for (let page = 0; page < 8 && from < end; page++) {
+  const end = new Date(+day + span * 864e5); const out = [], seen = new Set(); let from = new Date(Math.max(+day, day.getTime() === lyDate().getTime() && lyDay === 0 ? Date.now() - 120000 : 0));
+  for (let page = 0; page < 40 && from < end; page++) {
     const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=120&radius=200&time=${from.toISOString()}`, 15000);
     const all = j.stopTimes || []; if (!all.length) break;
     all.filter(keep).forEach(t => { const p = t.place || {}, k = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(k)) { seen.add(k); out.push(Object.assign(t, { _stop: stop.name })); } });
@@ -2457,7 +2457,7 @@ async function lyScan(pls, day, keep, firstOnly, span) {
   return { rows, name, pos };
 }
 async function lyDir(d, day) {
-  const span = lyDay === 0 ? 2 : 1, end = new Date(day); end.setDate(end.getDate() + span);
+  const span = 1.125, end = new Date(+day + span * 864e5);
   const dep = await lyScan(d.from, day, t => (d.rail ? isRail(t.mode) : true) && d.ok(t), false, span);
   const arrR = await lyScan(d.to, day, t => (d.rail ? isRail(t.mode) : true), false, span);
   const arr = new Map();
