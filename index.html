@@ -75,6 +75,11 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; mar
 .store-banner { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #ff6f3c, #e8476a); color: #fff; margin: 8px 0; }
 .store-banner .btn { justify-self: start; background: #fff !important; color: #c2185b !important; border: 0; font-weight: 700; }
 .toast { position: fixed; left: 16px; right: 16px; top: 16px; z-index: 50; background: #1f9d55; color: #fff; font-weight: 700; padding: 14px 16px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); text-align: center; }
+.loc-btn, .btn.loc-btn, .card[data-sec] .btn.loc-btn { background: #0fa3d1; color: #fff; border: 1px solid #0b86ad; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: .95rem; white-space: nowrap; justify-content: center; margin: 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.geo-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; } .geo-bar .loc-btn { margin: 0; } .geo-bar .small { flex: 1 1 160px; }
+.loc-btn:active { filter: brightness(.9); }
+.go-row .loc-btn { margin: 0; padding: 9px 12px; flex: none; }
+.card-head .loc-btn { margin: 0; padding: 7px 12px; }
 .go-btn { width: 100%; justify-content: center; font-size: 1.05rem; padding: 12px; margin-top: 6px; }
 .route { border-radius: 16px; padding: 12px 14px; margin-top: 10px; background: var(--surface); border: 2px solid transparent; border: 2px solid color-mix(in srgb, var(--mc, var(--sec)) 35%, transparent); display: grid; gap: 8px; }
 .route.best { border-color: var(--mc, var(--sec)); box-shadow: 0 2px 10px transparent; box-shadow: 0 2px 10px color-mix(in srgb, var(--mc, var(--sec)) 25%, transparent); }
@@ -656,6 +661,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
   <section class="view" id="view-home">
     <div class="sky-anim" id="sky-anim" aria-hidden="true"></div>
     <figure class="quote" id="daily-quote"></figure>
+    <div class="geo-bar" id="geo-bar"><button class="btn loc-btn" type="button" id="geo-btn">📍 Me localiser</button><span class="small" id="geo-info">Appuie une fois : toute l'appli utilise ta position.</span></div>
     <div id="near-banner" hidden></div>
     <div id="store-banner-home" hidden></div>
     <div class="tiles" id="tiles"></div>
@@ -796,7 +802,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <div class="card-head"><h2>Liste de courses</h2><span class="pill" id="shop-count"></span></div>
       <div id="store-banner" hidden></div>
       <div class="tabs" id="store-tabs"></div>
-      <button class="btn" type="button" id="store-detect" style="margin:6px 0">📍 Je suis dans un magasin</button>
+      <button class="btn loc-btn" type="button" id="store-detect" hidden>📍 Me localiser</button>
       <p class="small muted" id="store-msg"></p>
       <details id="store-add">
         <summary>➕ Ajouter un magasin</summary>
@@ -949,9 +955,9 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
   <!-- ===== TRAJETS ===== -->
   <section class="view" id="view-move" hidden>
     <article class="card" data-sec="tarare">
-      <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn" id="ta-refresh" type="button">🔄</button></div>
+      <div class="card-head"><h2>🏡 Mon trajet à Tarare</h2><button class="btn loc-btn" id="ta-refresh" type="button" hidden>🔄 Actualiser</button></div>
       <p class="small muted">📍 Lignes 164, JD 409 et JD 419 : horaires à l'arrêt le plus proche de toi (maison, cité scolaire, ailleurs dans Tarare).</p>
-      <button class="btn primary go-btn" type="button" id="ta-loc">📍 Me localiser</button>
+      <button class="btn loc-btn" type="button" id="ta-loc" hidden>📍 Me localiser</button>
       <div class="seg" role="group" id="ta-tabs"></div>
       <div class="tabs" id="ta-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <p style="font-weight:700;margin:8px 0 0" id="ta-daylbl"></p>
@@ -965,7 +971,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <div id="gab-move-body"></div>
     </article>
     <article class="card" data-sec="lyon">
-      <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn" id="ly-refresh" type="button">🔄</button></div>
+      <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn loc-btn" id="ly-refresh" type="button" hidden>🔄 Actualiser</button></div>
       <div id="ly-sum" class="ly-sum"></div>
       <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 110 / 89</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
       <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
@@ -990,7 +996,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     <article class="card" data-sec="car">
       <h2>🧭 Aller à…</h2>
       <p class="small muted">Bus, train, car, voiture + bus : je combine tout, partout dans le monde 🌍</p>
-      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn" type="button" id="tr-here" title="Ma position">📍</button></div>
+      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn loc-btn" type="button" id="tr-here" hidden title="Ma position">📍 Me localiser</button></div>
       <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"></div>
       <details id="tr-hist" style="margin:8px 0"><summary>🕘 Mes dernières destinations</summary><div class="hist-list" id="tr-quick"></div></details>
       <div class="go-row"><div class="seg" role="group" id="tr-when"><button class="btn" type="button" data-arr="0" aria-pressed="true">🟢 Partir à</button><button class="btn" type="button" data-arr="1" aria-pressed="false">🔴 Arriver à</button></div></div>
@@ -1014,13 +1020,13 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <div id="fuel-body" class="small"></div>
     </article>
     <article class="card" data-sec="metro">
-      <div class="card-head"><h2>Bus, tram, métro</h2><button class="btn" id="locate-btn" type="button">📍 Géoloc'</button></div>
+      <div class="card-head"><h2>Bus, tram, métro</h2><button class="btn loc-btn" id="locate-btn" hidden type="button">📍 Me localiser</button></div>
       <p class="small muted" id="locate-msg">📍 Je cherche les arrêts autour de toi…</p>
       <div id="stop-res"></div>
       <div class="grid2" id="net-body" style="margin-top:10px"></div>
     </article>
     <article class="card" data-sec="rail">
-      <div class="card-head"><h2>🚉 Prochains trains</h2><button class="btn" type="button" id="dep-go">🔄</button></div>
+      <div class="card-head"><h2>🚉 Prochains trains</h2><button class="btn loc-btn" type="button" id="dep-go">🔄 Actualiser</button></div>
       <p class="small muted" id="dep-msg">📍 Je cherche la gare la plus proche de toi…</p>
       <div id="dep-res"></div>
       <div class="grid2" style="margin-top:10px">
@@ -1030,7 +1036,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     </article>
     <article class="card" data-sec="near">
       <h2>📍 Autour de moi</h2>
-      <button class="btn primary" type="button" id="around-btn">📍 Me localiser</button>
+      <button class="btn loc-btn" type="button" id="around-btn" hidden>📍 Me localiser</button>
       <p class="small muted" id="around-msg"></p>
       <div class="label">🔎 Trouver</div>
       <div class="grid2" id="around-find"></div>
@@ -1063,7 +1069,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
     <article class="card" data-sec="trip">
       <h2>✈️ Préparer un voyage</h2>
       <div class="label">1️⃣ Je choisis ma destination</div>
-      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="trip-from" value="Tarare" aria-label="Départ"><button class="btn" type="button" id="trip-here" title="Ma position">📍</button></div>
+      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="trip-from" value="Tarare" aria-label="Départ"><button class="btn loc-btn" type="button" id="trip-here" hidden title="Ma position">📍 Me localiser</button></div>
       <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="trip-to" placeholder="Destination (ville ou adresse)" aria-label="Destination"></div>
       <div class="tabs" id="trip-quick"></div>
       <div class="go-row">
@@ -1287,7 +1293,7 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <p class="small muted" style="margin-top:10px">Récitation : Mishary Alafasy · Traduction : Muhammad Hamidullah · Source : alquran.cloud</p>
     </article>
     <article class="card" data-sec="pray">
-      <div class="card-head"><h2>📣 Nouvelles de la Grande Mosquée</h2><button class="btn" type="button" id="gml-refresh">🔄</button></div>
+      <div class="card-head"><h2>📣 Nouvelles de la Grande Mosquée</h2><button class="btn loc-btn" type="button" id="gml-refresh">🔄 Actualiser</button></div>
       <p class="small muted">Événements, marches, appels aux dons, informations importantes : ce que la presse en dit ces dernières semaines.</p>
       <div class="list" id="gml-news"></div>
       <div class="grid2" style="margin-top:10px">
@@ -1546,7 +1552,6 @@ let moveLoaded = false, gmlLoaded = false;
 let geoAt = 0;
 function geoRefresh(id, force) {
   if (!navigator.geolocation) return;
-  if (force) herePosAt = 0;
   setTimeout(() => {
     try {
       const fresh = force || Date.now() - geoAt > 120000;
@@ -1556,8 +1561,8 @@ function geoRefresh(id, force) {
     } catch {}
   });
 }
-async function autoTripHere() {
-  const f = $("#trip-from"); if (!f || (f.value && f.value !== "Tarare" && !/Ma position/.test(f.value))) return;
+async function autoTripHere(force) {
+  const f = $("#trip-from"); if (!f || (!force && f.value && f.value !== "Tarare" && !/Ma position/.test(f.value))) return;
   const p = await hereOnce(); if (p) { tripHere = p; f.value = "📍 Ma position"; }
 }
 function show(id) {
@@ -2561,11 +2566,12 @@ async function loadTarare(force) {
   lyDay = save;
 }
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
+$("#geo-btn").addEventListener("click", relocateAll);
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
-$("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", ""); herePosAt = 0; loadTarare(true); });
+$("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", ""); loadTarare(true); });
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
 setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); if (lyDay === 0) loadLyon(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) { if (Date.now() - (taCache?.at || 0) > 60000) { herePosAt = 0; loadTarare(true); } else loadTarare(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) { if (Date.now() - (taCache?.at || 0) > 60000) loadTarare(true); else loadTarare(); } });
 $("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); loadTarare(true); });
 
 /* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
@@ -2904,10 +2910,39 @@ const LEG_EMO = m => /WALK/.test(m) ? "🚶" : /BUS|COACH/.test(m) ? "🚌" : /T
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${pad(m % 60)}`; };
 /* Position une fois (5 min de cache), partagée par Trajets */
 let herePos = null, herePosAt = 0;
+{ const i = store.get("herePosInfo", null); if (i && i.pos) { herePos = i.pos; herePosAt = i.at || 0; } }
 function hereOnce() {
-  if (herePos && Date.now() - herePosAt < 60000) return Promise.resolve(herePos);
-  if (!navigator.geolocation) return Promise.resolve(null);
-  return new Promise(ok => navigator.geolocation.getCurrentPosition(p => { herePos = [p.coords.latitude, p.coords.longitude]; herePosAt = Date.now(); ok(herePos); }, () => ok(null), { maximumAge: 300000, timeout: 10000 }));
+  if (herePos && Date.now() - herePosAt < 30 * 60000) return Promise.resolve(herePos);
+  if (!navigator.geolocation) return Promise.resolve(herePos);
+  return new Promise(ok => navigator.geolocation.getCurrentPosition(p => { saveHere([p.coords.latitude, p.coords.longitude]); ok(herePos); }, () => ok(herePos), { maximumAge: 300000, timeout: 10000 }));
+}
+/* UN SEUL bouton « Me localiser » (Accueil) : la position est mémorisée et partagée par toutes les rubriques */
+async function saveHere(pos) {
+  herePos = pos; herePosAt = Date.now();
+  let city = (store.get("herePosInfo", {}) || {}).city || "";
+  store.set("herePosInfo", { pos, at: herePosAt, city });
+  paintGeo();
+  try { const pr = (await (await fetch(`https://photon.komoot.io/reverse?lat=${pos[0]}&lon=${pos[1]}&lang=fr`)).json()).features?.[0]?.properties || {}; city = [pr.district || pr.locality, pr.city || pr.town || pr.village].filter(Boolean).join(", ") || city; } catch {}
+  store.set("herePosInfo", { pos, at: herePosAt, city }); paintGeo();
+}
+function paintGeo() {
+  const i = store.get("herePosInfo", null), box = $("#geo-info"); if (!box) return;
+  box.textContent = i && i.pos ? `📍 ${i.city || "Position enregistrée"} · mise à jour à ${hm(new Date(i.at))}` : "Appuie une fois : toute l'appli utilise ta position.";
+}
+async function relocateAll() {
+  const btn = $("#geo-btn"), box = $("#geo-info");
+  if (!navigator.geolocation) { box.textContent = "😕 La localisation n'est pas disponible sur cet appareil."; return; }
+  btn.disabled = true; box.textContent = "⏳ Je te cherche…";
+  const pos = await new Promise(ok => navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), () => ok(null), { maximumAge: 0, timeout: 15000, enableHighAccuracy: true }));
+  btn.disabled = false;
+  if (!pos) { box.textContent = "😕 Position refusée ou introuvable. Autorise la localisation pour cette appli."; return; }
+  await saveHere(pos);
+  /* tout se met à jour d'un coup */
+  try { if (placeOf(wxPlace)?.here) loadWeather(); } catch {}
+  try { alertsHere(true); detectStore(false); } catch {}
+  try { renderAround(pos); refreshMove(true); } catch {}
+  try { autoTripHere(true); } catch {}
+  try { prayLocate(); } catch {}
 }
 const TARARE = [45.8961, 4.4331];
 const isRail = m => /RAIL|TRAIN|HIGHSPEED|LONG_DISTANCE|NIGHT/.test(m || "");
@@ -5178,8 +5213,8 @@ renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
 show("home");
 let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { herePosAt = 0; show("home"); } });
-loadWeather(); loadGoodNews(); scheduleReminders();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { show("home"); } });
+loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo();
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
 $("#store-detect").addEventListener("click", () => detectStore(true));
 $("#store-form").addEventListener("submit", e => { e.preventDefault(); addStore($("#store-new").value); e.target.reset(); $("#store-add").open = false; $("#store-msg").textContent = `✅ ${STORES[curStore].name} ajouté. Range maintenant ses rayons dans « Ordre des rayons » ci-dessous, une seule fois.`; });
