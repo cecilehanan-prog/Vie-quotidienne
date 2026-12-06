@@ -2397,6 +2397,7 @@ function lyGroup(label, rows, star) {
   return el("div", { style: "margin-top:8px" },
     el("div", { style: "font-weight:700", text: (star ? "⭐ " : "") + label + (rows.length ? ` · ${rows.length} départs` : "") }),
     head ? el("div", { class: "small muted", text: head }) : null,
+    (hs => hs.length ? el("div", { class: "small", text: "🏁 Terminus : " + hs.join(" · ") }) : null)([...new Set(rows.map(t => t.headsign || t.tripTo?.name).filter(Boolean))].slice(0, 3)),
     rows.length ? el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI))) : el("p", { class: "small muted", text: "😕 Aucun départ trouvé ce jour-là." }));
 }
 function lyDayLabel(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
