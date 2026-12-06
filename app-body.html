@@ -3328,23 +3328,45 @@ function drawPlan(segs) {
 /* ---- Résultats de trajet : une carte claire par option, un tap = page « pas à pas » avec suivi (CéHa, 6/12) ---- */
 const stepColor = l => (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) ? "#" + l.routeColor : MAP_COL(l.mode);
 const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram" : isRail(m) ? "Train" : /COACH/.test(m) ? "Car" : "Bus";
+const badName = n => !n || /^(?:start|end|origin|destination|place|départ|arrivée)$/i.test(String(n).trim());
 function stepsFromIt(it, B) {
   const L = (it.legs || []).filter(l => l.mode !== "WALK" || l.duration >= 60), out = [];
+  const boardAfter = i => L.slice(i + 1).find(m => m.mode !== "WALK" && m.mode !== "CAR");
   L.forEach((l, i) => {
-    const t0 = new Date(l.startTime), t1 = new Date(l.endTime), mins = Math.max(1, Math.round((t1 - t0) / 60000));
-    if (l.mode === "WALK") out.push({ k: "walk", emo: "🚶", t0, t1, mins, color: "#7d8a89", title: `Marche · ${mins} min`, sub: `Jusqu'à ${l.to?.name || "la suite"}` });
-    else if (l.mode === "CAR") out.push({ k: "car", emo: "🚗", t0, t1, mins, color: "#f26b1d", title: `Voiture · ${fmtDur(l.duration)}`, sub: `Jusqu'à ${l.to?.name || "la suite"}` });
-    else {
+    const t0 = new Date(l.startTime), t1 = new Date(l.endTime), mins = Math.max(1, Math.round((t1 - t0) / 60000)), nb = boardAfter(i), st = nb && nb.from && !badName(nb.from.name) ? nb.from.name : "";
+    const toName = !badName(l.to?.name) ? l.to.name : (st ? st : (i === L.length - 1 ? B : ""));
+    if (l.mode === "WALK") out.push({ k: "walk", emo: "🚶", t0, t1, mins, color: "#7d8a89", title: `Marche · ${mins} min`, sub: toName ? `Jusqu'à ${toName}${st && toName !== st ? "\nPuis " + st : ""}` : "Jusqu'à l'arrêt" });
+    else if (l.mode === "CAR") {
+      const toTransit = !!nb && (i + 1 < L.length);
+      out.push({ k: "car", emo: "🚗", t0, t1, mins, color: "#f26b1d", title: toTransit && st ? `Voiture · ${fmtDur(l.duration)} · jusqu'à ${st}` : `Voiture · ${fmtDur(l.duration)}`,
+        sub: toTransit && st ? `Gare-toi près de la station ${st}\nPuis marche jusqu'à la station, puis ${nb.routeShortName ? modeWord(nb.mode) + " " + nb.routeShortName : modeWord(nb.mode)}` : `Jusqu'à ${toName || B || "ta destination"}`,
+        park: toTransit && l.to && l.to.lat != null ? { pos: [l.to.lat, l.to.lon], station: st, spos: nb.from && nb.from.lat != null ? [nb.from.lat, nb.from.lon] : null } : null });
+    } else {
       const line = String(l.routeShortName || l.tripShortName || "").trim(), n = (l.intermediateStops || []).length + 1, col = stepColor(l);
       out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, badge: (isRail(l.mode) && l.tripShortName && l.tripShortName !== line ? `${line || "Train"} ${l.tripShortName}` : line) || modeWord(l.mode), title: `${modeWord(l.mode)}${l.headsign ? " vers " + l.headsign : ""}`,
         sub: `Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""} à ${hm(t0)}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"} à ${hm(t1)}${l.to?.track ? " · voie " + l.to.track : ""}`, from: l.from?.name, to: l.to?.name });
     }
     const nx = L[i + 1];
-    if (nx && nx.mode !== "WALK") { const w = Math.round((new Date(nx.startTime) - t1) / 60000); if (w >= 3) out.push({ k: "wait", emo: "⏱️", t0: t1, t1: new Date(nx.startTime), mins: w, color: "#c9a227", title: `Attente · ${w} min`, sub: `À ${l.to?.name || "l'arrêt"}` }); }
+    if (nx && nx.mode !== "WALK" && nx.mode !== "CAR") { const w = Math.round((new Date(nx.startTime) - t1) / 60000); if (w >= 3) out.push({ k: "wait", emo: "⏱️", t0: t1, t1: new Date(nx.startTime), mins: w, color: "#c9a227", title: `Attente · ${w} min`, sub: `À ${(!badName(l.to?.name) ? l.to.name : nx.from?.name) || "l'arrêt"}` }); }
   });
   const e = out.length ? out[out.length - 1].t1 : new Date(it.endTime);
   out.push({ k: "end", emo: "📍", t0: e, t1: e, mins: 0, color: "#d32f2f", title: "Arrivée", sub: B || "" });
   return out;
+}
+/* Où se garer : parkings et rues autour de la station, lus dans OpenStreetMap (jamais inventés) */
+const parkCache = {};
+async function parkingNear(pos) {
+  const key = pos.map(v => v.toFixed(3)).join(); if (parkCache[key]) return parkCache[key];
+  const q = `[out:json][timeout:15];(nwr(around:450,${pos[0]},${pos[1]})[amenity=parking];way(around:350,${pos[0]},${pos[1]})[highway~"^(residential|tertiary|unclassified|secondary|living_street|primary)$"][name];);out tags center 60;`;
+  const urls = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  const o = await Promise.any(urls.map(u => getJSON(u + "?data=" + encodeURIComponent(q), 15000)));
+  const park = [], streets = new Set();
+  for (const x of o.elements || []) { const t = x.tags || {};
+    if (t.amenity === "parking") { if (/private|customers/.test(t.access || "") ) continue; const nm = t.name || (t["addr:street"] ? "Parking " + t["addr:street"] : ""); const lat = x.lat ?? x.center?.lat, lon = x.lon ?? x.center?.lon; if (nm && lat != null) park.push({ nm, km: distKm(pos, [lat, lon]), fee: t.fee === "no" ? "gratuit" : t.fee === "yes" ? "payant" : "", kind: t.parking === "street_side" || t.parking === "lane" ? "rue" : "" }); }
+    else if (t.name) streets.add(t.name); }
+  park.sort((a, b) => a.km - b.km);
+  const seen = new Set(), P = park.filter(p => !seen.has(p.nm) && seen.add(p.nm)).slice(0, 4);
+  return parkCache[key] = { park: P, streets: [...streets].slice(0, 6) };
 }
 let tripTick = null;
 function closeTripPage() { clearInterval(tripTick); const o = $("#trip-page"); if (o) o.remove(); document.body.style.overflow = ""; }
@@ -3367,6 +3389,13 @@ function openTripPage(c) {
     (c.acts || []).length ? el("div", { class: "acts", style: "margin:10px 0 30px" }, ...c.acts.map(([href, t]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: t }))) : null);
   document.body.append(page); document.body.style.overflow = "hidden";
   const rows = [...list.children];
+  steps.forEach((st, k) => { if (!st.park) return; const box = rows[k].querySelector(".tp-box"), note = el("small", { text: "🅿️ Je cherche où te garer…" }); box.append(note);
+    parkingNear(st.park.pos).then(r => { const lines = [];
+      if (r.park.length) { lines.push("🅿️ Parkings près de la station :"); r.park.forEach(p => lines.push(`• ${p.nm} (${Math.round(p.km * 1000)} m${p.fee ? ", " + p.fee : ""})`)); }
+      if (r.streets.length) lines.push("🛣️ Rues autour : " + r.streets.join(", "));
+      if (!lines.length) lines.push("🅿️ Je ne trouve pas de stationnement précis : le stationnement n'est pas garanti.");
+      else lines.push("ℹ️ Données OpenStreetMap : places non garanties");
+      note.replaceWith(...lines.map(x => el("small", { text: x }))); }).catch(() => { note.textContent = "🅿️ Je n'arrive pas à lire les parkings pour l'instant : le stationnement n'est pas garanti."; }); });
   const paint = () => {
     const now = new Date(), idx = steps.findIndex(st => now < st.t1 || st.k === "end" && now <= st.t1);
     let cur = now >= last ? steps.length : idx < 0 ? steps.length : idx;
