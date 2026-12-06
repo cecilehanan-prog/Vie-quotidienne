@@ -2408,8 +2408,8 @@ const LYON = {
     { k: "a", from: [PL.tar], to: [PL.gdl], fr: "Gare de Tarare", tn: "Gorge de Loup", ok: t => !isRail(t.mode) && (rn(t) === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
     { k: "r", from: [PL.gdl], to: [PL.tar], fr: "Gorge de Loup", tn: "Gare de Tarare", ok: t => !isRail(t.mode) && /tarare/i.test(t.headsign || "") }] },
   exp: { note: "110 Express (le plus utile), 89 Express, puis les lignes normales 110 et 89 : elles roulent aussi le dimanche.", order: ["110E", "89E", "110", "89"], dirs: [
-    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Parc Relais TCL Porte de Lyon", tn: "Gare de Vaise", ok: t => /^(110|89)E?$/.test(rn(t)) && !TCL_OUT.test(hd(t)) },
-    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise", tn: "Parc Relais TCL Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)) && TCL_OUT.test(hd(t)) }] },
+    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Parc Relais TCL Porte de Lyon", tn: "Gare de Vaise", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
+    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise", tn: "Parc Relais TCL Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hs(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hs(t)) }] },
@@ -2455,7 +2455,7 @@ async function lyDir(d, day) {
   const arr = new Map();
   arrR.rows.forEach(t => { if (t.tripId) { const a = t.place?.arrival || t.place?.scheduledArrival || t.place?.departure; const cur = arr.get(t.tripId); if (a && (!cur || new Date(a) > cur.at)) arr.set(t.tripId, { at: new Date(a), name: t._stop }); } });
   const seen = new Set(), rows = [];
-  dep.rows.forEach(t => { const key = t.tripId || `${t.place?.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); const ar = arr.get(t.tripId); t._arr = ar && ar.at > tOf(t) ? ar : null; rows.push(t); } });
+  dep.rows.forEach(t => { const key = t.tripId || `${t.place?.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); const ar = arr.get(t.tripId); t._arr = ar && ar.at > tOf(t) ? ar : null; if (d.hok && !d.hok(t) && !t._arr) return; rows.push(t); } });
   rows.sort((x, y) => tOf(x) - tOf(y)); rows.splice(0, rows.length, ...lyDedupe(rows));
   const groups = {}; rows.forEach(t => { (groups[rn(t) || "?"] = groups[rn(t) || "?"] || []).push(t); });
   for (const g of Object.values(groups)) {
