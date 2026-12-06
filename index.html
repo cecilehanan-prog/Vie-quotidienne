@@ -1542,6 +1542,24 @@ function buildTabbar() {
   }
 }
 let moveLoaded = false, gmlLoaded = false;
+/* Position automatique : lue à l'ouverture de chaque rubrique qui s'en sert, et relue au retour dans l'appli (une seule autorisation, partagée) */
+let geoAt = 0;
+function geoRefresh(id, force) {
+  if (!navigator.geolocation) return;
+  if (force) herePosAt = 0;
+  setTimeout(() => {
+    try {
+      const fresh = force || Date.now() - geoAt > 120000;
+      if (id === "home") { if (placeOf(wxPlace)?.here && fresh) loadWeather(); if (fresh) { geoAt = Date.now(); alertsHere(true); detectStore(false); } }
+      else if (id === "home2") { if (fresh) { geoAt = Date.now(); detectStore(false); } }
+      else if (id === "trip") autoTripHere();
+    } catch {}
+  });
+}
+async function autoTripHere() {
+  const f = $("#trip-from"); if (!f || (f.value && f.value !== "Tarare" && !/Ma position/.test(f.value))) return;
+  const p = await hereOnce(); if (p) { tripHere = p; f.value = "📍 Ma position"; }
+}
 function show(id) {
   if (!$("#view-" + id)) id = "home";
   for (const sec of document.querySelectorAll("section.view")) sec.hidden = sec.id !== "view-" + id;
@@ -1551,6 +1569,7 @@ function show(id) {
   if (id === "move") setTimeout(refreshMove);
   if (id === "rdv") renderRdv();
   if (id === "bien") renderBien();
+  geoRefresh(id);
   if (id === "serenite") setTimeout(() => { renderRamadan(); prayLocate(); if (!gmlLoaded) { gmlLoaded = true; loadGmlNews(); } openQuran(); openDhikr(); });
   window.scrollTo(0, 0);
 }
@@ -2886,7 +2905,7 @@ const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` :
 /* Position une fois (5 min de cache), partagée par Trajets */
 let herePos = null, herePosAt = 0;
 function hereOnce() {
-  if (herePos && Date.now() - herePosAt < 300000) return Promise.resolve(herePos);
+  if (herePos && Date.now() - herePosAt < 60000) return Promise.resolve(herePos);
   if (!navigator.geolocation) return Promise.resolve(null);
   return new Promise(ok => navigator.geolocation.getCurrentPosition(p => { herePos = [p.coords.latitude, p.coords.longitude]; herePosAt = Date.now(); ok(herePos); }, () => ok(null), { maximumAge: 300000, timeout: 10000 }));
 }
@@ -5159,7 +5178,7 @@ renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
 show("home");
 let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) show("home"); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { herePosAt = 0; show("home"); } });
 loadWeather(); loadGoodNews(); scheduleReminders();
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
 $("#store-detect").addEventListener("click", () => detectStore(true));
