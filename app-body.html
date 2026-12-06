@@ -957,6 +957,11 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
     <article class="card" data-sec="car" id="voice-card">
       <h2>Dis-moi où tu vas</h2>
       <div class="row" style="align-items:center;gap:12px"><button class="gold-mic" type="button" id="voice-go" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><span>Appuie sur le micro et parle</span></div>
+      <div id="fav-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"></div>
+      <details id="fav-box" class="small"><summary>⭐ Mes lieux préférés : ajouter ou changer</summary>
+        <div id="fav-list"></div>
+        <form class="inline" id="fav-form"><input type="text" id="fav-name" placeholder="Nom (ex. Maison, Grande Mosquée)" aria-label="Nom du lieu"><input type="text" id="fav-addr" placeholder="Adresse (vide = ce que j'ai écrit dans 🔴)" aria-label="Adresse"><button class="btn" type="submit">⭐ Garder</button></form>
+        <p class="small muted">Dis aussi : « Ma maison, c'est au … » ou « Enregistre la Grande Mosquée dans mes lieux ».</p></details>
       <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »</p>
     </article>
     <article class="card" data-sec="gab">
@@ -1001,7 +1006,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <h2>🧭 Aller à…</h2>
       <p class="small muted">Bus, train, car, voiture + bus : je combine tout, partout dans le monde 🌍</p>
       <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn loc-btn" type="button" id="tr-here" hidden title="Ma position">📍 Me localiser</button></div>
-      <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"></div>
+      <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"><button class="btn" type="button" id="tr-star" aria-label="Garder ce lieu en favori" title="Garder en favori">⭐</button></div>
       <details id="tr-hist" style="margin:8px 0"><summary>🕘 Mes dernières destinations</summary><div class="hist-list" id="tr-quick"></div></details>
       <div class="go-row"><div class="seg" role="group" id="tr-when"><button class="btn" type="button" data-arr="0" aria-pressed="true">🟢 Partir à</button><button class="btn" type="button" data-arr="1" aria-pressed="false">🔴 Arriver à</button></div></div>
       <div class="go-row"><span class="go-ic">⏰</span><input type="time" id="tr-time" aria-label="Heure"></div>
@@ -2977,6 +2982,31 @@ async function relocateAll(silent) {
 const TARARE = [45.8961, 4.4331];
 const isRail = m => /RAIL|TRAIN|HIGHSPEED|LONG_DISTANCE|NIGHT/.test(m || "");
 /* Aller à… : itinéraires combinés (bus, train, car, voiture + transports), comme l'appli Transit, avec Transitous (monde entier) */
+/* ⭐ Mes lieux préférés : « rentrer à la maison », « aller à la Grande Mosquée » (CéHa, 6/12). Enregistrés dans l'appli (synchronisés), jamais ailleurs. */
+const favNorm = x => noAccF(x).replace(/^(?:a la |au |aux |a l'|chez |la |le |les |l')\s*/i, "").replace(/^(?:ma |mon |mes )/, "").trim();
+function noAccF(x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’]/g, "'").trim(); }
+const HOME_RX = /^(?:maison|moi|domicile|home|la maison|chez moi|rentrer|a la maison)$/;
+let favs = store.get("favPlaces", []);
+const favSave = () => { store.set("favPlaces", favs); favPaint(); };
+function favFind(q) { const n = favNorm(q); if (!n) return null; const home = HOME_RX.test(n) || HOME_RX.test(noAccF(q)); return favs.find(f => favNorm(f.name) === n) || (n.length > 3 ? favs.find(f => favNorm(f.name).includes(n) || n.includes(favNorm(f.name))) : null) || (home ? favs.find(f => /^(?:maison|domicile)$/.test(favNorm(f.name))) : null) || null; }
+const favIsHome = q => HOME_RX.test(favNorm(q)) || HOME_RX.test(noAccF(q));
+async function favAdd(name, addr) {
+  name = name.trim().replace(/^(?:ma |mon |la |le |l')\s*/i, ""); if (!name) return null;
+  name = name[0].toUpperCase() + name.slice(1);
+  const g = await geocode((addr || name).trim());
+  favs = favs.filter(f => favNorm(f.name) !== favNorm(name)); favs.push({ name, pos: g.pos, label: g.name }); favSave(); return { name, label: g.name };
+}
+function favPaint() {
+  const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
+  chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: (/^(?:maison|domicile)$/i.test(f.name) ? "🏠 " : "⭐ ") + f.name, onclick: () => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = f.name; findTrains(); $("#tr-to").scrollIntoView({ block: "center" }); } })));
+  list.replaceChildren(...favs.map(f => el("div", { class: "row", style: "align-items:center;gap:8px;margin:4px 0" }, el("span", { style: "flex:1", text: f.name + " · " + (f.label || "") }), el("button", { class: "btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { favs = favs.filter(x => x !== f); favSave(); } }))));
+}
+favPaint();
+$("#fav-form").addEventListener("submit", async e => { e.preventDefault(); const n = $("#fav-name").value, a = $("#fav-addr").value || $("#tr-to").value;
+  if (!n.trim()) { $("#fav-name").focus(); return; }
+  try { const r = await favAdd(n, a || n); $("#fav-name").value = ""; $("#fav-addr").value = ""; $("#tr-msg").textContent = `⭐ « ${r.name} » est gardé (${r.label}).`; } catch { $("#tr-msg").textContent = "😕 Je ne trouve pas cette adresse. Ajoute la ville."; } });
+$("#tr-star").addEventListener("click", async () => { const q = $("#tr-to").value.trim(); if (!q) { $("#tr-msg").textContent = "👆 Écris d'abord où tu vas, puis touche ⭐"; return; }
+  try { const r = await favAdd(q, q); $("#tr-msg").textContent = `⭐ « ${r.name} » est gardé dans tes lieux préférés.`; } catch { $("#tr-msg").textContent = "😕 Je ne trouve pas cet endroit."; } });
 const TR_FAV = ["Lyon Part-Dieu", "Lyon Perrache", "Tarare"];
 store.set("trRecent", store.get("trRecent", []).filter(x => !/^(roanne|paris)$/i.test(x)));
 function trChips() {
@@ -3014,7 +3044,9 @@ async function findTrains() {
       A = p ? { pos: p, name: "ta position" } : null;
       if (!A) { msg.textContent = "📍 Je n'ai pas ta position. Écris ton point de départ 🟢"; $("#tr-from").value = ""; $("#tr-from").focus(); return; }
     } else A = await geocode(from);
-    B = await geocode(to);
+    const fv = favFind(to);
+    if (!fv && favIsHome(to)) { msg.textContent = "🏠 Je ne connais pas encore ta maison. Écris-la dans ⭐ Mes lieux préférés (ou dis « Ma maison, c'est au … »)."; $("#fav-box").open = true; $("#fav-name").value = "Maison"; $("#fav-addr").focus(); return; }
+    B = fv ? { pos: fv.pos, name: fv.name } : await geocode(to);
   } catch { msg.textContent = "😕 Je ne trouve pas cet endroit. Essaie avec le nom de la ville."; return; }
   store.set("trRecent", [to, ...store.get("trRecent", []).filter(x => x !== to)].slice(0, 3)); trChips();
   const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, when = trWhen(), now = when.toISOString() + (trArrive ? "&arriveBy=true" : "");
@@ -5388,6 +5420,16 @@ function runTalk(raw) {
     closeTalk(); show("move"); lyMode = mode; lyDay = 0;
     setTimeout(() => { loadLyon(true); $('[data-sec="lyon"]')?.scrollIntoView({ block: "start" }); }, 300);
     return;
+  }
+  // ⭐ lieux préférés à la voix
+  if ((m = /^(?:ma maison|chez moi|mon domicile|j'habite|ma maison)(?:\s*,)?\s*(?:c'est|est|:)?\s*(?:au|à|a|aux|en)?\s*(.{6,})$/i.exec(t)) && !/\b(?:itin|aller|rentrer)\b/.test(low)) {
+    favAdd("Maison", m[1]).then(r => sayR(`🏠 C'est noté : ta maison, c'est ${r.label}. Dis « je veux rentrer à la maison » depuis n'importe où.`), () => sayR("😕 Je ne trouve pas cette adresse. Redis-la avec la ville.")); return;
+  }
+  if ((m = /(?:enregistre|ajoute|garde|note|retiens|m[ée]morise)\s+(.+?)\s+(?:dans|comme|en|aux|à)\s+(?:mes\s+)?(?:lieux|favoris|pr[ée]f[ée]r[ée]s?)/i.exec(t))) {
+    favAdd(m[1], m[1]).then(r => sayR(`⭐ « ${r.name} » est gardé : ${r.label}.`), () => sayR("😕 Je ne trouve pas ce lieu. Précise la ville.")); return;
+  }
+  if (/\b(?:rentrer|rentre|retourner|revenir)\b/.test(low) && !/arriv|train|bus\b|car\b/.test(low) && (/maison|chez moi|domicile|chez nous/.test(low) || /\brentrer\b/.test(low))) {
+    closeTalk(); show("move"); setTimeout(() => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = "Maison"; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300); return;
   }
   // 🧭 itinéraire à la voix : « je suis à Tarare, je voudrais me rendre à Lyon, le plus rapide / le moins cher »
   if (/(?:me rendre|rendre à|rendre au|aller à|aller au|aller en|je vais|itin[ée]raire|trajet|rejoindre|arriver)/.test(low) && (m = /(?:me rendre|rendre|aller|vais|rejoindre|partir|arriver)\s+(?:à|a|au|aux|en|vers|jusqu'à)\s+(.+?)(?=\s*(?:,|\.|;|\bet\b|\bpr[ée]pare|\bavec\b|\ble (?:meilleur|plus|moins)\b|\bpour\b|\bdemain\b|\s(?:à|vers)\s*\d|$))/i.exec(t))) {
