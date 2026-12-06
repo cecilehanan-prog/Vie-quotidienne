@@ -251,7 +251,7 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 [data-sec=wx] { --sec: var(--c-wx); } [data-sec=news] { --sec: var(--c-news); } [data-sec=good] { --sec: var(--c-good); }
 [data-sec=agenda] { --sec: var(--c-agenda); } [data-sec=meals] { --sec: #e0895a; --on-sec: #3b1a0a; } [data-sec=house], [data-sec=shop], [data-sec=habits] { --sec: var(--c-house); }
 [data-sec=energy] { --sec: var(--c-energy); } [data-sec=chores] { --sec: var(--c-chores); } [data-sec=car] { --sec: var(--c-car); }
-[data-sec=transit] { --sec: var(--c-transit); } [data-sec=trip] { --sec: var(--c-trip); } [data-sec=guide] { --sec: #6c4ed8; } [data-sec=admin], [data-sec=links] { --sec: var(--c-admin); }
+[data-sec=transit], [data-sec=lyon] { --sec: var(--c-transit); } [data-sec=trip] { --sec: var(--c-trip); } [data-sec=guide] { --sec: #6c4ed8; } [data-sec=admin], [data-sec=links] { --sec: var(--c-admin); }
 [data-sec=papers] { --sec: var(--c-papers); } [data-sec=todo] { --sec: #7a4fd0; } [data-sec=wish] { --sec: #e2508a; } [data-sec=pharma] { --sec: #0f9d8a; }
 /* Pensée du jour : pas de cadre, écriture dorée, poétique */
 .quote { --g1: #8a5a00; --g2: #b8860b; --g3: #7a4e00; margin: 4px 4px 14px; padding: 18px 10px 14px; text-align: center; position: relative;
@@ -950,18 +950,18 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <p class="small muted">Je l'affiche sur l'accueil tout seul, les semaines où il est avec toi : le dimanche pour le lundi matin, le jeudi pour le vendredi soir.</p>
       <div id="gab-move-body"></div>
     </article>
+    <article class="card" data-sec="lyon">
+      <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn" id="ly-refresh" type="button">🔄</button></div>
+      <div id="ly-sum" class="ly-sum"></div>
+      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 P+R express</button></div>
+      <p class="small muted" id="ly-note"></p>
+      <div id="ly-body"></div>
+      <div id="ly-alert"></div>
+      <div class="grid2" style="margin-top:10px"><a class="linkbox" href="https://www.tcl.fr/perturbations-et-travaux" target="_blank" rel="noopener"><i class="emo">⚠️</i><strong>Grève TCL</strong><span>Perturbations</span></a><a class="linkbox" href="https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic" target="_blank" rel="noopener"><i class="emo">🚆</i><strong>Grève TER</strong><span>Infos trafic</span></a></div>
+    </article>
     <article class="card" data-sec="traf">
       <h2>🚦 Info trafic</h2>
       <div class="alerts" id="trip-alerts"></div>
-      <details class="trip-plan" style="margin-top:10px"><summary>🧳 Je pars hors de chez moi…</summary>
-        <p class="small muted">Tes rendez-vous loin de Tarare et Lyon (dans ton agenda) sont surveillés tout seuls. Tu peux aussi noter un déplacement ici.</p>
-        <form class="inline" id="trip-form">
-          <input type="text" id="trip-city" placeholder="Ville (ex. Paris)" required aria-label="Ville" autocomplete="off">
-          <input type="date" id="trip-plan-date" required aria-label="Date">
-          <button class="btn primary" type="submit">Surveiller</button>
-        </form>
-        <div class="list" id="trip-list"></div>
-      </details>
     </article>
     <article class="card" data-sec="car">
       <h2>🧭 Aller à…</h2>
@@ -2343,6 +2343,69 @@ async function loadMyBus() {
   const boxes = await Promise.all(MYBUS.map(busRow)); body.replaceChildren(...boxes);
 }
 $("#mybus-refresh").addEventListener("click", loadMyBus);
+
+/* 06/12 : Mon trajet à Lyon : car 216, TER, bus express du P+R Porte de Lyon. Aller + retour, en direct (Transitous). */
+const LYON = {
+  bus: { note: "Car 216 Tarare ↔ Lyon", dirs: [
+    { k: "a", title: "➡️ Aller · Tarare ➜ Lyon", qs: ["Tarare"], ok: t => String(t.routeShortName || "") === "216" && !/tarare/i.test(t.headsign || "") },
+    { k: "r", title: "⬅️ Retour · Lyon ➜ Tarare", qs: ["Lyon Gorge de Loup", "Gare de Vaise", "Lyon Perrache"], ok: t => String(t.routeShortName || "") === "216" && /tarare/i.test(t.headsign || "") }] },
+  ter: { note: "TER : toutes les gares de Lyon, le métro fait le reste", dirs: [
+    { k: "a", title: "➡️ Aller · Tarare ➜ Lyon", qs: ["Tarare"], rail: true, ok: t => /lyon|perrache|part-dieu|vaise|v[eè]ze/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · Lyon ➜ Tarare", qs: ["Lyon Part-Dieu", "Lyon Perrache", "Lyon Vaise"], rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+  exp: { note: "Je me gare au P+R Porte de Lyon, bus express seulement", dirs: [
+    { k: "a", title: "➡️ Aller · P+R Porte de Lyon ➜ Gare de Vaise", qs: ["Porte de Lyon Dardilly"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /vaise/i.test((t.headsign || "") + " " + (t.routeLongName || "")) },
+    { k: "r", title: "⬅️ Retour · Gare de Vaise ➜ P+R Porte de Lyon", qs: ["Gare de Vaise"], ok: t => /^\d+E$/i.test(t.routeShortName || "") && /porte de lyon|dardilly|limonest|carr/i.test((t.headsign || "") + " " + (t.routeLongName || "")) }] },
+};
+const lyCache = {}; let lyMode = "ter";
+async function lyDir(d) {
+  const seen = new Set(), rows = []; let stopName = "";
+  for (const q of d.qs) {
+    let g; try { g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); } catch { continue; }
+    for (const st of (Array.isArray(g) ? g : []).filter(x => x.id).slice(0, 4)) {
+      try {
+        const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(st.id)}&n=100&radius=200&time=${new Date().toISOString()}`, 15000);
+        const f = (j.stopTimes || []).filter(t => (d.rail ? isRail(t.mode) : true) && d.ok(t));
+        if (f.length) { stopName = stopName || st.name; f.forEach(t => { const p = t.place || {}, key = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); rows.push(t); } }); break; }
+      } catch {}
+    }
+  }
+  rows.sort((x, y) => new Date(x.place?.departure || x.place?.scheduledDeparture) - new Date(y.place?.departure || y.place?.scheduledDeparture));
+  return { rows: rows.filter(t => new Date(t.place?.departure || t.place?.scheduledDeparture) > Date.now() - 60000).slice(0, 4), stopName };
+}
+function lyRow(t, big) {
+  const p = t.place || {}, d = new Date(p.departure || p.scheduledDeparture), s = new Date(p.scheduledDeparture || p.departure);
+  const mins = Math.round((d - Date.now()) / 60000), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, day = dayWord(d);
+  return el("div", { class: "route", style: `--mc:${off ? "#d33" : "#0e7fc0"};padding:${big ? "12px 14px" : "8px 12px"};margin-top:6px` }, el("div", { class: "top" },
+    el("span", { class: "hours", style: big ? "font-size:1.5rem" : "", text: (day ? day + " " : "") + hm(d) }),
+    el("span", { class: "muted", text: mins <= 0 ? "maintenant" : mins < 60 ? `dans ${mins} min` : "" }),
+    t.routeShortName ? el("span", { style: "font-weight:700", text: t.routeShortName }) : null,
+    t.headsign ? el("span", { class: "muted", text: "➜ " + t.headsign }) : null,
+    p.track ? el("span", { class: "leg", text: "voie " + p.track }) : null,
+    off ? el("span", { class: "pill warn", text: "❌ supprimé" }) : late >= 2 ? el("span", { class: "pill soon", text: `⏱️ +${late} min` }) : t.realTime ? el("span", { class: "pill", text: "✅ en direct" }) : null));
+}
+async function loadLyon(force) {
+  const body = $("#ly-body"); if (!body) return;
+  const m = lyMode; $("#ly-note").textContent = LYON[m].note;
+  document.querySelectorAll("#ly-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  if (force || !lyCache[m] || Date.now() - lyCache[m].at > 120000) {
+    body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires en direct…" }));
+    lyCache[m] = { at: Date.now(), res: await Promise.all(LYON[m].dirs.map(lyDir)) };
+  }
+  if (m !== lyMode) return;
+  const res = lyCache[m].res;
+  body.replaceChildren(...LYON[m].dirs.map((d, i) => el("div", { style: "margin-top:12px" },
+    el("div", { style: "font-weight:700", text: d.title }),
+    res[i].stopName ? el("div", { class: "small muted", text: "🚏 " + res[i].stopName }) : null,
+    ...(res[i].rows.length ? res[i].rows.map((t, j) => lyRow(t, j === 0)) : [el("p", { class: "small muted", text: "😕 Rien d'annoncé pour l'instant (ou horaires indisponibles)." })]))));
+  const bad = res.flatMap(r => r.rows).filter(t => t.cancelled || t.place?.cancelled || Math.round((new Date(t.place?.departure) - new Date(t.place?.scheduledDeparture)) / 60000) >= 10).length;
+  $("#ly-alert").replaceChildren(...(bad ? [el("div", { class: "pill warn", style: "margin-top:10px", text: `⚠️ ${bad} départ${bad > 1 ? "s" : ""} supprimé${bad > 1 ? "s" : ""} ou très en retard` })] : []));
+  const nx = k => { const r = res[k].rows[0]; return r ? hm(new Date(r.place?.departure || r.place?.scheduledDeparture)) : "–"; };
+  $("#ly-sum").replaceChildren(el("div", { class: "grid2" },
+    el("div", { class: "linkbox" }, el("strong", { text: "➡️ Prochain départ" }), el("b", { style: "display:block;font-size:1.6rem", text: nx(0) })),
+    el("div", { class: "linkbox" }, el("strong", { text: "⬅️ Prochain retour" }), el("b", { style: "display:block;font-size:1.6rem", text: nx(1) }))));
+}
+document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; loadLyon(); }));
+$("#ly-refresh").addEventListener("click", () => loadLyon(true));
 $("#locate-btn").addEventListener("click", () => locate(false));
 
 
@@ -2395,7 +2458,7 @@ async function refreshMove(force) {
   const me = await hereOnce();
   if (!force && moveAt && Date.now() - moveAt < 300000 && (!me || (movePos && distKm(me, movePos) < 1))) return;
   movePos = me; moveAt = Date.now();
-  loadFuel(); loadStops(); loadDepartures(); loadMyBus();
+  loadFuel(); loadStops(); loadDepartures(); loadMyBus(); loadLyon(true);
   if (me) { renderAround(me); $("#around-msg").textContent = "📍 Les boutons montrent ce qui est près de toi."; alertsHere(true); }
 }
 /* ---------- voyage ---------- */
@@ -3050,16 +3113,11 @@ async function loadAlerts(city = "Tarare", zone = "lyon") {
   });
 }
 function renderTrips() {
+  if (!$("#trip-list")) return;
   $("#trip-list").replaceChildren(...tripsPlanned.map(t => el("div", { class: "shop-item" },
     el("span", { class: "what", text: `🧳 ${t.city} · ${new Date(t.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}` }),
     el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { tripsPlanned = tripsPlanned.filter(x => x !== t); store.set("tripsPlanned", tripsPlanned); loadAlerts(); } }))));
 }
-$("#trip-form").addEventListener("submit", e => {
-  e.preventDefault();
-  const city = $("#trip-city").value.trim(); if (!city) return;
-  tripsPlanned.push({ city: city[0].toUpperCase() + city.slice(1), date: $("#trip-plan-date").value }); store.set("tripsPlanned", tripsPlanned);
-  e.target.reset(); loadAlerts();
-});
 function alertsHere(silent) {
   if (!navigator.geolocation) return;
   if (!silent) $("#alerts-where").textContent = "⏳ Je regarde où tu es…";
