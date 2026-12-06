@@ -1029,12 +1029,6 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <div class="seg" role="group" id="fuel-kind" aria-label="Carburant" style="margin-top:12px"></div>
       <div id="fuel-body" class="small"></div>
     </article>
-    <article class="card" data-sec="metro">
-      <div class="card-head"><h2>Bus, tram, métro</h2><button class="btn loc-btn" id="locate-btn" hidden type="button">📍 Me localiser</button></div>
-      <p class="small muted" id="locate-msg">📍 Je cherche les arrêts autour de toi…</p>
-      <div id="stop-res"></div>
-      <div class="grid2" id="net-body" style="margin-top:10px"></div>
-    </article>
     <article class="card" data-sec="rail">
       <div class="card-head"><h2>🚉 Prochains trains</h2><button class="btn loc-btn" type="button" id="dep-go" hidden>🔄 Actualiser</button></div>
       <p class="small muted" id="dep-msg">📍 Je cherche la gare la plus proche de toi…</p>
@@ -2316,10 +2310,12 @@ const distKm = (a, b) => {
 };
 /* Géoloc' : les prochains bus, trams et métros aux arrêts autour de moi, partout dans le monde (Transitous) */
 function showNet(near) {
+  if (!$("#net-body")) return;
   $("#net-body").replaceChildren(...(near === "lyon" ? NETS.lyon.links.map(([href, t], i) => lb(href, ["⚠️", "🧭", "🎟️"][i], t))
     : [lb("https://www.google.com/maps/@?api=1&map_action=map&layer=transit", "🗺️", "Plan des transports"), lb("https://transitapp.com/", "🚌", "Appli Transit")]));
 }
 async function loadStops() {
+  if (!$("#locate-msg")) return; /* carte « Bus, tram, métro » retirée (6/12) */
   const msg = $("#locate-msg"), res = $("#stop-res");
   msg.textContent = "📍 Je cherche les arrêts autour de toi…";
   const geo = await hereOnce(), me = geo || TARARE;
@@ -2645,7 +2641,6 @@ async function lyGo(id) {
 }
 $("#ly-at").addEventListener("change", () => { if (lyDestSel) lyGo(lyDestSel); });
 paintLyHop();
-$("#locate-btn").addEventListener("click", () => locate(false));
 
 
 /* ---------- mes applis + autour de moi ---------- */
