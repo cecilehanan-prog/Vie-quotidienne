@@ -630,6 +630,7 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .gab-dir + .gab-dir { margin-top: 16px; }
 .hist-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .hist-list .btn { text-align: left; }
 [data-sec=tarare] { --sec: #d6457a; }
+#ta-tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; } #ta-tabs .btn { width: 100%; justify-content: center; text-align: center; }
 /* Date sur la ligne du salut, tout à droite, alignée au bord des cartes */
 header.top { flex-wrap: nowrap; align-items: flex-end; }
 header.top h1#greet { flex: 1 1 auto; min-width: 0; margin-bottom: 6px; }
@@ -2365,6 +2366,7 @@ const PL = {
 };
 const LY_COL = { "216": "#7b4fd0", "110E": "#d32f2f", "89E": "#e65100", "110": "#1e6fb8", "89": "#2e9b57", TER: "#0e7fc0" };
 const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase();
+const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
 const TCL_OUT = /porte de lyon|dardilly|limonest|carr[eé]e|[eé]cully/i;
 const LYON = {
@@ -2372,8 +2374,8 @@ const LYON = {
     { k: "a", from: [PL.tar], to: [PL.gdl], fr: "Gare de Tarare", tn: "Gorge de Loup", ok: t => !isRail(t.mode) && (rn(t) === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
     { k: "r", from: [PL.gdl], to: [PL.tar], fr: "Gorge de Loup", tn: "Gare de Tarare", ok: t => !isRail(t.mode) && /tarare/i.test(t.headsign || "") }] },
   exp: { note: "110 Express (le plus utile), 89 Express, puis les lignes normales 110 et 89 : elles roulent aussi le dimanche.", order: ["110E", "89E", "110", "89"], dirs: [
-    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Parc Relais TCL Porte de Lyon", tn: "Gare de Vaise", ok: t => /^(110|89)E?$/.test(rn(t)) && !TCL_OUT.test(hs(t)) },
-    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise", tn: "Parc Relais TCL Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)) && TCL_OUT.test(hs(t)) }] },
+    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Parc Relais TCL Porte de Lyon", tn: "Gare de Vaise", ok: t => /^(110|89)E?$/.test(rn(t)) && !TCL_OUT.test(hd(t)) },
+    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise", tn: "Parc Relais TCL Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)) && TCL_OUT.test(hd(t)) }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hs(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hs(t)) }] },
@@ -2473,7 +2475,7 @@ async function loadLyon(force) {
       el("div", { style: "font-weight:800;font-size:1.35rem", text: d.k === "a" ? "➡️ Aller" : "⬅️ Retour" }),
       el("div", { style: "font-weight:700;margin-top:2px" }, el("span", { style: "white-space:nowrap", text: d.fr }), " ➜ ", el("span", { style: "white-space:nowrap", text: d.tn })),
       el("div", { class: "small", text: `🟢 Départ : ${d.ffull || d.fr}` }), el("div", { class: "small", text: `🔴 Arrivée : ${d.tfull || d.tn}` }));
-    if (m === "exp") { const names = { "110E": "110 Express", "89E": "89 Express", "110": "110 (ligne normale)", "89": "89 (ligne normale)" }; LYON.exp.order.forEach((ln, k) => box.append(lyGroup(names[ln], rows.filter(t => rn(t) === ln), LY_COL[ln], false, k === 0))); }
+    if (m === "exp") { const names = { "110E": "110 Express", "89E": "89 Express", "110": "110 (ligne normale)", "89": "89 (ligne normale)" }; const noExp = !rows.some(t => /E$/.test(rn(t))); if (noExp) box.append(el("p", { class: "small", style: "margin-top:10px", text: "ℹ️ Pas d'express ce jour-là (ils ne roulent pas le dimanche ni les jours fériés) : regarde les lignes 110 et 89 normales ci-dessous." })); LYON.exp.order.filter(ln => !noExp || !/E$/.test(ln)).forEach((ln, k) => box.append(lyGroup(names[ln], rows.filter(t => rn(t) === ln), LY_COL[ln], false, k === 0))); }
     else box.append(lyGroup(ter ? "Trains TER" : "Car 216", rows, ter ? LY_COL.TER : LY_COL["216"], ter, false));
     return box;
   }));
