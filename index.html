@@ -2399,8 +2399,8 @@ async function loadMyBus() {
 const PL = {
   tar: { n: "Gare de Tarare", pos: [45.8953, 4.4336], q: ["Gare de Tarare", "Tarare"] },
   gdl: { n: "Gorge de Loup", pos: [45.7667, 4.8040], q: ["Gorge de Loup Lyon", "Gorge de Loup"] },
-  vai: { n: "Gare de Vaise", pos: [45.7803, 4.8043], q: ["Gare de Vaise", "Lyon Vaise"] },
-  prl: { n: "Parc Relais TCL Porte de Lyon", pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly", "Porte de Lyon", "P+R Porte de Lyon", "Dardilly Porte de Lyon"], rad: 1.2, nb: 10 },
+  vai: { n: "Gare de Vaise", pos: [45.7803, 4.8043], q: ["Gare de Vaise-G.Collomb", "Gare de Vaise", "Lyon Vaise"] },
+  prl: { n: "Porte de Lyon", nm: /porte de lyon/i, pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly", "Porte de Lyon", "P+R Porte de Lyon", "Dardilly Porte de Lyon"], rad: 1.2, nb: 10 },
   pd: { n: "Part-Dieu", pos: [45.7605, 4.8590], q: ["Lyon Part-Dieu"] },
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
@@ -2414,9 +2414,9 @@ const LYON = {
   bus: { note: "Car 216 : Gare de Tarare ↔ Gorge de Loup, toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.gdl], fr: "Gare de Tarare", tn: "Gorge de Loup", ok: t => !isRail(t.mode) && (rn(t) === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
     { k: "r", from: [PL.gdl], to: [PL.tar], fr: "Gorge de Loup", tn: "Gare de Tarare", ok: t => !isRail(t.mode) && /tarare/i.test(t.headsign || "") }] },
-  exp: { note: "110 Express (le plus utile), 89 Express, puis les lignes normales 110 et 89 : elles roulent aussi le dimanche.", order: ["110E", "89E", "110", "89"], dirs: [
-    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Parc Relais TCL Porte de Lyon", tn: "Gare de Vaise", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
-    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise", tn: "Parc Relais TCL Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
+  exp: { note: "110 Express (le plus utile), 89 Express, puis les lignes normales 110 et 89. Départ : arrêt « Porte de Lyon ».", order: ["110E", "89E", "110", "89"], dirs: [
+    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Porte de Lyon", tn: "Gare de Vaise-G.Collomb", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
+    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise-G.Collomb", tn: "Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hs(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hs(t)) }] },
@@ -2449,6 +2449,7 @@ async function lyScan(pls, day, keep, firstOnly, span) {
   for (const pl of pls) {
     let hit = false;
     for (const st of await lyStops(pl)) {
+      if (pl.nm && !pl.nm.test(st.name || "")) continue;
       if (hit && (firstOnly || !pl.pos || !st.lat || distKm(pl.pos, [st.lat, st.lon]) > (pl.rad || 0.35))) continue;
       try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; } } catch {}
     }
