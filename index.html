@@ -2400,7 +2400,7 @@ const PL = {
   tar: { n: "Gare de Tarare", pos: [45.8953, 4.4336], q: ["Gare de Tarare", "Tarare"] },
   gdl: { n: "Gorge de Loup", pos: [45.7667, 4.8040], q: ["Gorge de Loup Lyon", "Gorge de Loup"] },
   vai: { n: "Gare de Vaise", pos: [45.7803, 4.8043], q: ["Gare de Vaise", "Lyon Vaise"] },
-  prl: { n: "Parc Relais TCL Porte de Lyon", pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly"] },
+  prl: { n: "Parc Relais TCL Porte de Lyon", pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly", "Porte de Lyon", "P+R Porte de Lyon", "Dardilly Porte de Lyon"], rad: 1.2, nb: 10 },
   pd: { n: "Part-Dieu", pos: [45.7605, 4.8590], q: ["Lyon Part-Dieu"] },
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
@@ -2428,8 +2428,8 @@ const lyDur = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(
 async function lyStops(pl) {
   const out = [], ids = new Set(), add = s => { if (s && s.id && !ids.has(s.id)) { ids.add(s.id); out.push(s); } };
   if (pl.pos) { try { const r = await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${pl.pos[0].toFixed(5)},${pl.pos[1].toFixed(5)}&type=STOP`, 12000);
-    (Array.isArray(r) ? r : []).filter(s => s.id).sort((a, b) => distKm(pl.pos, [a.lat, a.lon]) - distKm(pl.pos, [b.lat, b.lon])).slice(0, 5).forEach(add); } catch {} }
-  for (const q of pl.q || []) { try { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); (Array.isArray(g) ? g : []).slice(0, 3).forEach(add); } catch {} }
+    (Array.isArray(r) ? r : []).filter(s => s.id).sort((a, b) => distKm(pl.pos, [a.lat, a.lon]) - distKm(pl.pos, [b.lat, b.lon])).slice(0, pl.nb || 5).forEach(add); } catch {} }
+  for (const q of pl.q || []) { try { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); (Array.isArray(g) ? g : []).slice(0, pl.nb ? 5 : 3).forEach(add); } catch {} }
   return out;
 }
 /* lit tous les passages de la journée à un arrêt (plusieurs pages) */
@@ -2449,7 +2449,7 @@ async function lyScan(pls, day, keep, firstOnly, span) {
   for (const pl of pls) {
     let hit = false;
     for (const st of await lyStops(pl)) {
-      if (hit && (firstOnly || !pl.pos || !st.lat || distKm(pl.pos, [st.lat, st.lon]) > 0.35)) continue;
+      if (hit && (firstOnly || !pl.pos || !st.lat || distKm(pl.pos, [st.lat, st.lon]) > (pl.rad || 0.35))) continue;
       try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; } } catch {}
     }
   }
