@@ -953,6 +953,13 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <p class="small muted" id="ly-note"></p>
       <div id="ly-body"></div>
       <div id="ly-alert"></div>
+      <div class="label" style="margin-top:16px">🚇 Ensuite, j'y vais comment ?</div>
+      <p class="small muted">1) Je choisis ma station d'arrivée à Lyon, 2) j'appuie sur ma destination.</p>
+      <div class="tabs" id="ly-st"></div>
+      <div class="go-row"><span class="go-ic">⏰</span><input type="time" id="ly-at" aria-label="Heure d'arrivée à Lyon"></div>
+      <div class="grid2" id="ly-dest"></div>
+      <p class="small muted" id="ly-hop-msg"></p>
+      <div id="ly-hop"></div>
       <div class="grid2" style="margin-top:10px"><a class="linkbox" href="https://www.tcl.fr/perturbations-et-travaux" target="_blank" rel="noopener"><i class="emo">⚠️</i><strong>Grève TCL</strong><span>Perturbations</span></a><a class="linkbox" href="https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic" target="_blank" rel="noopener"><i class="emo">🚆</i><strong>Grève TER</strong><span>Infos trafic</span></a></div>
     </article>
     <article class="card" data-sec="traf">
@@ -2418,10 +2425,46 @@ async function loadLyon(force) {
     el("div", { class: "linkbox" }, el("strong", { text: "➡️ Prochain départ" }), el("b", { style: "display:block;font-size:1.6rem", text: lyDay === 0 ? nx(0) : "voir ci-dessous" })),
     el("div", { class: "linkbox" }, el("strong", { text: "⬅️ Prochain retour" }), el("b", { style: "display:block;font-size:1.6rem", text: lyDay === 0 ? nx(1) : "voir ci-dessous" }))));
 }
-document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; loadLyon(); }));
+document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; lySt = LY_DEF[lyMode]; paintLyHop(); loadLyon(); if (lyDestSel) lyGo(lyDestSel); }));
 document.querySelectorAll("#ly-days button").forEach(b => b.addEventListener("click", () => { lyDay = +b.dataset.d; $("#ly-date").value = ""; loadLyon(); }));
 $("#ly-date").addEventListener("change", e => { if (!e.target.value) return; const t = new Date(); t.setHours(0, 0, 0, 0); lyDay = Math.round((new Date(e.target.value + "T00:00") - t) / 864e5); if (lyDay < 0) lyDay = 0; loadLyon(); });
 $("#ly-refresh").addEventListener("click", () => loadLyon(true));
+
+/* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
+const LY_ST = { gdl: ["Gorge de Loup", [45.7667, 4.8040]], vai: ["Gare de Vaise", [45.7803, 4.8043]], pd: ["Part-Dieu", [45.7605, 4.8590]], per: ["Perrache", [45.7491, 4.8265]] };
+const LY_DEST = [["bel", "🗽", "Bellecour", [45.7578, 4.8320]], ["vl", "🏰", "Vieux-Lyon", [45.7600, 4.8270]], ["gui", "🏙️", "Guillotière", [45.7553, 4.8420]], ["ens", "🎓", "ENS Lyon (44 av. Debourg)", [45.7300, 4.8320]], ["mos", "🕌", "Grande Mosquée (Mermoz-Pinel / Laennec)", [45.7398, 4.8765]]];
+let lySt = "gdl", lyDestSel = null;
+const LY_DEF = { bus: "gdl", exp: "vai", ter: "pd" };
+function paintLyHop() {
+  const st = $("#ly-st"); if (!st) return;
+  st.replaceChildren(...Object.entries(LY_ST).map(([k, v]) => el("button", { class: "btn", type: "button", "aria-pressed": String(k === lySt), text: "📍 " + v[0], onclick: () => { lySt = k; paintLyHop(); if (lyDestSel) lyGo(lyDestSel); } })));
+  $("#ly-dest").replaceChildren(...LY_DEST.map(d => el("button", { class: "linkbox", type: "button", style: lyDestSel === d[0] ? "outline:3px solid #0e7fc0" : "", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] }))));
+}
+async function lyGo(id) {
+  lyDestSel = id; paintLyHop();
+  const d = LY_DEST.find(x => x[0] === id), a = LY_ST[lySt], msg = $("#ly-hop-msg"), box = $("#ly-hop");
+  const day = lyDate(), t = $("#ly-at").value, when = new Date(day);
+  if (t) { const [h, m] = t.split(":"); when.setHours(+h, +m); } else if (lyDay === 0) when.setTime(Date.now()); else when.setHours(8, 0);
+  const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
+  msg.textContent = `⏳ ${a[0]} ➜ ${d[2]}…`; box.replaceChildren();
+  try {
+    const j = await getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${ll(a[1])}&toPlace=${ll(d[3])}&time=${when.toISOString()}`, 15000);
+    const its = (j.itineraries || []).filter(it => it.legs?.some(l => l.mode !== "WALK")).slice(0, 3);
+    if (!its.length) { msg.textContent = "😕 Je ne trouve pas de métro ou tram pour l'instant."; box.replaceChildren(el("a", { class: "btn", href: `https://www.google.com/maps/dir/?api=1&origin=${ll(a[1])}&destination=${ll(d[3])}&travelmode=transit`, target: "_blank", rel: "noopener", text: "🗺️ Voir sur Maps" })); return; }
+    msg.textContent = `✅ ${a[0]} ➜ ${d[2]} · ${lyDayLabel(day)}`;
+    box.replaceChildren(...its.map((it, i) => {
+      const legs = it.legs.filter(l => l.mode !== "WALK" || l.duration > 240), warns = [];
+      it.legs.forEach(l => { if (l.cancelled) warns.push(`${l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(x.headerText || "Perturbation sur la ligne")); });
+      const s0 = new Date(it.startTime), e0 = new Date(it.endTime), best = i === 0;
+      return el("div", { class: "route", style: `--mc:${warns.length ? "#d33" : "#0e7fc0"};padding:10px 12px;margin-top:8px` },
+        el("div", { class: "top" }, el("span", { class: "hours", text: `${hm(s0)} ➜ ${hm(e0)}` }), el("span", { class: "muted", text: Math.round(it.duration / 60) + " min" }), best ? el("span", { class: "pill", text: "⭐ le mieux" }) : null),
+        el("div", { style: "margin-top:6px" }, ...legs.map(l => el("span", { class: "leg" }, LEG_EMO(l.mode) + " " + (l.mode === "WALK" ? "marche " + Math.round(l.duration / 60) + " min" : `${l.routeShortName || ""} ${l.from?.name || ""} ➜ ${l.to?.name || ""}`)))),
+        ...[...new Set(warns)].map(w => el("div", { class: "pill warn", style: "margin-top:6px", text: "⚠️ " + w })));
+    }));
+  } catch { msg.textContent = "😕 Le calcul ne répond pas pour l'instant."; }
+}
+$("#ly-at").addEventListener("change", () => { if (lyDestSel) lyGo(lyDestSel); });
+paintLyHop();
 $("#locate-btn").addEventListener("click", () => locate(false));
 
 
