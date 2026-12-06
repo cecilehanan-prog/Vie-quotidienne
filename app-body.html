@@ -70,6 +70,7 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; mar
 .toast { position: fixed; left: 16px; right: 16px; top: 16px; z-index: 50; background: #1f9d55; color: #fff; font-weight: 700; padding: 14px 16px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); text-align: center; }
 .loc-btn, .btn.loc-btn, .card[data-sec] .btn.loc-btn { background: #0fa3d1; color: #fff; border: 1px solid #0b86ad; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: .95rem; white-space: nowrap; justify-content: center; margin: 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .geo-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; } .geo-bar .loc-btn { margin: 0; } .geo-bar .small { flex: 1 1 160px; }
+.datebox { position: relative; display: block; flex: 1; min-width: 0; } .datelbl { display: block; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 1rem; font-weight: 600; text-align: center; } .datebox input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .loc-btn:active { filter: brightness(.9); }
 .go-row .loc-btn { margin: 0; padding: 9px 12px; flex: none; }
 .card-head .loc-btn { margin: 0; padding: 7px 12px; }
@@ -974,7 +975,6 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
       <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 110 / 89</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
       <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <div class="go-row"><span class="go-ic">📅</span><input type="date" id="ly-date" aria-label="Choisir un jour"></div>
-      <p style="font-weight:700;margin:8px 0 0" id="ly-daylbl"></p>
       <p class="small muted" id="ly-note"></p>
       <div id="ly-body"></div>
       <div id="ly-alert"></div>
@@ -2395,7 +2395,7 @@ const PL = {
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
 };
 const LY_COL = { "216": "#7b4fd0", "110E": "#d32f2f", "89E": "#e65100", "110": "#1e6fb8", "89": "#2e9b57", TER: "#0e7fc0" };
-const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase();
+const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase().replace(/(?:EXPRESS|EX)$/, "E");
 const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
 const TCL_OUT = /porte de lyon|dardilly|limonest|carr[eé]e|[eé]cully/i;
@@ -2437,7 +2437,10 @@ async function lyScan(pls, day, keep, firstOnly, span) {
   const rows = []; let pos = null, name = "";
   for (const pl of pls) {
     let hit = false;
-    for (const st of await lyStops(pl)) { try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; if (firstOnly) break; } } catch {} if (hit) break; }
+    for (const st of await lyStops(pl)) {
+      if (hit && (firstOnly || !pl.pos || !st.lat || distKm(pl.pos, [st.lat, st.lon]) > 0.35)) continue;
+      try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; } } catch {}
+    }
   }
   return { rows, name, pos };
 }
@@ -2493,7 +2496,6 @@ async function loadLyon(force) {
   document.querySelectorAll("#ly-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
   document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
-  $("#ly-daylbl").textContent = "📅 " + lyDayLabel(day) + (day.getDay() === 0 ? " (horaires du dimanche)" : day.getDay() === 6 ? " (horaires du samedi)" : "");
   if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) {
     body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche tous les horaires de la journée…" }));
     lyCache[key] = { at: Date.now(), res: await Promise.all(LYON[m].dirs.map(d => lyDir(d, day))) };
@@ -2505,7 +2507,7 @@ async function loadLyon(force) {
       el("div", { style: "font-weight:800;font-size:1.35rem", text: d.k === "a" ? "➡️ Aller" : "⬅️ Retour" }),
       el("div", { style: "font-weight:700;margin-top:2px" }, el("span", { style: "white-space:nowrap", text: d.fr }), " ➜ ", el("span", { style: "white-space:nowrap", text: d.tn })),
       el("div", { class: "small", text: `🟢 Départ : ${d.ffull || d.fr}` }), el("div", { class: "small", text: `🔴 Arrivée : ${d.tfull || d.tn}` }));
-    if (m === "exp") { const names = { "110E": "110 Express", "89E": "89 Express", "110": "110 (ligne normale)", "89": "89 (ligne normale)" }; const noExp = !rows.some(t => /E$/.test(rn(t))); if (noExp) box.append(el("p", { class: "small", style: "margin-top:10px", text: "ℹ️ Pas d'express ce jour-là (ils ne roulent pas le dimanche ni les jours fériés) : regarde les lignes 110 et 89 normales ci-dessous." })); LYON.exp.order.filter(ln => !noExp || !/E$/.test(ln)).forEach((ln, k) => box.append(lyGroup(names[ln], rows.filter(t => rn(t) === ln), LY_COL[ln], false, k === 0))); }
+    if (m === "exp") { const names = { "110E": "110 Express", "89E": "89 Express", "110": "110 (ligne normale)", "89": "89 (ligne normale)" }; const present = new Set(res.flatMap(r => r.rows.map(rn))), noExp = ![...present].some(l => /E$/.test(l)); if (noExp) box.append(el("p", { class: "small", style: "margin-top:10px", text: "ℹ️ Pas d'express ce jour-là (ils ne roulent pas le dimanche ni les jours fériés) : regarde les lignes 110 et 89 normales ci-dessous." })); LYON.exp.order.filter(ln => present.has(ln) || (!noExp && /E$/.test(ln))).forEach((ln, k) => box.append(lyGroup(names[ln], rows.filter(t => rn(t) === ln), LY_COL[ln], false, k === 0))); }
     else box.append(lyGroup(ter ? "Trains TER" : "Car 216", rows, ter ? LY_COL.TER : LY_COL["216"], ter, false));
     return box;
   }));
@@ -2520,6 +2522,20 @@ document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("cl
 document.querySelectorAll("#ly-days button").forEach(b => b.addEventListener("click", () => { lyDay = +b.dataset.d; loadLyon(); }));
 $("#ly-date").addEventListener("change", e => { if (!e.target.value) return; const t = new Date(); t.setHours(0, 0, 0, 0); lyDay = Math.round((new Date(e.target.value + "T00:00") - t) / 864e5); if (lyDay < 0) lyDay = 0; loadLyon(); });
 $("#ly-refresh").addEventListener("click", () => loadLyon(true));
+
+/* Toute date saisie affiche le jour de la semaine (ex. « mardi 8 décembre 2026 ») : elle en a besoin pour savoir si c'est un mercredi, etc. */
+const dateLabel = v => { if (!v) return "Choisir un jour"; const d = new Date(v + "T12:00"); if (isNaN(d)) return "Choisir un jour"; const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+function wrapDateInput(inp) {
+  if (inp.dataset.dw || !inp.parentNode) return; inp.dataset.dw = "1";
+  const box = el("span", { class: "datebox" }), lbl = el("span", { class: "datelbl" });
+  inp.replaceWith(box); box.append(lbl, inp);
+  const upd = () => { lbl.textContent = dateLabel(inp.value); }; inp._upd = upd; inp.addEventListener("input", upd); inp.addEventListener("change", upd); upd();
+}
+{ const vd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { get() { return vd.get.call(this); }, set(v) { vd.set.call(this, v); if (this._upd) this._upd(); }, configurable: true }); }
+const wrapDates = () => document.querySelectorAll('input[type="date"]').forEach(wrapDateInput);
+wrapDates(); new MutationObserver(wrapDates).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("reset", () => setTimeout(() => document.querySelectorAll('input[type="date"]').forEach(i => i._upd && i._upd())), true);
 
 /* Mon trajet à Tarare : lignes 164 et JD 409 / 419 / 402 / 420 près de la maison, toute la journée */
 const TA_LINES = ["164", "409", "419"], TA_COL = { "164": "#d6457a", "409": "#6c4ed8", "419": "#0f9d8a", "402": "#e8590c", "420": "#2b59c3" };
@@ -3236,7 +3252,7 @@ function renderDreams() {
     el("button", { class: "what", type: "button", style: "border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0", onclick: () => {
       $("#trip-to").value = d.place; if (d.date) { $("#trip-date").value = d.date; tcalMonth = null; paintTripCal(); } tripExtraLinks(); $("#trip-to").scrollIntoView({ behavior: "smooth", block: "center" });
     } }, el("i", { class: "emo", "aria-hidden": "true", text: "📍" }), el("strong", { text: d.place }),
-      el("span", { class: "muted", text: d.date ? " · " + new Date(d.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : " · un jour ✨" })),
+      el("span", { class: "muted", text: d.date ? " · " + new Date(d.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : " · un jour ✨" })),
     el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + d.place, text: "✕", onclick: () => { dreams = dreams.filter(x => x !== d); store.set("dreams", dreams); renderDreams(); } })))
     : [el("p", { class: "muted", text: "Note ici les lieux qui te font rêver 🌴" })]));
 }
@@ -4321,7 +4337,7 @@ function renderMeter() {
   const anySample = R.some(r => r.sample);
   $("#meter-list").replaceChildren(
     ...(anySample ? [el("div", { class: "notice", text: "👀 Relevés d'exemple : ils partent dès ton premier relevé." })] : []),
-    ...R.slice(-4).reverse().map(r => el("div", { class: "item" }, el("div", { class: "when", text: new Date(r.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) }), el("div", { class: "what", text: `${r.index.toLocaleString("fr-FR")} ${M.unit}` }),
+    ...R.slice(-4).reverse().map(r => el("div", { class: "item" }, el("div", { class: "when", text: new Date(r.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) }), el("div", { class: "what", text: `${r.index.toLocaleString("fr-FR")} ${M.unit}` }),
       el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer ce relevé", text: "✕", onclick: () => { readings[meter] = readings[meter].filter(x => x !== r); saveMeters(); } }))));
   $("#meter-links").replaceChildren(...M.links.map(([href, t], i) => lb(href, meter === "elec" ? ["⚡", "💡"][i] : ["💧", "🚿"][i], t)));
 }
@@ -4340,7 +4356,7 @@ const TANKS = { essence: "⛽ Essence", gazole: "🛢️ Gazole" };
 let tankKind = store.get("tankKind", "essence"), tankFills = store.get("tankFills", []);
 const saveTank = () => { store.set("tankFills", tankFills); store.set("tankKind", tankKind); renderTank(); };
 const num2 = (v, d = 2) => v.toFixed(d).replace(".", ",");
-const shortDate = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const shortDate = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 function barsOf(vals, labels, ariaLabel) {
   const max = Math.max(...vals, 0.0001), chart = el("div", { class: "bars", role: "img", "aria-label": ariaLabel });
   vals.forEach((v, i) => chart.append(el("div", {}, el("span", { text: labels[0](v) }), el("div", { class: "bar" + (i === vals.length - 1 ? " last" : ""), style: `height:${Math.max(2, v / max * 80)}px` }), el("span", { text: labels[1][i] }))));
@@ -4414,7 +4430,7 @@ function renderChores() {
     const left = choreLeft(c);
     return el("div", { class: "item" + (left < 0 ? " late" : left === 0 ? " soon" : "") },
       el("button", { class: "btn", type: "button", text: "✓", "aria-label": "Marquer fait : " + c.name, onclick: () => { c.last = todayISO(); saveChores(); } }),
-      el("div", { class: "what" }, el("div", {}, emoSpan(c.name, "✨"), c.name), el("div", { class: "small muted", text: (c.last ? `fait le ${new Date(c.last).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ` : "") + ({ 1: "chaque jour", 7: "chaque semaine", 14: "toutes les 2 semaines", 30: "chaque mois", 90: "tous les 3 mois", 365: "chaque année" }[c.every] || `tous les ${c.every} jours`) })),
+      el("div", { class: "what" }, el("div", {}, emoSpan(c.name, "✨"), c.name), el("div", { class: "small muted", text: (c.last ? `fait le ${new Date(c.last).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · ` : "") + ({ 1: "chaque jour", 7: "chaque semaine", 14: "toutes les 2 semaines", 30: "chaque mois", 90: "tous les 3 mois", 365: "chaque année" }[c.every] || `tous les ${c.every} jours`) })),
       el("span", { class: "pill" + (left < 0 ? " warn" : left === 0 ? " soon" : ""), text: !c.last ? "à faire" : left < 0 ? `retard ${-left} j` : left === 0 ? "aujourd'hui" : `dans ${left} j` }));
   }));
 }
@@ -4519,8 +4535,8 @@ function maintStatus(v, [key, , kmEvery, months]) {
   if (!last) return { none: true, txt: "Pas encore noté" };
   const parts = []; let soon = false;
   if (kmEvery && last.km) { const left = last.km + kmEvery - (v.km || 0); parts.push(left > 0 ? `dans ${left.toLocaleString("fr-FR")} km` : "km dépassés"); if (left <= 1000) soon = true; }
-  if (months && last.date) { const d = new Date(last.date + "T12:00"); d.setMonth(d.getMonth() + months); const days = daysUntil(d); parts.push(days > 0 ? `avant le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}` : "date dépassée"); if (days <= 30) soon = true; }
-  return { soon, txt: parts.join(" · ") || "Noté le " + new Date(last.date + "T12:00").toLocaleDateString("fr-FR") };
+  if (months && last.date) { const d = new Date(last.date + "T12:00"); d.setMonth(d.getMonth() + months); const days = daysUntil(d); parts.push(days > 0 ? `avant le ${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}` : "date dépassée"); if (days <= 30) soon = true; }
+  return { soon, txt: parts.join(" · ") || "Noté le " + new Date(last.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) };
 }
 const autoDue = () => vehicles.flatMap(v => MAINT[v.kind].filter(r => maintStatus(v, r).soon).map(r => ({ v, r })));
 function renderAuto() {
@@ -4546,7 +4562,7 @@ function renderAuto() {
               : el("button", { class: "btn", type: "button", text: "📄 Ajouter la carte grise", onclick: () => pickFile(async f => { try { await ticketPut("cg-" + v.id, f); v.doc = true; saveAuto(); } catch { alert("Impossible d'enregistrer sur ce téléphone."); } }) })),
       el("details", {}, el("summary", { text: `📒 Carnet d'entretien (${log.length})` }),
         el("div", { class: "list" }, ...(log.length ? log.map(l => el("div", { class: "item" },
-          el("div", { class: "when", text: l.date ? new Date(l.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "2-digit" }) : "" }),
+          el("div", { class: "when", text: l.date ? new Date(l.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "2-digit" }) : "" }),
           el("div", { class: "what" }, el("div", { text: ((rules.find(r => r[0] === l.op) || [, "🔧 Autre"])[1]) + (l.km ? ` · ${l.km.toLocaleString("fr-FR")} km` : "") }), l.note ? el("div", { class: "small muted", text: l.note }) : null),
           el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { v.log = v.log.filter(x => x !== l); saveAuto(); } })))
           : [el("p", { class: "muted", text: "Note ici chaque entretien : l'appli calcule le prochain." })])),
@@ -4890,7 +4906,7 @@ function renderRamadan() {
   const done = days.filter(i => fasts[key(i)] === "ok").length, made = store.get("fastMade", 0), owed = Math.max(0, days.filter(i => fasts[key(i)] === "owe").length - made);
   box.replaceChildren(
     el("p", { class: "ram-when", text: dd > 0 ? `🌙 Ramadan commence ${fmtD(sd)} · dans ${dd} jour${dd > 1 ? "s" : ""}` : today < 30 ? `🌙 Ramadan · jour ${today + 1}` : `🌙 Ramadan terminé · Aïd el-Fitr ${fmtD(aid)}` }),
-    el("p", { class: "small muted", text: `Aïd el-Fitr vers le ${aid.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · dates confirmées par la Grande Mosquée de Lyon la nuit du doute` }),
+    el("p", { class: "small muted", text: `Aïd el-Fitr vers le ${aid.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" })} · dates confirmées par la Grande Mosquée de Lyon la nuit du doute` }),
     el("div", { class: "fast-grid" }, ...days.map(i => {
       const d = new Date(+sd + i * DAY), v = fasts[key(i)] || "";
       return el("button", { type: "button", class: "fast " + v + (i === today ? " today" : ""), "aria-label": `Jour ${i + 1}, ${d.toLocaleDateString("fr-FR")}`,
@@ -4938,7 +4954,7 @@ async function loadGmlNews() {
     box.replaceChildren(...items.map(i => { const { title, src } = splitSource(i);
       return el("a", { class: "item", href: i.link, target: "_blank", rel: "noopener", style: "text-decoration:none;color:inherit" },
         el("i", { class: "emo", "aria-hidden": "true", text: GML_KEYS.test(title) ? "📣" : "📰" }),
-        el("div", { class: "what" }, el("strong", { text: title }), el("div", { class: "small muted", text: `${src || ""}${i.date ? " · " + new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : ""}` }))); }));
+        el("div", { class: "what" }, el("strong", { text: title }), el("div", { class: "small muted", text: `${src || ""}${i.date ? " · " + new Date(i.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : ""}` }))); }));
   } catch { box.replaceChildren(el("p", { class: "muted small", text: "😕 Les nouvelles ne répondent pas pour l'instant." })); }
 }
 $("#gml-refresh").addEventListener("click", loadGmlNews);
@@ -5168,7 +5184,7 @@ function talkDates(t) {
 }
 function talkCycle(t) {
   const ds = talkDates(t), endOnly = /\b(fini|finies|termin|arret)/.test(fold(t)) && !/commenc|debut|du \d/.test(fold(t));
-  const fr = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }).replace(/^1 /, "1er ");
+  const fr = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }).replace(/^1 /, "1er ");
   if (endOnly) { const end = ds[0] || todayISO(), st = [...cycles].reverse().find(c => c <= end); if (!st) return "Dis-moi d'abord le 1er jour de tes règles."; cycleEnds[st] = end; saveCycles(); return `🌸 Noté : règles du ${fr(st)} au ${fr(end)}`; }
   const st = ds[0] || todayISO(); cycles.push(st); if (ds[1] && ds[1] >= st) cycleEnds[st] = ds[1]; saveCycles();
   return ds[1] ? `🌸 Noté : règles du ${fr(st)} au ${fr(ds[1])}` : `🌸 Noté : règles commencées le ${fr(st)}`;
@@ -5178,7 +5194,7 @@ function renderCycle() {
   const gaps = cycles.slice(1).map((d, i) => dd(cycles[i], d)).filter(g => g >= 18 && g <= 45).slice(-6);
   const len = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 28, last = cycles[cycles.length - 1];
   const durs = cycles.filter(c => cycleEnds[c]).map(c => dd(c, cycleEnds[c]) + 1).filter(n => n > 0 && n < 12), rl = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 5;
-  $("#cyc-list").replaceChildren(...[...cycles].reverse().slice(0, 8).map(d => el("div", { class: "item" }, el("div", { class: "what", text: "🩸 " + new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + (cycleEnds[d] ? " → " + new Date(cycleEnds[d] + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "") }),
+  $("#cyc-list").replaceChildren(...[...cycles].reverse().slice(0, 8).map(d => el("div", { class: "item" }, el("div", { class: "what", text: "🩸 " + new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) + (cycleEnds[d] ? " → " + new Date(cycleEnds[d] + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : "") }),
     el("button", { class: "icon-btn", type: "button", "aria-label": "Effacer", text: "✕", onclick: () => { cycles = cycles.filter(x => x !== d); saveCycles(); } }))));
   if (!last) { $("#cyc-body").replaceChildren(el("p", { class: "muted", text: "Touche le bouton le 1er jour de tes règles : je calcule les prochaines toute seule." })); return; }
   const day = dd(last, todayISO()) + 1, next = new Date(new Date(last + "T12:00").getTime() + len * DAY), inDays = dd(todayISO(), ymd(next)), ov = len - 14;
