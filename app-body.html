@@ -2435,14 +2435,14 @@ function lyLeg(t, col, ter) {
     el("span", { class: "t" }, el("b", { text: hm(d) }), el("small", { text: t._arr ? "→ " + hm(t._arr.at) : dur ? "→ ≈ " + hm(new Date(+d + dur * 60000)) : "" })),
     el("span", { class: "ln", text: ter ? "🚆 TER" : "🚌 " + (t.routeShortName || "") }),
     el("span", { class: "w" }, el("b", { text: t._stop || "" }),
-      el("small", { text: "vers " + (t.headsign || "?") + (lyDay === 0 && mins > -2 ? ` · dans ${Math.max(0, mins)} min` : "") }),
+      el("small", { text: (dayWord(d) ? dayWord(d) + " · " : "") + "vers " + (t.headsign || "?") + (mins > -2 && mins < 180 ? ` · dans ${Math.max(0, mins)} min` : "") }),
       dur ? el("small", { style: "font-weight:700", text: `🕒 ${t._est ? "≈ " : ""}${lyDur(dur)}${t._arr && ter ? " · arrivée " + String(t._arr.name || "") : ""}` }) : null,
       off ? el("small", { style: "color:#d33;font-weight:700", text: "❌ supprimé" }) : late >= 2 ? el("small", { style: "color:#c27c0e;font-weight:700", text: `⏱️ +${late} min` }) : null));
 }
 function lyChip(t, next) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, past = d < Date.now() - 60000, dur = lyDurOf(t);
   return el("span", { class: "pill" + (off ? " warn" : late >= 2 ? " soon" : ""), style: `margin:3px;font-size:.95rem;padding:5px 9px;display:inline-flex;flex-direction:column;align-items:center;${past ? "opacity:.35;" : ""}${next ? "outline:3px solid #0e7fc0;font-weight:800;" : ""}${off ? "text-decoration:line-through;" : ""}` },
-    el("span", { text: hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") }), dur ? el("small", { style: "font-weight:600", text: (t._est ? "≈ " : "") + "🕒 " + lyDur(dur) }) : null);
+    el("span", { text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") }), dur ? el("small", { style: "font-weight:600", text: (t._est ? "≈ " : "") + "🕒 " + lyDur(dur) }) : null);
 }
 function lyGroup(label, rows, col, ter, star) {
   const nextI = rows.findIndex(t => tOf(t) > Date.now() - 60000), from = lyDay === 0 ? Math.max(nextI, 0) : 0, nx = nextI < 0 && lyDay === 0 ? [] : rows.slice(from, from + 3);
@@ -2506,10 +2506,11 @@ async function loadTarare(force) {
       else { const me = (await hereOnce()) || TARARE; const r = await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${me[0].toFixed(5)},${me[1].toFixed(5)}&type=STOP`, 12000); stops = (Array.isArray(r) ? r : []).filter(x => x.id).sort((a, b) => distKm(me, [a.lat, a.lon]) - distKm(me, [b.lat, b.lon])).slice(0, 8); }
     } catch {}
     const rows = [];
-    for (const st of stops) { try { (await lyDay_(st, day, t => TA_LINES.includes(taNorm(t)))).forEach(t => rows.push(t)); } catch {} }
+    const days = [day]; if (taDay === 0) { const n = new Date(day); n.setDate(n.getDate() + 1); days.push(n); }
+    for (const dd of days) for (const st of stops) { try { (await lyDay_(st, dd, t => TA_LINES.includes(taNorm(t)))).forEach(t => rows.push(t)); } catch {} }
     rows.sort((x, y) => tOf(x) - tOf(y)); taCache = { key, at: Date.now(), rows };
   }
-  const mine = taCache.rows.filter(t => taNorm(t) === taLine), save = lyDay; lyDay = taDay;
+  const mine = taCache.rows.filter(t => taNorm(t) === taLine && (taDay > 0 || tOf(t) > Date.now() - 60000)), save = lyDay; lyDay = taDay;
   const byDir = {}; mine.forEach(t => { const k = (t.headsign || "?") + "|" + t._stop; (byDir[k] = byDir[k] || []).push(t); });
   const blocks = Object.entries(byDir).map(([k, rows]) => { const [h, st] = k.split("|"); return el("div", { style: "margin-top:16px" }, el("div", { style: "font-weight:800;font-size:1.2rem", text: "➡️ vers " + h }), el("div", { class: "small", text: "🚏 " + st }), lyGroup((taLine === "164" ? "" : "JD ") + taLine, rows, TA_COL[taLine], false, false)); });
   body.replaceChildren(...(blocks.length ? blocks : [el("p", { class: "small muted", text: `😕 Pas de ${taLine === "164" ? "" : "JD "}${taLine} trouvé près de toi ce jour-là (ou horaires indisponibles). Essaie « Ce n'est pas le bon arrêt ? ».` })]));
@@ -2517,6 +2518,9 @@ async function loadTarare(force) {
 }
 document.querySelectorAll("#ta-days button").forEach(b => b.addEventListener("click", () => { taDay = +b.dataset.d; loadTarare(); }));
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
+/* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
+setInterval(() => { if (!document.hidden && !$("#view-move").hidden && taCache) loadTarare(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) loadTarare(Date.now() - (taCache?.at || 0) > 120000); });
 $("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); loadTarare(true); });
 
 /* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
