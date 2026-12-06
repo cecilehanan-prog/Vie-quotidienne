@@ -971,6 +971,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <details id="fav-box" class="small"><summary>⭐ Mes lieux préférés : ajouter ou changer</summary>
         <div id="fav-list"></div>
         <form class="inline" id="fav-form"><input type="text" id="fav-name" placeholder="Nom (ex. Maison, Grande Mosquée)" aria-label="Nom du lieu"><input type="text" id="fav-addr" placeholder="Adresse (vide = ce que j'ai écrit dans 🔴)" aria-label="Adresse"><button class="btn" type="submit">⭐ Garder</button></form>
+        <div id="fav-sug" style="display:grid;gap:6px;margin:8px 0"></div>
         <p class="small" id="fav-msg" style="font-weight:700" aria-live="polite"></p>
         <p class="small muted">Dis aussi : « Ma maison, c'est au … » ou « Enregistre la Grande Mosquée dans mes lieux ».</p></details>
       <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »</p>
@@ -3006,12 +3007,33 @@ async function favGeo(q) {
   try { const j = await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, 10000); if (j[0]) return { pos: [+j[0].lat, +j[0].lon], name: String(j[0].display_name || q).split(",").slice(0, 3).join(",") }; } catch {}
   return null;
 }
-async function favAdd(name, addr) {
+async function favAdd(name, addr, pick) {
   name = name.trim().replace(/^(?:ma |mon |la |le |l')\s*/i, ""); if (!name) return null;
   name = name[0].toUpperCase() + name.slice(1);
-  const q = (addr || name).trim(), g = await favGeo(q);
+  const q = (addr || name).trim(), g = pick ? { pos: pick.pos, name: [pick.name, pick.addr].filter(Boolean).join(", ") } : await favGeo(q);
   favs = favs.filter(f => favNorm(f.name) !== favNorm(name)); favs.push({ name, pos: g ? g.pos : null, label: g ? g.name : q }); favSave(); return { name, label: g ? g.name : q, exact: !!g };
 }
+/* Suggestions pendant la saisie : nom + adresse complète, on touche la bonne (CéHa, 6/12) */
+let favPick = null, favSugT = 0;
+const phLabel = f => { const pr = f.properties || {}; return { name: pr.name || "", addr: [[pr.housenumber, pr.street].filter(Boolean).join(" "), [pr.postcode, pr.city].filter(Boolean).join(" ")].filter(Boolean).join(", "), pos: [f.geometry.coordinates[1], f.geometry.coordinates[0]] }; };
+async function favSuggest(q) {
+  const b = herePos || [45.9, 4.43], out = [], add = c => { if (c.pos && !out.some(o => distKm(o.pos, c.pos) < 0.03)) out.push(c); };
+  const [ph, ba] = await Promise.allSettled([getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lang=fr&lat=${b[0]}&lon=${b[1]}`, 9000), getJSON(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=3`, 9000)]);
+  if (ph.status === "fulfilled") (ph.value.features || []).forEach(f => add(phLabel(f)));
+  if (ba.status === "fulfilled") (ba.value.features || []).forEach(f => add({ name: "", addr: f.properties.label, pos: [f.geometry.coordinates[1], f.geometry.coordinates[0]] }));
+  if (out.length < 3) { try { const j = await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=4&accept-language=fr&q=${encodeURIComponent(q)}`, 9000); (j || []).forEach(x => { const d = String(x.display_name || "").split(", "); add({ name: d[0], addr: d.slice(1).filter(t => !/^(?:France|France métropolitaine)$/.test(t)).join(", "), pos: [+x.lat, +x.lon] }); }); } catch {} }
+  return out.slice(0, 5);
+}
+function favSugPaint(list) {
+  const box = $("#fav-sug"); if (!box) return;
+  box.replaceChildren(...list.map(c => el("button", { class: "btn", type: "button", style: "text-align:left;white-space:normal;line-height:1.25", onclick: () => {
+    favPick = c; const full = [c.name, c.addr].filter(Boolean).join(", "); $("#fav-addr").value = full; if (!$("#fav-name").value.trim() && c.name) $("#fav-name").value = c.name;
+    box.replaceChildren(); $("#fav-msg").textContent = "👍 Adresse choisie. Touche ⭐ Garder."; } },
+    el("b", { text: c.name || c.addr.split(",")[0] }), el("br"), el("span", { class: "small muted", text: c.name ? c.addr : c.addr.split(",").slice(1).join(",") }))));
+}
+const favOnType = () => { favPick = null; const q = ($("#fav-addr").value.trim() || $("#fav-name").value.trim()); clearTimeout(favSugT); const box = $("#fav-sug");
+  if (q.length < 4) { box.replaceChildren(); return; }
+  favSugT = setTimeout(async () => { const mine = q; const r = await favSuggest(mine); if (mine !== ($("#fav-addr").value.trim() || $("#fav-name").value.trim())) return; if (r.length) favSugPaint(r); else box.replaceChildren(el("p", { class: "small muted", text: "🔎 Je ne trouve rien pour l'instant : continue d'écrire (ajoute la ville)." })); }, 500); };
 let favOld = null;
 function favPaint() {
   const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
@@ -3021,13 +3043,14 @@ function favPaint() {
     el("button", { class: "btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { favs = favs.filter(x => x !== f); favSave(); warnBar(`« ${f.name} » est retiré de tes lieux préférés.`, true); } }))));
 }
 favPaint();
+$("#fav-addr").addEventListener("input", favOnType); $("#fav-name").addEventListener("input", () => { if (!$("#fav-addr").value.trim()) favOnType(); });
 $("#fav-form").addEventListener("submit", async e => { e.preventDefault(); const n = $("#fav-name").value, a = $("#fav-addr").value || $("#tr-to").value, fm = $("#fav-msg");
   if (!n.trim()) { fm.textContent = "👆 Écris d'abord un nom (ex. Maison)"; $("#fav-name").focus(); return; }
   fm.textContent = "⏳ Je cherche l'adresse…";
   try {
     if (favOld && favNorm(favOld.name) !== favNorm(n)) { favs = favs.filter(x => x !== favOld); }
     favOld = null;
-    const r = await favAdd(n, a || n); $("#fav-name").value = ""; $("#fav-addr").value = "";
+    const pk = favPick && [favPick.name, favPick.addr].filter(Boolean).join(", ") === a ? favPick : null; const r = await favAdd(n, a || n, pk); favPick = null; $("#fav-sug").replaceChildren(); $("#fav-name").value = ""; $("#fav-addr").value = "";
     if (r.exact) { fm.textContent = `✅ « ${r.name} » est gardé. Adresse trouvée : ${r.label}`; warnBar(`⭐ « ${r.name} » est gardé : ${r.label}`, true); }
     else { fm.textContent = `⚠️ « ${r.name} » est gardé, mais je ne trouve pas cette adresse.`; warnBar(`⚠️ Adresse introuvable pour « ${r.name} ». Vérifie-la : ajoute le numéro, la rue, la ville ou le code postal, puis touche ⭐ Garder à nouveau.`); }
   } catch { fm.textContent = "😕 Ça n'a pas marché, réessaie."; warnBar("😕 Je n'ai pas pu enregistrer « " + n + " ». Réessaie."); } });
