@@ -3185,7 +3185,11 @@ async function nearStations(me) {
     const k = x.pos.map(v => v.toFixed(3)).join();
     if (!seen.has(k) && !list.some(y => distKm(x.pos, y.pos) < 0.3)) { seen.add(k); list.push(x); }
   }
-  return list.filter(x => distKm(me, x.pos) <= 40).sort((a, b) => distKm(me, a.pos) - distKm(me, b.pos));
+  /* gares connues (toujours là, même si les sources en ligne ne répondent pas) */
+  [["Gare de Tarare", [45.8953, 4.4336]], ["Gare de L'Arbresle", [45.8337, 4.6120]], ["Gare de Sain-Bel", [45.8196, 4.6153]], ["Lyon Gorge de Loup", [45.7667, 4.8040]], ["Lyon Vaise", [45.7803, 4.8043]],
+   ["Lyon Part-Dieu", [45.7605, 4.8590]], ["Lyon Perrache", [45.7491, 4.8265]], ["Lyon Jean Macé", [45.7456, 4.8420]], ["Villefranche-sur-Saône", [45.9890, 4.7213]], ["Roanne", [46.0470, 4.0687]]]
+    .forEach(([name, pos]) => { const near = list.find(y => distKm(pos, y.pos) < 0.5); if (near) { if (/tarare/i.test(name)) near.name = name; } else list.push({ name, pos }); });
+  return list.filter(x => distKm(me, x.pos) <= 60).sort((a, b) => distKm(me, a.pos) - distKm(me, b.pos));
 }
 function dayWord(d) {
   const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -3198,11 +3202,13 @@ async function loadDepartures() {
   const me = (await hereOnce()) || TARARE;
   const noTrain = text => { msg.textContent = text; res.replaceChildren(); };
   try {
-    const stations = (await nearStations(me)).slice(0, 4);
-    if (!stations.length) return noTrain("🚉 Je ne trouve pas de gare près de toi.");
+    const stations = (await nearStations(me)).slice(0, 5);
+    if (!stations.length) return noTrain("🚉 Je ne trouve pas de gare à moins de 60 km de toi.");
+    msg.textContent = `🚉 ${stations[0].name} · je cherche les prochains départs…`;
     for (const st of stations) {
       const stops = await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${st.pos[0].toFixed(5)},${st.pos[1].toFixed(5)}&type=STOP`, 12000);
-      const stop = (Array.isArray(stops) ? stops : []).filter(s => s.id).sort((a, b) => distKm(st.pos, [a.lat, a.lon]) - distKm(st.pos, [b.lat, b.lon]))[0];
+      let stop = (Array.isArray(stops) ? stops : []).filter(s => s.id).sort((a, b) => distKm(st.pos, [a.lat, a.lon]) - distKm(st.pos, [b.lat, b.lon]))[0];
+      if (!stop) { try { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(st.name)}&type=STOP&language=fr`, 12000); stop = (Array.isArray(g) ? g : []).filter(x => x.id).sort((a, b) => distKm(st.pos, [a.lat, a.lon]) - distKm(st.pos, [b.lat, b.lon]))[0]; } catch {} }
       if (!stop) continue;
       const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=80&radius=300&time=${new Date().toISOString()}`, 15000);
       const seen = new Set();
@@ -3226,7 +3232,7 @@ async function loadDepartures() {
       return;
     }
     noTrain(`🚉 ${stations[0].name} : aucun train annoncé pour l'instant.`);
-  } catch { noTrain("😕 Les horaires ne répondent pas pour l'instant."); }
+  } catch { const nm = msg.textContent.replace(/ · je cherche.*$/, ""); noTrain(/^🚉/.test(nm) ? nm + " · 😕 les horaires ne répondent pas pour l'instant." : "😕 Les horaires ne répondent pas pour l'instant."); }
 }
 $("#dep-go").addEventListener("click", loadDepartures);
 
