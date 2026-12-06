@@ -590,7 +590,7 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 @keyframes micpulse { 50% { box-shadow: 0 0 0 8px rgba(229,57,53,.2); } }
 .fav { border: 0; background: transparent; cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 4px; color: #b9bec7; }
 .fav.on { color: inherit; }
-#shop-form .mic { width: 44px; height: 44px; }
+#shop-form .mic, #voice-card .mic { width: 44px; height: 44px; }
 /* « Parle-moi » : un micro toujours là pour demander à l'appli (CéHa, 1/11) */
 #talk-fab { position: fixed; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.6rem;
   background: none; color: #b8860b; box-shadow: none; display: grid; place-items: center; padding: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
@@ -948,8 +948,8 @@ header.top #today-date .dm { font-size: 1rem; font-weight: 600; color: var(--fg)
   <!-- ===== TRAJETS ===== -->
   <section class="view" id="view-move" hidden>
     <article class="card" data-sec="car" id="voice-card">
-      <h2>🎙️ Dis-moi où tu vas</h2>
-      <button class="btn loc-btn go-btn" type="button" id="voice-go">🎙️ Parler</button>
+      <h2>🎤 Dis-moi où tu vas</h2>
+      <div class="row" style="align-items:center;gap:12px"><button class="btn mic" type="button" id="voice-go" aria-label="Parler">🎤</button><span>Appuie sur le micro et parle</span></div>
       <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »</p>
     </article>
     <article class="card" data-sec="tarare">
