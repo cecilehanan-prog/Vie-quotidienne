@@ -2417,7 +2417,7 @@ async function lyDir(d, day) {
   arrR.rows.forEach(t => { if (t.tripId) { const a = t.place?.arrival || t.place?.scheduledArrival || t.place?.departure; const cur = arr.get(t.tripId); if (a && (!cur || new Date(a) > cur.at)) arr.set(t.tripId, { at: new Date(a), name: t._stop }); } });
   const seen = new Set(), rows = [];
   dep.rows.forEach(t => { const key = t.tripId || `${t.place?.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); const ar = arr.get(t.tripId); t._arr = ar && ar.at > tOf(t) ? ar : null; rows.push(t); } });
-  rows.sort((x, y) => tOf(x) - tOf(y));
+  rows.sort((x, y) => tOf(x) - tOf(y)); rows.splice(0, rows.length, ...lyDedupe(rows));
   const groups = {}; rows.forEach(t => { (groups[rn(t) || "?"] = groups[rn(t) || "?"] || []).push(t); });
   for (const g of Object.values(groups)) {
     const known = g.filter(t => t._arr).map(t => (t._arr.at - tOf(t)) / 60000).sort((a, b) => a - b);
@@ -2427,6 +2427,7 @@ async function lyDir(d, day) {
   }
   return { rows: rows.filter(t => tOf(t) >= day && tOf(t) < end), stopName: dep.name };
 }
+const lyDedupe = rows => { const seen = new Set(); return rows.filter(t => { const k = `${rn(t)}|${tOf(t).getTime()}|${noAcc(t.headsign)}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
 const lyDurOf = t => t._arr ? Math.round((t._arr.at - tOf(t)) / 60000) : t._dur || 0;
 /* grosse carte d'horaire, comme pour Gabriel */
 function lyLeg(t, col, ter) {
@@ -2517,7 +2518,7 @@ async function loadTarare(force) {
       if (got.length) { mine = mine || st.name; used.push(st); rows.push(...got); if (taPick) { continue; } }
     }
     stops = used;
-    rows.sort((x, y) => tOf(x) - tOf(y)); taCache = { key, at: Date.now(), rows, stops: stops.map(x => x.name) };
+    taCache = { key, at: Date.now(), rows: lyDedupe(rows.sort((x, y) => tOf(x) - tOf(y))), stops: stops.map(x => x.name) };
   }
   const mine = taCache.rows.filter(t => taNorm(t) === taLine && (taDay > 0 || tOf(t) > Date.now() - 60000)), save = lyDay; lyDay = taDay;
   const stopNames = [...new Set(taCache.stops)];
