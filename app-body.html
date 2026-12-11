@@ -4074,7 +4074,7 @@ function renderMeals() {
   $("#meal-grid").replaceChildren(...sug.map(safeFiche));
   $("#meal-add").textContent = mealPick.length ? `🛒 Ajouter à mon panier (${mealPick.length} recette${mealPick.length > 1 ? "s" : ""})` : "🛒 Ajouter à mon panier (coche ☐ d'abord)";
 }
-const fmtQty = (q, u) => { const r = q >= 10 ? Math.round(q / 10) * 10 : Math.round(q * 2) / 2 || 0.5; return `${String(r).replace(".", ",")}${u ? " " + u : ""}`; };
+const fmtQty = (q, u) => { const r = Number(q).toLocaleString("fr-FR", { maximumFractionDigits: 2 }); return r + (u ? " " + u : ""); };
 $("#meal-shuffle").addEventListener("click", () => { mealShown[mealCat] = pickCat(mealCat); store.set("mealSeasonShown2", mealShown); renderMeals(); });
 $("#meal-minus").addEventListener("click", () => { mealPeople = Math.max(1, mealPeople - 1); store.set("mealPeople", mealPeople); renderMeals(); });
 $("#meal-plus").addEventListener("click", () => { mealPeople = Math.min(10, mealPeople + 1); store.set("mealPeople", mealPeople); renderMeals(); });
