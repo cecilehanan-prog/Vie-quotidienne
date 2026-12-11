@@ -3857,9 +3857,9 @@ const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d
 if (!mealShown || mealShown.k !== monthKey()) { mealShown = { k: monthKey() }; }
 const shownFor = cat => { if (!mealShown[cat]) { mealShown[cat] = pickCat(cat); store.set("mealSeasonShown2", mealShown); } return mealShown[cat]; };
 // Une recette : un numéro (idées toutes faites) ou "m:<id>" (mes recettes à moi)
-const recipeOf = k => { if (typeof k === "number") return RECIPES[k]; const r = myRecipes.find(x => "m:" + x.id === k); return r && [r.e, r.n, r.m, r.ing, r.steps, r.people || 4, r.d || ""]; };
-const recipeEmoji = (key, r = recipeOf(key)) => { if (!r) return "🍽️"; const n = r[1] || ""; return /baghrir|crêpes? mille trous/i.test(n) ? "🥞" : /matlouh|bazlama|pide/i.test(n) ? "🫓" : catOf(key) === "pain" ? "🍞" : r[0]; };
-const favKeys = () => mealFav.filter(k => recipeOf(k) && !recipeHidden.includes(k));
+const recipeOf = k => { if (typeof k === "number") return RECIPES[k]; const r = myRecipes.find(x => "m:" + x.id === k); return r && [r.e, r.n, r.m, r.ing, r.steps, r.people || 4, r.d || "", r.note || ""]; };
+const recipeEmoji = (key, r = recipeOf(key)) => { if (!r) return "🍽️"; const n = r[1] || ""; return /baghrir|crêpes? mille trous/i.test(n) ? "🥞" : /matlouh|bazlama|pide/i.test(n) ? "🫓" : /brioche|croissant/i.test(n) ? "🥐" : catOf(key) === "pain" ? "🍞" : r[0]; };
+const favKeys = () => mealFav.filter(k => recipeOf(k) && !recipeHidden.includes(k) && !(typeof k === "number" && myRecipes.some(r => recipeTitleKey(r.n) === recipeTitleKey(RECIPES[k][1]))));
 const carnetKeys = () => myRecipes.map(r => "m:" + r.id);
 const mineKeys = () => [...new Set([...carnetKeys(), ...favKeys()])];
 /* Migration unique : avant, toutes les recettes perso étaient des préférées ; elles le restent. Soupe miso de CéHa ajoutée une fois à son carnet. */
@@ -3870,6 +3870,18 @@ if (!store.get("seedMiso", false)) {
   if (!myRecipes.some(r => r.id === "miso1")) myRecipes.push({ id: "miso1", e: "🍲", n: "Soupe miso champignons tofu", c: "monde", a: ["pl"], m: 10, d: "Facile", people: 2, ing: [["Champignons", 3, ""], ["Oignon nouveau", 1, ""], ["Tofu", 1, "bloc"], ["Sauce soja sans gluten (tamari)", 3, "c. à soupe"], ["Wakamé", 1, "poignée"], ["Miso", 2, "grosses c. à soupe"], ["Sel", null, ""]], steps: ["Faire revenir les champignons et l'oignon avec la sauce soja.", "Ajouter 3 tasses d'eau.", "Ajouter le wakamé et le tofu.", "Ajouter le miso et le sel.", "Cuire 10 min."] });
   store.set("myRecipes", myRecipes); store.set("seedMiso", true);
 }
+const recipeTitleKey = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const ensureSeedRecipe = r => {
+  if (!myRecipes.some(x => recipeTitleKey(x.n) === recipeTitleKey(r.n))) { myRecipes.push(r); store.set("myRecipes", myRecipes); }
+};
+ensureSeedRecipe({ id: "seed-brioche-tangzhong-v1", e: "🥐", n: "Brioche ultra-moelleuse aux pépites de chocolat", c: "pain", a: ["mp", "af"], m: 30, d: "Moyen", people: 8,
+  note: "Temps total : environ 3 h 30, repos compris.",
+  ing: [["Farine T45 (Tangzhong)", 25, "g"], ["Lait entier (Tangzhong)", 125, "ml"], ["Farine T45", 475, "g"], ["Œufs à température ambiante", 2, ""], ["Lait entier", 80, "ml"], ["Beurre doux mou", 80, "g"], ["Sucre", 70, "g"], ["Levure boulangère sèche instantanée", 7, "g"], ["Sel", 8, "g"], ["Pépites de chocolat noir ou au lait", 120, "g"], ["Fleur d'oranger", 1, "c. à café"], ["Jaune d'œuf (dorure)", 1, ""], ["Lait (dorure)", 1, "c. à soupe"]],
+  steps: ["Pour le Tangzhong, mélange les 25 g de farine et les 125 ml de lait dans une petite casserole. Chauffe à feu doux en remuant constamment jusqu'à obtenir une crème épaisse. Retire du feu et laisse refroidir complètement.", "Pour la brioche, mets le Tangzhong refroidi, les œufs battus et les 80 ml de lait dans la cuve de la machine à pain. Ajoute le sucre et la fleur d'oranger, puis recouvre avec la farine. Place le sel d'un côté et la levure de l'autre. Lance le programme « Pâte seule ».", "Après environ 10 min de pétrissage, incorpore progressivement le beurre mou en petits morceaux. Ajoute les pépites de chocolat en fin de pétrissage. La pâte doit rester souple et légèrement collante : n'ajoute pas trop de farine.", "Laisse la pâte dans la machine jusqu'à ce qu'elle double de volume, environ 1 h à 1 h 30 selon la température.", "Dégaze doucement la pâte et divise-la en 8 portions. Forme des boules et dispose-les dans un petit moule compatible avec l'Air Fryer, en laissant de l'espace. Laisse lever 45 min à 1 h, jusqu'à ce qu'elles soient bien gonflées.", "Préchauffe l'Air Fryer à 150 °C. Mélange le jaune d'œuf avec la cuillère à soupe de lait et badigeonne délicatement les brioches.", "Fais cuire 15 à 20 min à 150 °C. Surveille la coloration ; si le dessus dore trop vite, protège-le avec une feuille d'aluminium compatible et bien maintenue. Vérifie la cuisson à cœur ; le temps dépend de la taille et du modèle d'Air Fryer.", "À la sortie, badigeonne éventuellement d'un peu de beurre fondu. Laisse refroidir sous un torchon."] });
+ensureSeedRecipe({ id: "seed-soba-epice-v1", e: "🍜", n: "Soba épicé", c: "monde", a: ["pl"], m: 15, d: "Moyen", people: 4,
+  note: "Cuisson : environ 25 min.",
+  ing: [["Nouilles soba sèches", 350, "g"], ["Tofu ferme", 160, "g"], ["Haricots verts", 1, "poignée"], ["Carotte", 1, ""], ["Oignon rouge", 0.5, ""], ["Ail", 1, "gousse"], ["Noix de cajou", 1, "petite poignée"], ["Gingembre frais râpé", 1, "c. à soupe"], ["Coriandre fraîche ciselée", 0.5, "bouquet"], ["Jus de citron", 0.5, "citron"], ["Purée de piment", 2, "c. à soupe"], ["Sauce soja", 5, "c. à soupe"], ["Huile de sésame grillé", 1, "c. à soupe"], ["Huile de tournesol", 2, "c. à soupe"]],
+  steps: ["Fais cuire les nouilles soba dans l'eau bouillante selon le paquet (4 à 5 min). Passe-les sous l'eau froide et égoutte-les. Égoutte le tofu et coupe-le en petits bâtonnets.", "Équeute les haricots verts et coupe-les en trois. Pèle la carotte et coupe-la en fins bâtonnets. Pèle et émince l'oignon. Pèle et hache l'ail.", "Dans un wok, fais brunir les noix de cajou à feu vif avec 1 cuillère à soupe d'huile de tournesol. Réserve-les sur une assiette en laissant l'huile dans le wok. Fais revenir l'ail et le gingembre 1 min. Ajoute le tofu et fais cuire 4 à 5 min en remuant. Débarrasse sur une assiette.", "Fais chauffer le reste d'huile de tournesol dans le wok. Fais revenir l'oignon 2 à 3 min. Ajoute les haricots verts et la carotte et fais-les sauter 5 à 8 min à feu vif.", "Remets le tofu dans le wok et fais-le revenir 2 à 3 min. Ajoute la purée de piment, la sauce soja et l'huile de sésame. Incorpore les nouilles et mélange délicatement.", "Dispose dans un plat de service. Arrose de jus de citron, parsème de coriandre et décore avec les noix de cajou. Sers aussitôt."] });
 if (!store.get("painEmo", false)) { let ch = false; myRecipes.forEach(r => { if (r.e === "🥐" && !/brioche|croissant/i.test(r.n || "")) { r.e = "🥖"; ch = true; } }); if (ch) store.set("myRecipes", myRecipes); store.set("painEmo", true); }
 if (!store.get("misoMonde", false)) { const m = myRecipes.find(r => r.id === "miso1"); if (m && m.c === "healthy") { m.c = "monde"; store.set("myRecipes", myRecipes); } store.set("misoMonde", true); }
 /* ----- Recettes : lecture d'une ligne d'ingrédient, et d'un texte de recette (photo / capture) ----- */
@@ -3937,7 +3949,7 @@ const recipeMeta = store.get("recipeMeta", {}), recipePeople = store.get("recipe
 const DIFFS = ["Facile", "Moyen", "Difficile"], DIFF_EMO = { Facile: "🟢", Moyen: "🟠", Difficile: "🔴" };
 const recMin = (key, r) => (recipeMeta[key] && recipeMeta[key].m != null ? recipeMeta[key].m : (r[2] || 0));
 const recDiff = (key, r) => (recipeMeta[key] && recipeMeta[key].d != null ? recipeMeta[key].d : (r[6] || ""));
-const recPeopleOf = key => recipePeople[key] || mealPeople;
+const recPeopleOf = key => recipePeople[key] || (typeof key === "string" ? (recipeOf(key)?.[5] || mealPeople) : mealPeople);
 const saveMeta = () => { store.set("recipeMeta", recipeMeta); store.set("recipePeople", recipePeople); };
 /* Minuteur de cuisine : reste affiché sur toutes les pages, sonne + vibre à la fin */
 let kt = null, ktTick = null, ktAudio = null, ktRing = null;
@@ -4006,6 +4018,7 @@ function recipeFiche(key) {
       applOf(key).length ? el("div", { class: "fiche-line" }, el("b", { text: "🧑‍🍳 Avec" }), ...applOf(key).map(c => el("span", { class: "chip on", text: APPL[c] || c }))) : null,
       el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x })))),
       el("div", { class: "fiche-line" }, el("b", { text: "👥 Pour" }), ...[1, 2, 3, 4, 5, 6, 8].map(x => chip(String(x), people === x, () => { recipePeople[key] = x; saveMeta(); renderMeals(); })), el("span", { class: "small muted", text: "personnes" })),
+      r[7] ? el("p", { class: "small muted recipe-note", text: r[7] }) : null,
       el("h4", { text: "🧂 Ingrédients" }),
       el("ul", { class: "fiche-ing" }, ...ing.map(([a, q, u]) => el("li", { text: q == null ? a : `${fmtQty(q * k, u)} · ${a}` }))),
       steps && steps.length ? el("h4", { text: "👩‍🍳 Préparation" }) : null,
@@ -4089,7 +4102,8 @@ function renderMeals() {
   const favCards = () => !grouped ? mine.map(safeFiche) : CATS.filter(c => c[0] !== "fav" && c[0] !== "carnet").flatMap(([c, e, n]) => { const g = mine.filter(k => catOf(k) === c); return g.length ? [el("h3", { class: "fav-sec", text: `${e} ${n} (${g.length})` }), ...g.map(safeFiche)] : []; });
   const emptyMsg = mealCat === "fav" ? "🤍 Touche le cœur d'une recette pour la garder ici." : mealCat === "carnet" ? "📷 Ajoute ta première recette en bas de page 👇" : `Rien dans « ${cname} » pour l'instant. Regarde les idées 👇 ou ajoute la tienne en bas de page.`;
   $("#fav-grid").replaceChildren(...(mine.length ? favCards() : [el("p", { class: "muted small", text: emptyMsg })]));
-  const sug = grouped ? [] : shownFor(mealCat).filter(i => !book.includes(i) && !recipeHidden.includes(i));
+  const personalTitles = new Set(myRecipes.map(r => recipeTitleKey(r.n)));
+  const sug = grouped ? [] : shownFor(mealCat).filter(i => !book.includes(i) && !recipeHidden.includes(i) && !personalTitles.has(recipeTitleKey(RECIPES[i][1])));
   $("#meal-sug-head").hidden = grouped; $("#meal-grid").hidden = grouped;
   $("#meal-sug-title").textContent = `${(CATS.find(x => x[0] === mealCat) || [, "🍂"])[1]} Idées ${SEASON_NAME[seasonOf()]}`;
   $("#meal-grid").replaceChildren(...sug.map(safeFiche));
@@ -5850,10 +5864,52 @@ function mergeShopRemote(r, m) {
   } else { localStorage.setItem("mq:shop2", r.v); m.shop2 = r.t || 1; }
   return !same;
 }
+const RECIPE_SYNC_KEYS = new Set(["myRecipes", "mealFav", "recipeHidden", "mealCook"]);
+const jsonArray = value => { try { const a = JSON.parse(value || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+function recipeScore(r) { return (Array.isArray(r.ing) ? r.ing.length : 0) + 2 * (Array.isArray(r.steps) ? r.steps.length : 0) + Object.keys(r || {}).length / 100; }
+function mergeRecipeSync(remote, meta) {
+  const localRecipes = jsonArray(localStorage.getItem("mq:myRecipes"));
+  const remoteRecipes = jsonArray(remote.myRecipes && remote.myRecipes.v);
+  const groups = new Map(), aliases = new Map();
+  for (const r of [...localRecipes, ...remoteRecipes]) {
+    if (!r || !r.id || !r.n) continue;
+    const title = recipeTitleKey(r.n), groupKey = title || "id:" + r.id;
+    if (!groups.has(groupKey)) groups.set(groupKey, []);
+    groups.get(groupKey).push(r);
+  }
+  const mergedRecipes = [];
+  for (const [title, records] of groups) {
+    const best = [...records].sort((a, b) => recipeScore(b) - recipeScore(a) || String(a.id).localeCompare(String(b.id)))[0];
+    const ids = [...new Set(records.map(r => String(r.id)))];
+    ids.forEach(id => aliases.set(id, String(best.id)));
+    mergedRecipes.push(best);
+  }
+  mergedRecipes.sort((a, b) => recipeTitleKey(a.n).localeCompare(recipeTitleKey(b.n)));
+  const mapRecipeKey = k => {
+    if (typeof k !== "string" || !k.startsWith("m:")) return k;
+    const id = k.slice(2); return "m:" + (aliases.get(id) || id);
+  };
+  const arrays = {
+    myRecipes: mergedRecipes,
+    mealFav: [...new Set([...jsonArray(localStorage.getItem("mq:mealFav")), ...jsonArray(remote.mealFav && remote.mealFav.v)].map(mapRecipeKey))],
+    recipeHidden: [...new Set([...jsonArray(localStorage.getItem("mq:recipeHidden")), ...jsonArray(remote.recipeHidden && remote.recipeHidden.v)].map(mapRecipeKey))],
+    mealCook: [...new Set([...jsonArray(localStorage.getItem("mq:mealCook")), ...jsonArray(remote.mealCook && remote.mealCook.v)].map(mapRecipeKey))],
+  };
+  let changed = false;
+  for (const [key, value] of Object.entries(arrays)) {
+    const serialized = JSON.stringify(value), local = localStorage.getItem("mq:" + key), r = remote[key];
+    if (local !== serialized) { localStorage.setItem("mq:" + key, serialized); changed = true; }
+    if (!r || r.v !== serialized) { meta[key] = Date.now(); pending.add(key); }
+    else meta[key] = r.t || meta[key] || 1;
+  }
+  return changed;
+}
 function applyRemote(remote) {
   remoteSeen = true;
   const first = !localStorage.getItem("mq:_tjoined"), m = syncMeta(); let changed = false;
+  if (mergeRecipeSync(remote, m)) changed = true;
   for (const [k, r] of Object.entries(remote)) {
+    if (RECIPE_SYNC_KEYS.has(k)) continue;
     if (SYNC_SKIP.test(k) || !r || typeof r.v !== "string") continue;
     if (k === "shop2") { if (mergeShopRemote(r, m)) changed = true; continue; }
     const newer = (r.t || 0) > (m[k] || 0);
