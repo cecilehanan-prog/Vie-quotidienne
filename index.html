@@ -1780,16 +1780,18 @@ async function loadWeather() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
   try {
     const d = await getJSON(url);
+    if (!d || !d.current) throw new Error("météo vide");
     store.set("wx:" + wxPlace, d);
     renderWeather(d, p, false);
   } catch {
     const cached = store.get("wx:" + wxPlace);
-    if (cached) renderWeather(cached, p, true);
+    if (cached && cached.current && cached.hourly && cached.daily) renderWeather(cached, p, true);
     else body.innerHTML = `<p class="muted">Météo indisponible pour l'instant (pas de connexion). <a href="https://meteofrance.com/" target="_blank" rel="noopener">Ouvrir Météo-France</a></p>`;
   }
   loadAir(p);
 }
 function renderWeather(d, p, stale) {
+  if (!d || !d.current || !d.hourly || !d.daily) throw new Error("météo incomplète");
   const c = d.current, [label, ic] = WMO(c.weather_code);
   $(".card[data-sec=wx]").dataset.sky = night(ic, c.is_day);
   const hourIdx = d.hourly.time.findIndex(t => new Date(t) >= new Date(Date.now() - 3600000));
@@ -2610,7 +2612,7 @@ async function lyPick(dir, apply) {
 }
 async function loadLyon(force) {
   const body = $("#ly-body"); if (!body) return;
-  const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note; try { sessionStorage.setItem("mq:lyMode", m); } catch {}
+  const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note; try { sessionStorage.setItem("mq:lyMode", m); sessionStorage.setItem("mq:lyDay", String(lyDay)); } catch {}
   document.querySelectorAll("#ly-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
   document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
@@ -5914,7 +5916,8 @@ const scheduleRefresh = () => {
   refreshTimer = setTimeout(() => {
     const a = document.activeElement;
     if (document.hidden || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
-    if (Object.keys(lyPend).length) { scheduleRefresh(); return; } /* pas de rechargement pendant une recherche d'horaires */
+    /* jamais de rechargement tant que tu es dans une page ouverte (horaires, trajet, recette…), qu'une recherche tourne ou que tu viens de toucher l'écran : on réessaie plus tard */
+    if (Object.keys(lyPend).length || document.querySelector(".sheet, #trip-page, #ly-schedule-page") || Date.now() - lastInteraction < 20000) { clearTimeout(refreshTimer); refreshTimer = setTimeout(scheduleRefresh, 8000); return; }
     wantReload = false;
     try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {}
     location.reload();
@@ -5937,6 +5940,7 @@ async function syncStart() {
   try {
     await loadJs(FB + "firebase-app-compat.js"); await loadJs(FB + "firebase-auth-compat.js"); await loadJs(FB + "firebase-firestore-compat.js");
   } catch { syncSay("hors ligne", "Pas de connexion pour le moment."); return; }
+  if (typeof firebase === "undefined") { syncSay("hors ligne", "Pas de connexion pour le moment."); return; }
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const auth = firebase.auth();
   $("#sync-in").onclick = async () => {
