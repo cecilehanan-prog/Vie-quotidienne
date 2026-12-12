@@ -179,6 +179,7 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; mar
 .tp-step:not(:last-child):before { content: ""; position: absolute; left: 76px; top: 34px; bottom: 0; width: 4px; background: var(--line, #cfd8e2); border-radius: 4px; }
 .tp-h { font-weight: 900; text-align: right; } .tp-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; z-index: 1; }
 .tp-box { border-radius: 12px; padding: 6px 10px; font-weight: 800; border: 2px solid transparent; } .tp-box small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.ldot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 2px solid #fff; box-sizing: border-box; }
 .tp-badge { display: inline-block; color: #fff; border-radius: 8px; padding: 0 7px; margin-right: 6px; font-weight: 900; }
 .tp-step.past { opacity: .4; } .tp-step.now .tp-box { background: color-mix(in srgb, #0fa3d1 14%, transparent); border-color: #0fa3d1; }
 .sheet .tp-head .tp-title b { font-size: 1.2rem; }
@@ -537,7 +538,7 @@ details summary { cursor: pointer; font-weight: 700; }
 :is(.tile, nav.tabbar button)[data-sec=shop] { --sec: #d32f2f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is([data-sec=shop]) { --sec: #ef6b6b; } :root:not([data-theme="light"]) [data-sec=chores] { --sec: #9aa1ac; } :root:not([data-theme="light"]) .tile[data-sec=shop] { --sec: #d32f2f; } }
 /* Trajets : couleurs choisies par CéHa */
-[data-sec=traf] { --sec: #6b7280; } [data-sec=drive] { --sec: #2747c9; } [data-sec=metro], [data-sec=mybus] { --sec: #d32f2f; } [data-sec=rail] { --sec: #0e9fc0; } [data-sec=near] { --sec: #ffcc00; --on-sec: #2a1f00; }
+[data-sec=traf] { --sec: #6b7280; } [data-sec=drive] { --sec: #2747c9; } [data-sec=metro] { --sec: #e30613; } [data-sec=mybus] { --sec: #e0508f; } [data-sec=rail] { --sec: #0e9fc0; } [data-sec=near] { --sec: #ffcc00; --on-sec: #2a1f00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-sec=traf] { --sec: #9aa1ac; } :root:not([data-theme="light"]) [data-sec=drive] { --sec: #5470d6; } :root:not([data-theme="light"]) [data-sec=metro] { --sec: #ef6b6b; } }
 /* Tuiles : couleurs choisies par CéHa (25/10) */
 :is(.tile, nav.tabbar button)[data-sec=meals] { --sec: #f5c400; } .tile[data-sec=meals] { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
@@ -1961,12 +1962,12 @@ function renderAgenda() {
    Horaires tirés des fiches officielles (217 : Cars du Rhône 2024-25 ; A85 : Cars Région Ain 2025-26) : à revérifier à chaque rentrée. */
 const GAB_TRIP = {
   aller: { title: "Lundi matin · Tarare → lycée", legs: [
-    { ln: "217", c: "#d32f2f", dep: "06:40", from: "Tarare Gare", arr: "07:42", to: "Villefranche Gare" },
+    { ln: "217", c: "#e0508f", dep: "06:40", from: "Tarare Gare", arr: "07:42", to: "Villefranche Gare" },
     { ln: "A85", c: "#1e6fb8", dep: "08:00", from: "Villefranche Gare routière", arr: "08:15", to: "Lycée de Cibeins" }],
     mid: "⏳ 18 min pour changer de car à la gare de Villefranche", alt: "🕕 Plus tôt : 217 à 06:10 (même A85 de 08:00). Les cours commencent à 9h10." },
   retour: { title: "Vendredi soir · lycée → Tarare", legs: [
     { ln: "A85", c: "#1e6fb8", dep: "16:50", from: "Lycée de Cibeins", arr: "17:34", to: "Villefranche Gare routière" },
-    { ln: "217", c: "#d32f2f", dep: "17:46", from: "Villefranche Gare", arr: "18:57", to: "Tarare Gare" }],
+    { ln: "217", c: "#e0508f", dep: "17:46", from: "Villefranche Gare", arr: "18:57", to: "Tarare Gare" }],
     mid: "⏳ 12 min pour changer de car à la gare de Villefranche", alt: "🕕 Plus tard : A85 à 18:05 puis 217 à 19:13 (Tarare 20:13). Les cours finissent à 16h45." },
 };
 function gabDir(t, label) {
@@ -2372,7 +2373,7 @@ async function loadStops() {
     res.replaceChildren(...rows.map(t => {
       const p = t.place || {}, d = new Date(p.departure || p.scheduledDeparture), s = new Date(p.scheduledDeparture || p.departure), day = dayWord(d);
       const late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, mins = Math.round((d - Date.now()) / 60000);
-      return el("div", { class: "route", style: `--mc:${off ? "#d33" : "#d32f2f"};padding:8px 12px;margin-top:6px` },
+      return el("div", { class: "route", style: `--mc:${off ? "#d33" : "#e30613"};padding:8px 12px;margin-top:6px` },
         el("div", { class: "top" }, el("span", { class: "hours", text: day ? day + " " + hm(d) : mins <= 0 ? "maintenant" : mins < 60 ? `dans ${durFr(mins)}` : hm(d) }),
           el("span", { style: "font-weight:700", text: `${LEG_EMO(t.mode)} ${t.routeShortName || ""}` }),
           (dest => dest ? el("span", { class: "muted", text: "➜ " + dest }) : null)(t.headsign || t.tripTo?.name || t.routeLongName || ""),
@@ -2403,7 +2404,7 @@ async function busRow(b) {
     sub.textContent = `🚏 Arrêt : ${stop.name}`;
     list.replaceChildren(...rows.map(t => {
       const p = t.place || {}, d = new Date(p.departure || p.scheduledDeparture), s = new Date(p.scheduledDeparture || p.departure), mins = Math.round((d - Date.now()) / 60000), late = Math.round((d - s) / 60000), day = dayWord(d);
-      return el("div", { class: "route", style: "--mc:#d32f2f;padding:8px 12px;margin-top:6px" }, el("div", { class: "top" },
+      return el("div", { class: "route", style: "--mc:#e0508f;padding:8px 12px;margin-top:6px" }, el("div", { class: "top" },
         el("span", { class: "hours", text: day ? day + " " + hm(d) : hm(d) }), el("span", { class: "muted", text: mins <= 0 ? "maintenant" : mins < 60 ? `dans ${durFr(mins)}` : "" }),
         (t.headsign ? el("span", { class: "muted", text: "➜ " + t.headsign }) : null), (t.cancelled || p.cancelled) ? el("span", { class: "pill warn", text: "❌ supprimé" }) : late >= 2 ? el("span", { class: "pill soon", text: `⏱️ +${late} min` }) : null));
     }));
@@ -2437,7 +2438,7 @@ const PL = {
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
 };
-const LY_COL = { "216": "#7b4fd0", "110E": "#d32f2f", "89E": "#e65100", "110": "#1e6fb8", "89": "#2e9b57", TER: "#0e7fc0" };
+const LY_COL = { "216": "#e0508f", "110E": "#e0508f", "89E": "#e0508f", "110": "#e0508f", "89": "#e0508f", TER: "#0e7fc0" };
 const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase().replace(/(?:EXPRESS|EX)$/, "E");
 const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
@@ -3200,7 +3201,7 @@ async function findTrains() {
     const first = moving.find(l => l.mode !== "CAR");
     const dKm = distKm(A.pos, B.pos), cost = (() => { let c = 0; const ags = new Set(); moving.forEach(l => { if (l.mode === "CAR") c += (l.duration / 3600) * 50 * 0.12; else if (isRail(l.mode)) c += Math.max(2, dKm * 0.12); else if (/COACH/.test(l.mode) || /flix|blabla/i.test(l.agencyName || "")) c += Math.max(5, dKm * 0.06); else { const k = l.agencyName || "bus"; if (!ags.has(k)) { ags.add(k); c += 2; } } }); return c; })();
     return { cat, cost, dur: it.duration, end: new Date(it.endTime), card: { cost, emo: chain.split(" ")[0], title: `${chain}${it.transfers ? " · " + it.transfers + " correspondance" + (it.transfers > 1 ? "s" : "") : " · direct"}${first?.from?.name ? " · départ " + first.from.name : ""}`,
-      start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, it, B: B.name, legs, warns: [...new Set(warns)], color: cat === "rail" ? "#0e7fc0" : cat === "car" ? "#f26b1d" : "#1f9d55",
+      start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, it, B: B.name, legs, warns: [...new Set(warns)], color: cat === "rail" ? "#0e7fc0" : cat === "car" ? "#f26b1d" : (NET[netOf(it.legs.find(l => netOf(l)) || {})] || "#1f9d55"),
       acts: ticket !== gmT ? [[ticket, "🎟️ Acheter le billet (site)"]] : [],
       plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = A.name === "ta position" ? "Toi" : A.name; sg.endName = B.name; return sg; } } };
   }).sort((a, b) => trCrit === "cheap" ? a.cost - b.cost || a.end - b.end : trCrit === "fast" ? a.dur - b.dur : trArrive ? new Date(b.card.start) - new Date(a.card.start) : a.end - b.end);
@@ -3308,7 +3309,7 @@ function legPts(l) {
   if (g) for (const pr of [l.legGeometry.precision || 6, 5, 6]) { try { const p = decodePoly(g, pr); if (p.length > 1 && Math.abs(p[0][0] - a[0]) < 0.05 && Math.abs(p[0][1] - a[1]) < 0.05) return p; } catch (e) {} }
   return [a, z];
 }
-const MAP_COL = m => /WALK/.test(m) ? "#7d8a89" : /CAR/.test(m) ? "#f26b1d" : /TRAM/.test(m) ? "#8e44ad" : /SUBWAY|METRO/.test(m) ? "#d6336c" : isRail(m) ? "#0e7fc0" : "#1f9d55";
+const MAP_COL = m => /WALK/.test(m) ? "#7d8a89" : /CAR/.test(m) ? "#f26b1d" : /TRAM|SUBWAY|METRO/.test(m) ? "#e30613" : isRail(m) ? "#0e7fc0" : "#1f9d55";
 function drawPlan(segs) {
   const NS = "http://www.w3.org/2000/svg", W = 320, H = 200, P = 18;
   const all = []; segs.forEach(g => g.pts.forEach(q => all.push(q)));
@@ -3338,7 +3339,12 @@ function drawPlan(segs) {
   return el("div", {}, svg, el("div", { class: "cap", text: "🟢 départ · 🔴 arrivée · ⚪ changement" }));
 }
 /* ---- Résultats de trajet : une carte claire par option, un tap = page « pas à pas » avec suivi (CéHa, 6/12) ---- */
-const stepColor = l => (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) ? "#" + l.routeColor : MAP_COL(l.mode);
+/* Code couleur unique (CéHa, 12/12) : ROSE = bus de Tarare, ROUGE = TCL (bus, métro, tram), BLEU = SNCF / TER. Un petit point donne la couleur de la ligne (couleurs de la source, sinon métro B bleu, D vert). */
+const NET = { tarare: "#e0508f", tcl: "#e30613", sncf: "#0e7fc0" };
+const legStops = l => [l.from?.name, l.to?.name, l.headsign, ...(l.intermediateStops || []).map(x => x.name)].filter(Boolean).join(" ");
+const netOf = l => /WALK/.test(l.mode) ? "" : /CAR/.test(l.mode) ? "" : isRail(l.mode) ? "sncf" : (/SUBWAY|METRO|TRAM/.test(l.mode) || /tcl|sytral/i.test(l.agencyName || "")) ? "tcl" : /tarare/i.test(legStops(l)) || String(l.routeShortName) === "216" ? "tarare" : "";
+const lineDot = l => { if (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) return "#" + l.routeColor; if (/SUBWAY|METRO/.test(l.mode)) { const n = String(l.routeShortName || "").trim().toUpperCase(); return n === "B" ? "#0072bc" : n === "D" ? "#00a650" : ""; } return ""; };
+const stepColor = l => NET[netOf(l)] || MAP_COL(l.mode);
 const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram" : isRail(m) ? "Train" : /COACH/.test(m) ? "Car" : "Bus";
 const badName = n => !n || /^(?:start|end|origin|destination|place|départ|arrivée)$/i.test(String(n).trim());
 function stepsFromIt(it, B) {
@@ -3355,7 +3361,7 @@ function stepsFromIt(it, B) {
         park: toTransit && l.to && l.to.lat != null ? { pos: [l.to.lat, l.to.lon], station: st, spos: nb.from && nb.from.lat != null ? [nb.from.lat, nb.from.lon] : null } : null });
     } else {
       const line = String(l.routeShortName || l.tripShortName || "").trim(), n = (l.intermediateStops || []).length + 1, col = stepColor(l);
-      out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, badge: (isRail(l.mode) && l.tripShortName && l.tripShortName !== line ? `${line || "Train"} ${l.tripShortName}` : line) || modeWord(l.mode), title: `${modeWord(l.mode)}${l.headsign ? " vers " + l.headsign : ""}`,
+      out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, dot: lineDot(l), badge: (isRail(l.mode) && l.tripShortName && l.tripShortName !== line ? `${line || "Train"} ${l.tripShortName}` : line) || modeWord(l.mode), title: `${modeWord(l.mode)}${l.headsign ? " vers " + l.headsign : ""}`,
         sub: `Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""} à ${hm(t0)}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"} à ${hm(t1)}${l.to?.track ? " · voie " + l.to.track : ""}`, from: l.from?.name, to: l.to?.name });
     }
     const nx = L[i + 1];
@@ -3389,7 +3395,7 @@ function openTripPage(c) {
   bar.append(barT, barS, el("div", { class: "tp-prog" }, prog));
   const list = el("div", { class: "tp-list" }, ...steps.map(st => el("div", { class: "tp-step", "data-k": st.k },
     el("div", { class: "tp-h", text: hm(st.t0) }), el("div", { class: "tp-dot", style: `background:${st.color}`, text: st.emo }),
-    el("div", { class: "tp-box" }, el("div", { class: "tp-t" }, st.badge ? el("span", { class: "tp-badge", style: `background:${st.color}`, text: st.badge }) : null, st.title),
+    el("div", { class: "tp-box" }, el("div", { class: "tp-t" }, st.badge ? el("span", { class: "tp-badge", style: `background:${st.color}` }, st.dot ? el("i", { class: "ldot", style: `background:${st.dot}` }) : null, st.badge) : null, st.title),
       ...(st.sub ? String(st.sub).split("\n").map(x => el("small", { text: x })) : [])))));
   const warns = (c.warns || []).map(w => el("div", { class: "warn", text: "⚠️ " + w }));
   const planBox = el("div", { class: "plan" });
@@ -3426,7 +3432,7 @@ function routeCard({ emo, title, start, end, dur, steps, it, B, warns = [], acts
   steps = steps || (it ? stepsFromIt(it, B) : [{ k: "car", emo: emo || "🚗", t0: start, t1: end, mins: Math.round(dur / 60), color: color || "#f26b1d", title: title || "Trajet", sub: "" }, { k: "end", emo: "📍", t0: end, t1: end, mins: 0, color: "#d32f2f", title: "Arrivée", sub: B || "" }]);
   const move = steps.filter(x => x.k !== "end"), tot = Math.max(1, move.reduce((a, x) => a + Math.max(x.mins, 3), 0));
   const chain = el("div", { class: "rc-chain" }, ...move.map(x => el("div", { class: "rc-seg" + (x.k === "wait" ? " wait" : ""), style: `flex:${Math.max(x.mins, 3) / tot * 100};background:${x.color}` },
-    x.k === "move" ? [el("span", { text: x.emo }), el("b", { text: x.badge })] : x.k === "wait" ? [el("span", { text: "⏱️" })] : [el("span", { text: x.emo }), el("b", { text: x.mins >= 60 ? durFr(x.mins) : x.mins + (x.mins >= 10 ? " min" : "") })])));
+    x.k === "move" ? [el("span", { text: x.emo }), el("b", {}, x.dot ? el("i", { class: "ldot", style: `background:${x.dot}` }) : null, x.badge)] : x.k === "wait" ? [el("span", { text: "⏱️" })] : [el("span", { text: x.emo }), el("b", { text: x.mins >= 60 ? durFr(x.mins) : x.mins + (x.mins >= 10 ? " min" : "") })])));
   const mv = move.find(x => x.k === "move"), n = move.filter(x => x.k === "move").length;
   const info = mv ? `${LEG_EMO_TXT(mv)} ${hm(mv.t0)} · ${mv.from || ""}` : title || "";
   const card = { steps, title, start, end, dur, warns, acts, plan, cost };
