@@ -2453,6 +2453,7 @@ const PL = {
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
 };
 const LY_COL = { "216": "#e0508f", "110E": "#e30613", "89E": "#e30613", "110": "#e30613", "89": "#e30613", TER: "#0e7fc0" };
+const lyName = t => ({ "110E": "110 Express", "89E": "89 Express" })[rn(t)] || String(t.routeShortName || "").trim() || "216";
 const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase().replace(/(?:EXPRESS|EX)$/, "E");
 const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
@@ -2468,7 +2469,7 @@ const LYON = {
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => true, hok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hd(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => true, hok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hd(t)) }] },
 };
-const lyCache = {}; let lyMode = "bus", lyDay = 0, lyPrimaryDir = 0;
+const lyCache = {}; let lyMode = (() => { try { const v = sessionStorage.getItem("mq:lyMode"); return LYON[v] ? v : "bus"; } catch { return "bus"; } })(), lyDay = 0, lyPrimaryDir = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
 const tOf = t => new Date(t.place?.departure || t.place?.scheduledDeparture);
 const lyDur = m => durFr(m);
@@ -2528,7 +2529,7 @@ function lyLeg(t, col, ter) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, dur = lyDurOf(t), mins = Math.round((d - Date.now()) / 60000);
   return el("div", { class: "gab-leg", style: `--ln:${off ? "#d33" : col};margin-top:6px;cursor:pointer`, onclick: () => lyLegPage(t, col, ter) },
     el("span", { class: "t" }, el("b", { text: hm(d) }), el("small", { text: t._arr ? "→ " + hm(t._arr.at) : dur ? "→ ≈ " + hm(new Date(+d + dur * 60000)) : "" })),
-    el("span", { class: "ln", text: ter ? "🚆 TER" : "🚌 " + (t.routeShortName || "") }),
+    el("span", { class: "ln", style: "white-space:nowrap", text: ter ? "🚆 TER" : "🚌 " + lyName(t) }),
     el("span", { class: "w" }, el("b", { text: t._stop || "" }),
       el("small", { text: (dayWord(d) ? dayWord(d) + " · " : "") + "vers " + (t.headsign || "?") + (mins > -2 && mins < 180 ? ` · dans ${durFr(Math.max(0, mins))}` : "") }),
       dur ? el("small", { style: "font-weight:700", text: `🕒 ${t._est ? "≈ " : ""}${lyDur(dur)}${t._arr && ter ? " · arrivée " + String(t._arr.name || "") : ""}` }) : null,
@@ -2572,7 +2573,7 @@ function openLySchedule(dir) {
     page.append(el("div", { class: "ly-next-card", style: `border-left:7px solid ${color}` },
       el("span", { class: "small muted", text: "PROCHAIN DÉPART" }),
       el("strong", { style: `font-size:2rem;color:${color}`, text: `${dayWord(depart) ? dayWord(depart) + " " : ""}${hm(depart)}` }),
-      el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${rn(next) || "216"}` }),
+      el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${lyName(next)}` }),
       el("span", { text: `${next._stop || d.fr} → ${next.headsign || d.tn}` }),
       p.track ? el("span", { class: "small", text: `Voie ${p.track}` }) : null));
   } else page.append(el("p", { class: "small muted", text: lyDay === 0 ? "Plus de départ aujourd'hui." : "Aucun départ trouvé ce jour-là." }));
@@ -2609,7 +2610,7 @@ async function lyPick(dir, apply) {
 }
 async function loadLyon(force) {
   const body = $("#ly-body"); if (!body) return;
-  const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note;
+  const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note; try { sessionStorage.setItem("mq:lyMode", m); } catch {}
   document.querySelectorAll("#ly-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
   document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
@@ -2629,8 +2630,8 @@ async function loadLyon(force) {
   const mins = r ? Math.round((tOf(r) - Date.now()) / 60000) : -1;
   const next = el("button", { class: "linkbox ly-next", type: "button", style: `border-left:7px solid ${col};width:100%;text-align:left;color:inherit`, onclick: () => openLySchedule(dir) },
     el("strong", { text: `${dir === 0 ? "➡️" : "⬅️"} ${title}` }),
-    el("b", { style: `display:block;font-size:2rem;line-height:1.1;color:${col}`, text: r ? (dayWord(tOf(r)) ? dayWord(tOf(r)) + " " : "") + hm(tOf(r)) : lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }),
-    r ? el("span", { style: `font-weight:800;color:${col}`, text: `${m === "ter" ? "🚆 TER" : "🚌 " + rn(r)} · ${d.fr} → ${d.tn}` }) : el("span", { text: `${d.fr} → ${d.tn}` }),
+    el("b", { style: `display:block;font-size:2rem;line-height:1.1;color:${col}`, text: r ? (dayWord(tOf(r)) ? dayWord(tOf(r)) + " " : "") + hm(tOf(r)) : m === "ter" ? "Aucun TER trouvé" : lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }),
+    r ? el("span", { style: `font-weight:800;color:${col}`, text: `${m === "ter" ? "🚆 TER" : "🚌 " + lyName(r)} · ${d.fr} → ${d.tn}` }) : el("span", { text: `${d.fr} → ${d.tn}` }),
     r && lyDay === 0 && mins >= 0 && mins < 180 ? el("small", { style: "display:block;font-weight:700", text: `Dans ${durFr(mins)} · touche pour tous les horaires` }) : el("small", { style: "display:block;font-weight:700", text: "Touche pour afficher tous les horaires" }));
   const reverse = el("button", { class: "btn", type: "button", style: "width:100%;margin-top:8px", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) });
   $("#ly-sum").replaceChildren(next, reverse);
@@ -5913,6 +5914,7 @@ const scheduleRefresh = () => {
   refreshTimer = setTimeout(() => {
     const a = document.activeElement;
     if (document.hidden || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+    if (Object.keys(lyPend).length) { scheduleRefresh(); return; } /* pas de rechargement pendant une recherche d'horaires */
     wantReload = false;
     try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {}
     location.reload();
