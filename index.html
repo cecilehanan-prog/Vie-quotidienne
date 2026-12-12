@@ -2562,8 +2562,8 @@ function openLySchedule(dir) {
   const modeName = m === "ter" ? "Train TER" : m === "exp" ? "Express et bus" : "Ligne 216";
   const page = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": `Horaires ${modeName}, ${dir === 0 ? "aller" : "retour"}` },
     el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeLySchedule }), el("div", { class: "tp-title" }, el("b", { text: `${modeName} · ${dir === 0 ? "Aller" : "Retour"}` }), el("small", { text: `${dayLabelShort(day)} · ${d.fr} → ${d.tn}` }))),
-    el("div", { class: "tabs", role: "group", "aria-label": "Choisir la journée" }, ...[[0, "Aujourd'hui"], [1, "Demain"], [2, "Après-demain"]].map(([n, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(lyDay === n), text: label, onclick: async () => { lyDay = n; await loadLyon(); openLySchedule(dir); } }))),
-    el("div", { class: "seg", role: "group", "aria-label": "Choisir le transport" }, ...[["bus", "🚌 216"], ["exp", "🚍 89EX · 110EX"], ["ter", "🚆 TER"]].map(([mode, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(m === mode), text: label, onclick: async () => { lyMode = mode; await loadLyon(); openLySchedule(dir); } }))),
+    el("div", { class: "tabs", role: "group", "aria-label": "Choisir la journée" }, ...[[0, "Aujourd'hui"], [1, "Demain"], [2, "Après-demain"]].map(([n, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(lyDay === n), text: label, onclick: () => lyPick(dir, () => { lyDay = n; }) }))),
+    el("div", { class: "seg", role: "group", "aria-label": "Choisir le transport" }, ...[["bus", "🚌 216"], ["exp", "🚍 89EX · 110EX"], ["ter", "🚆 TER"]].map(([mode, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(m === mode), text: label, onclick: () => lyPick(dir, () => { lyMode = mode; }) }))),
     el("button", { class: "btn", type: "button", style: "width:100%;margin:8px 0", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) }));
   const rows = [...data.rows].sort((a, b) => tOf(a) - tOf(b)), next = rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
   const colOf = t => LY_COL[m === "ter" ? "TER" : rn(t)] || (m === "bus" ? LY_COL["216"] : "#1e6fb8");
@@ -2592,6 +2592,21 @@ function openLySchedule(dir) {
 }
 const dayLabelShort = d => { const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
 function lyDayLabel(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+/* une seule recherche à la fois par mode et par jour (les rafraîchissements automatiques ne relancent plus une 2e recherche en parallèle) */
+const lyPend = {};
+function lyFetch(m, day, key) {
+  if (!lyPend[key]) lyPend[key] = Promise.all(LYON[m].dirs.map(d => lyDir(d, day))).then(res => { lyCache[key] = { at: Date.now(), res }; return res; }).finally(() => { delete lyPend[key]; });
+  return Promise.race([lyPend[key], new Promise((_, no) => setTimeout(() => no(new Error("lent")), 90000))]);
+}
+async function lyPick(dir, apply) {
+  apply(); closeLySchedule();
+  const m = lyMode, day = lyDate(), key = m + day.toISOString();
+  const wait = msg => { closeLySchedule(); const pg = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeLySchedule })), el("p", { class: "small muted", style: "padding:12px", text: msg })); document.body.append(pg); document.body.style.overflow = "hidden"; };
+  if (!lyCache[key]) wait(`⏳ Je cherche les horaires ${m === "ter" ? "du TER" : m === "exp" ? "des express" : "de la 216"}…`);
+  await loadLyon();
+  if (key !== lyMode + lyDate().toISOString()) return;
+  if (lyCache[key]) openLySchedule(dir); else wait("😕 Les horaires ne répondent pas pour l'instant. Ferme et réessaie dans un moment.");
+}
 async function loadLyon(force) {
   const body = $("#ly-body"); if (!body) return;
   const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note;
@@ -2599,11 +2614,11 @@ async function loadLyon(force) {
   document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
   if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) {
-    $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche le prochain départ…" }));
-    body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires…" }));
-    lyCache[key] = { at: Date.now(), res: await Promise.all(LYON[m].dirs.map(d => lyDir(d, day))) };
+    if (!lyCache[key]) { $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: `⏳ Je cherche le prochain départ ${m === "ter" ? "du TER" : ""}…` })); body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires…" })); }
+    try { await lyFetch(m, day, key); }
+    catch { if (key === lyMode + lyDate().toISOString() && !lyCache[key]) { $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: "😕 Les horaires ne répondent pas pour l'instant." }), el("button", { class: "btn", type: "button", text: "🔄 Réessayer", onclick: () => loadLyon(true) })); body.replaceChildren(); } return; }
   }
-  if (key !== lyMode + lyDate().toISOString()) return;
+  if (key !== lyMode + lyDate().toISOString() || !lyCache[key]) return;
   const res = lyCache[key].res;
   body.replaceChildren(el("p", { class: "small muted", text: "Ouvre la carte du prochain départ pour afficher la grille complète des horaires. Tu peux aussi préparer le trajet dans l'autre sens." }));
   const all = res.flatMap(r => r.rows), bad = all.filter(t => t.cancelled || t.place?.cancelled || Math.round((tOf(t) - new Date(t.place?.scheduledDeparture)) / 60000) >= 10).length;
