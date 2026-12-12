@@ -2445,7 +2445,7 @@ const PL = {
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
 };
-const LY_COL = { "216": "#e0508f", "110E": "#e0508f", "89E": "#e0508f", "110": "#e0508f", "89": "#e0508f", TER: "#0e7fc0" };
+const LY_COL = { "216": "#e0508f", "110E": "#e30613", "89E": "#e30613", "110": "#e30613", "89": "#e30613", TER: "#0e7fc0" };
 const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase().replace(/(?:EXPRESS|EX)$/, "E");
 const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
@@ -3385,7 +3385,7 @@ function drawPlan(segs) {
 /* Code couleur unique (CéHa, 12/12) : ROSE = bus de Tarare, ROUGE = TCL (bus, métro, tram), BLEU = SNCF / TER. Un petit point donne la couleur de la ligne (couleurs de la source, sinon métro B bleu, D vert). */
 const NET = { tarare: "#e0508f", tcl: "#e30613", sncf: "#0e7fc0" };
 const legStops = l => [l.from?.name, l.to?.name, l.headsign, ...(l.intermediateStops || []).map(x => x.name)].filter(Boolean).join(" ");
-const netOf = l => /WALK/.test(l.mode) ? "" : /CAR/.test(l.mode) ? "" : isRail(l.mode) ? "sncf" : (/SUBWAY|METRO|TRAM/.test(l.mode) || /tcl|sytral/i.test(l.agencyName || "")) ? "tcl" : /tarare/i.test(legStops(l)) || String(l.routeShortName) === "216" ? "tarare" : "";
+const netOf = l => /WALK/.test(l.mode) ? "" : /CAR/.test(l.mode) ? "" : isRail(l.mode) ? "sncf" : (/SUBWAY|METRO|TRAM/.test(l.mode) || /tcl|sytral/i.test(l.agencyName || "") || /^(110|89)(\s?E(X|xp)?)?$/i.test(String(l.routeShortName || "").trim())) ? "tcl" : /tarare/i.test(legStops(l)) || String(l.routeShortName) === "216" ? "tarare" : "";
 const lineDot = l => { if (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) return "#" + l.routeColor; if (/SUBWAY|METRO/.test(l.mode)) { const n = String(l.routeShortName || "").trim().toUpperCase(); return n === "B" ? "#0072bc" : n === "D" ? "#00a650" : ""; } return ""; };
 const stepColor = l => NET[netOf(l)] || MAP_COL(l.mode);
 const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram" : isRail(m) ? "Train" : /COACH/.test(m) ? "Car" : "Bus";
