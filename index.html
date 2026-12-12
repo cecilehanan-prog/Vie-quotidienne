@@ -5883,9 +5883,24 @@ const FIREBASE_CONFIG = { apiKey: "AIzaSyA-n1BG9p4nTX98nTtNoTVd6PzDwBn65Do", aut
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const loadJs = src => new Promise((ok, ko) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = ko; document.head.append(t); });
 let fbDoc = null, pending = new Set(), pushTimer = 0, wantReload = false, remoteSeen = false;
+let refreshTimer = 0, lastInteraction = Date.now();
 const syncSay = (state, msg) => { $("#sync-state").textContent = state; if (msg != null) $("#sync-msg").textContent = msg; };
-const reloadSoon = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { wantReload = true; return; } try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {} location.reload(); };
-document.addEventListener("focusout", () => setTimeout(() => { if (wantReload) reloadSoon(); }, 300));
+const scheduleRefresh = () => {
+  if (!wantReload || document.hidden) return;
+  clearTimeout(refreshTimer);
+  const idleFor = Date.now() - lastInteraction;
+  refreshTimer = setTimeout(() => {
+    const a = document.activeElement;
+    if (document.hidden || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+    wantReload = false;
+    try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {}
+    location.reload();
+  }, Math.max(1000, 12000 - idleFor));
+};
+const reloadSoon = () => { wantReload = true; scheduleRefresh(); };
+const noteInteraction = () => { lastInteraction = Date.now(); if (wantReload) scheduleRefresh(); };
+["pointerdown", "keydown", "touchstart", "scroll"].forEach(type => addEventListener(type, noteInteraction, { passive: true }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(refreshTimer); else scheduleRefresh(); });
 function flush() {
   if (!fbDoc || !remoteSeen || !pending.size) return;
   const m = syncMeta(), up = {};
