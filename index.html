@@ -277,6 +277,12 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 .seg .btn { border: 0; background: transparent; }
 #ly-tabs .btn { font-size: .85rem; padding-left: 8px; padding-right: 8px; line-height: 1.25; }
 #ly-tabs .btn[data-m="exp"] { white-space: nowrap; }
+#ly-sum { display: grid; gap: 8px; margin: 10px 0; }
+.ly-next { cursor: pointer; font: inherit; }
+.ly-next-card { display: grid; gap: 4px; background: var(--surface); border-radius: 14px; padding: 14px; margin: 12px 0; }
+.ly-times { display: grid; gap: 2px; }
+.ly-times-title { margin: 14px 0 2px; }
+.fiche-line select[aria-label^="Rubrique"] { flex: 1 1 180px; }
 .seg .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 
 /* Couleurs par rubrique */
@@ -860,7 +866,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       <div class="list" id="shop-list"></div>
       <button class="btn caisse-btn" type="button" id="shop-caisse">🧾 Je passe en caisse : ai-je oublié quelque chose ?</button>
       <div class="row">
-        <button class="btn primary" type="button" id="shop-done">✅ Courses finies</button>
+        <button class="btn primary" type="button" id="shop-done">✅ Vérifier et terminer</button>
         <button class="btn" type="button" id="shop-habits-add">⭐ Ajouter les habituels à racheter</button>
       </div>
       <details id="shop-back">
@@ -1024,7 +1030,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
     <article class="card" data-sec="lyon">
       <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn loc-btn" id="ly-refresh" type="button" hidden>🔄 Actualiser</button></div>
       <div id="ly-sum" class="ly-sum"></div>
-      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Car 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 110 Express<br>89 Express<br>110 / 89</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
+      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Ligne 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 Express et bus<br>89EX · 110EX · 89 · 110</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
       <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
       <div class="go-row"><span class="go-ic">📅</span><input type="date" id="ly-date" aria-label="Choisir un jour"></div>
       <p class="small muted" id="ly-note"></p>
@@ -1045,7 +1051,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
     </article>
     <article class="card" data-sec="car">
       <h2>🧭 Aller à…</h2>
-      <p class="small muted">Bus, train, car, voiture + bus : je combine tout, partout dans le monde 🌍</p>
+      <p class="small muted">Je compare le trajet le plus rapide en bus, en train, en voiture ou avec une partie en voiture et une partie en transports.</p>
       <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn loc-btn" type="button" id="tr-here" hidden title="Ma position">📍 Me localiser</button></div>
       <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"><button class="btn" type="button" id="tr-star" aria-label="Garder ce lieu en favori" title="Garder en favori">⭐</button></div>
       <details id="tr-hist" style="margin:8px 0"><summary>🕘 Mes dernières destinations</summary><div class="hist-list" id="tr-quick"></div></details>
@@ -1226,7 +1232,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
         <div class="row" id="myrec-draftbar" hidden><button class="btn" type="button" id="myrec-again">🔄 Recommencer avec une autre photo</button><button class="btn" type="button" id="myrec-wipe">🗑️ Tout effacer</button></div>
         <details id="myrec-raw" hidden><summary class="small">👁️ Texte lu sur la photo</summary><pre id="myrec-rawtxt" style="white-space:pre-wrap;font-size:.8rem;margin:6px 0"></pre></details>
         <input type="text" id="myrec-name" placeholder="Nom (ex. Tajine de légumes)" required aria-label="Nom de la recette" autocomplete="off">
-        <select id="myrec-cat" aria-label="Rubrique" hidden><option value="entree">🥗 Entrée</option><option value="plat">🍽️ Plat principal</option><option value="dessert">🍰 Dessert</option><option value="boisson">🥤 Boisson</option><option value="fete">🎉 Repas de fête</option><option value="ramadan">🌙 Repas du ramadan</option><option value="pain">🍞 Pain</option><option value="healthy">🌿 Sans gluten / Healthy</option><option value="monde">🌍 Du monde</option></select>
+        <select id="myrec-cat" aria-label="Rubrique" hidden><option value="entree">🥗 Entrée</option><option value="plat">🍽️ Plat principal</option><option value="soupe">🥣 Soupe</option><option value="dessert">🍰 Dessert</option><option value="boisson">🥤 Boisson</option><option value="fete">🎉 Repas de fête</option><option value="ramadan">🌙 Repas du ramadan</option><option value="pain">🍞 Pain</option><option value="healthy">🌿 Sans gluten / Healthy</option><option value="monde">🌍 Du monde</option></select>
         <div class="row small" id="myrec-appl" role="group" aria-label="Appareils">🧑‍🍳 <label><input type="checkbox" value="mp"> 🍞 Machine à pain</label><label><input type="checkbox" value="af"> 🍟 Air fryer</label><label><input type="checkbox" value="fo"> 🔥 Four</label><label><input type="checkbox" value="pl"> 🍳 Plaque</label><label><input type="checkbox" value="ro"> 🥣 Robot</label><label><input type="checkbox" value="ba"> 🌀 Batteur</label></div>
         <div class="row"><label class="small">⏱️ Préparation <input type="number" id="myrec-min" min="0" max="600" inputmode="numeric" placeholder="min" style="width:80px" aria-label="Minutes de préparation"></label>
           <label class="small">🎚️ <select id="myrec-diff" aria-label="Difficulté"><option value="">Difficulté : plus tard</option><option>Facile</option><option>Moyen</option><option>Difficile</option></select></label>
@@ -2388,13 +2394,13 @@ async function loadStops() {
   } catch { msg.textContent = "😕 Les horaires ne répondent pas pour l'instant."; res.replaceChildren(); }
 }
 const locate = () => loadStops();
-/* 14/11 : mes lignes TCL (10E Dardilly ↔ Gare de Vaise, 89E Gare de Vaise ↔ Porte de Lyon, départ de la Maison Carrée). Horaires lus en direct (Transitous, gratuit).
+/* Mes lignes TCL (110EX et 89EX, Gare de Vaise ↔ Porte de Lyon). Horaires lus en direct (Transitous, gratuit).
    L'appli cherche l'arrêt par son nom, garde celui où la ligne passe vraiment, et CéHa peut en choisir un autre (retenu sur l'appareil). */
 const MYBUS = [
-  { id: "10e-aller", line: "10E", title: "10E Dardilly ➜ Gare de Vaise", q: "Dardilly", to: /vaise/i },
-  { id: "10e-retour", line: "10E", title: "10E Gare de Vaise ➜ Dardilly", q: "Gare de Vaise", to: /dardilly|limonest|porte de lyon/i },
-  { id: "89e-aller", line: "89E", title: "89E Maison Carrée (covoiturage) ➜ Gare de Vaise", q: "Maison Carrée Limonest", to: /vaise/i },
-  { id: "89e-retour", line: "89E", title: "89E Gare de Vaise ➜ Porte de Lyon", q: "Gare de Vaise", to: /porte de lyon|dardilly|limonest|carr/i },
+  { id: "10e-aller", line: "110E", title: "110EX Porte de Lyon ➜ Gare de Vaise", q: "Porte de Lyon Dardilly", to: /vaise/i },
+  { id: "10e-retour", line: "110E", title: "110EX Gare de Vaise ➜ Porte de Lyon", q: "Gare de Vaise", to: /dardilly|limonest|porte de lyon/i },
+  { id: "89e-aller", line: "89E", title: "89EX Porte de Lyon ➜ Gare de Vaise", q: "Porte de Lyon Dardilly", to: /vaise/i },
+  { id: "89e-retour", line: "89E", title: "89EX Gare de Vaise ➜ Porte de Lyon", q: "Gare de Vaise", to: /porte de lyon|dardilly|limonest|carr/i },
 ];
 let myBusPick = store.get("mybusPick", {});
 async function busRow(b) {
@@ -2403,7 +2409,7 @@ async function busRow(b) {
   box.append(head, sub, list);
   const times = async stop => {
     const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=80&radius=150&time=${new Date().toISOString()}`, 15000);
-    return (j.stopTimes || []).filter(t => String(t.routeShortName || "").toUpperCase() === b.line && b.to.test((t.headsign || t.tripTo?.name || "") + " " + (t.routeLongName || "")))
+    return (j.stopTimes || []).filter(t => rn(t) === b.line && b.to.test((t.headsign || t.tripTo?.name || "") + " " + (t.routeLongName || "")))
       .sort((x, y) => new Date(x.place?.departure || x.place?.scheduledDeparture) - new Date(y.place?.departure || y.place?.scheduledDeparture)).slice(0, 5);
   };
   const show = (stop, rows) => {
@@ -2439,12 +2445,13 @@ const PL = {
   tar: { n: "Gare de Tarare", pos: [45.8953, 4.4336], q: ["Gare de Tarare", "Tarare"] },
   gdl: { n: "Gorge de Loup", pos: [45.7667, 4.8040], q: ["Gorge de Loup Lyon", "Gorge de Loup"] },
   vai: { n: "Gare de Vaise", pos: [45.7803, 4.8043], q: ["Gare de Vaise-G.Collomb", "Gare de Vaise", "Lyon Vaise"] },
+  dar: { n: "Dardilly / Limonest", q: ["Dardilly Les Maisons Neuves", "Dardilly", "Limonest"] },
   prl: { n: "Porte de Lyon", nm: /porte de lyon/i, pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly", "Porte de Lyon", "P+R Porte de Lyon", "Dardilly Porte de Lyon"], rad: 1.2, nb: 10 },
   pd: { n: "Part-Dieu", pos: [45.7605, 4.8590], q: ["Lyon Part-Dieu"] },
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
 };
-const LY_COL = { "216": "#7b4fd0", "110E": "#d32f2f", "89E": "#e65100", "110": "#1e6fb8", "89": "#2e9b57", TER: "#0e7fc0" };
+const LY_COL = { "216": "#7b4fd0", "110E": "#8e44ad", "89E": "#e65100", "110": "#1e6fb8", "89": "#2e9b57", TER: "#0e7fc0" };
 const rn = t => String(t.routeShortName || "").replace(/\s+/g, "").toUpperCase().replace(/(?:EXPRESS|EX)$/, "E");
 const hd = t => t.headsign || t.tripTo?.name || "";
 const hs = t => (t.headsign || "") + " " + (t.routeLongName || "");
@@ -2453,14 +2460,14 @@ const LYON = {
   bus: { note: "Car 216 : Gare de Tarare ↔ Gorge de Loup, toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.gdl], fr: "Gare de Tarare", tn: "Gorge de Loup", ok: t => !isRail(t.mode) && (rn(t) === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
     { k: "r", from: [PL.gdl], to: [PL.tar], fr: "Gorge de Loup", tn: "Gare de Tarare", ok: t => !isRail(t.mode) && /tarare/i.test(t.headsign || "") }] },
-  exp: { note: "110 Express (le plus utile), 89 Express, puis les lignes normales 110 et 89. Départ : arrêt « Porte de Lyon ».", order: ["110E", "89E", "110", "89"], dirs: [
-    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Porte de Lyon", tn: "Gare de Vaise-G.Collomb", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
-    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise-G.Collomb", tn: "Porte de Lyon", ok: t => /^(110|89)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
+  exp: { note: "Lignes 89EX et 110EX, puis lignes régulières 89 et 110. Horaires consultés en direct selon les arrêts desservis.", order: ["89E", "110E", "110", "89"], dirs: [
+    { k: "a", from: [PL.dar, PL.prl], to: [PL.vai], fr: "Dardilly / Porte de Lyon", tn: "Gare de Vaise-G.Collomb", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
+    { k: "r", from: [PL.vai], to: [PL.dar, PL.prl], fr: "Gare de Vaise-G.Collomb", tn: "Dardilly / Porte de Lyon", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => true, hok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hd(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => true, hok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hd(t)) }] },
 };
-const lyCache = {}; let lyMode = "bus", lyDay = 0;
+const lyCache = {}; let lyMode = "bus", lyDay = 0, lyPrimaryDir = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
 const tOf = t => new Date(t.place?.departure || t.place?.scheduledDeparture);
 const lyDur = m => durFr(m);
@@ -2546,6 +2553,42 @@ function lyGroup(label, rows, col, ter, star) {
     rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
     rows.some(t => t._est) ? el("div", { class: "small muted", text: "≈ durée estimée (les horaires officiels ne donnent pas l'arrivée)" }) : null);
 }
+function closeLySchedule() { $("#ly-schedule-page")?.remove(); if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; }
+function openLySchedule(dir) {
+  const m = lyMode, day = lyDate(), cache = lyCache[m + day.toISOString()], data = cache?.res?.[dir], d = LYON[m].dirs[dir];
+  if (!data || !d) return;
+  closeLySchedule();
+  const modeName = m === "ter" ? "Train TER" : m === "exp" ? "Express et bus" : "Ligne 216";
+  const page = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": `Horaires ${modeName}, ${dir === 0 ? "aller" : "retour"}` },
+    el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeLySchedule }), el("div", { class: "tp-title" }, el("b", { text: `${modeName} · ${dir === 0 ? "Aller" : "Retour"}` }), el("small", { text: `${dayLabelShort(day)} · ${d.fr} → ${d.tn}` }))),
+    el("div", { class: "tabs", role: "group", "aria-label": "Choisir la journée" }, ...[[0, "Aujourd'hui"], [1, "Demain"], [2, "Après-demain"]].map(([n, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(lyDay === n), text: label, onclick: async () => { lyDay = n; await loadLyon(); openLySchedule(dir); } }))),
+    el("div", { class: "seg", role: "group", "aria-label": "Choisir le transport" }, ...[["bus", "🚌 216"], ["exp", "🚍 89EX · 110EX"], ["ter", "🚆 TER"]].map(([mode, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(m === mode), text: label, onclick: async () => { lyMode = mode; await loadLyon(); openLySchedule(dir); } }))),
+    el("button", { class: "btn", type: "button", style: "width:100%;margin:8px 0", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) }));
+  const rows = [...data.rows].sort((a, b) => tOf(a) - tOf(b)), next = rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
+  const colOf = t => LY_COL[m === "ter" ? "TER" : rn(t)] || (m === "bus" ? LY_COL["216"] : "#1e6fb8");
+  if (next) {
+    const color = colOf(next), p = next.place || {}, depart = tOf(next);
+    page.append(el("div", { class: "ly-next-card", style: `border-left:7px solid ${color}` },
+      el("span", { class: "small muted", text: "PROCHAIN DÉPART" }),
+      el("strong", { style: `font-size:2rem;color:${color}`, text: `${dayWord(depart) ? dayWord(depart) + " " : ""}${hm(depart)}` }),
+      el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${rn(next) || "216"}` }),
+      el("span", { text: `${next._stop || d.fr} → ${next.headsign || d.tn}` }),
+      p.track ? el("span", { class: "small", text: `Voie ${p.track}` }) : null));
+  } else page.append(el("p", { class: "small muted", text: lyDay === 0 ? "Plus de départ aujourd'hui." : "Aucun départ trouvé ce jour-là." }));
+  const list = el("div", { class: "ly-times" });
+  const addGroup = (label, items, color, ter) => {
+    if (!items.length) return;
+    list.append(el("h3", { class: "ly-times-title", text: label }), ...items.map(t => lyLeg(t, color, ter)));
+  };
+  if (m === "exp") {
+    const names = { "89E": "89EX · Gare de Vaise – Porte de Lyon", "110E": "110EX · Gare de Vaise – Porte de Lyon", "110": "110 · ligne régulière", "89": "89 · ligne régulière" };
+    for (const line of LYON.exp.order) addGroup(names[line], rows.filter(t => rn(t) === line), LY_COL[line], false);
+  } else addGroup(m === "ter" ? "Tous les trains TER" : "Tous les passages de la ligne 216", rows, LY_COL[m === "ter" ? "TER" : "216"], m === "ter");
+  page.append(el("h2", { text: "Tous les horaires" }), list.childNodes.length ? list : el("p", { class: "small muted", text: "Aucun horaire ne remonte pour ce jour. Réessaie ou ouvre la fiche officielle." }));
+  const links = m === "ter" ? [["https://www.ter.sncf.com/auvergne-rhone-alpes/trajet-tarare-lyon", "🚆 Horaires TER Tarare – Lyon"], ["https://www.ter.sncf.com/auvergne-rhone-alpes/trajet-lyon-tarare", "🚆 Horaires TER Lyon – Tarare"]] : m === "bus" ? [["https://www.tcl.fr/lignes/bus-216", "🚌 Fiche officielle de la ligne 216"]] : [["https://www.tcl.fr/lignes/bus-89ex", "🚍 Fiche officielle 89EX"], ["https://www.tcl.fr/lignes/bus-110ex", "🚍 Fiche officielle 110EX"], ["https://www.tcl.fr/lignes/bus-89", "🚌 Fiche officielle de la ligne 89"], ["https://www.tcl.fr/lignes/bus-110", "🚌 Fiche officielle de la ligne 110"]];
+  page.append(el("div", { class: "grid2", style: "margin-top:12px" }, ...links.map(([href, label]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: label }))));
+  document.body.append(page); document.body.style.overflow = "hidden"; page.scrollTop = 0;
+}
 const dayLabelShort = d => { const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
 function lyDayLabel(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
 async function loadLyon(force) {
@@ -2556,31 +2599,25 @@ async function loadLyon(force) {
   { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
   if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) {
     $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche le prochain départ…" }));
-    body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche tous les horaires de la journée…" }));
+    body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires…" }));
     lyCache[key] = { at: Date.now(), res: await Promise.all(LYON[m].dirs.map(d => lyDir(d, day))) };
   }
   if (key !== lyMode + lyDate().toISOString()) return;
   const res = lyCache[key].res;
-  body.replaceChildren(...LYON[m].dirs.map((d, i) => {
-    const rows = res[i].rows, ter = !!d.rail, box = el("div", { style: "margin-top:18px" },
-      el("div", { style: "font-weight:800;font-size:1.35rem", text: d.k === "a" ? "➡️ Aller" : "⬅️ Retour" }),
-      el("div", { style: "font-weight:700;margin-top:2px" }, el("span", { style: "white-space:nowrap", text: d.fr }), " ➜ ", el("span", { style: "white-space:nowrap", text: d.tn })),
-      el("div", { class: "small", text: `🟢 Départ : ${d.ffull || d.fr}` }), el("div", { class: "small", text: `🔴 Arrivée : ${d.tfull || d.tn}` }));
-    if (m === "exp") { const names = { "110E": "110 Express", "89E": "89 Express", "110": "110 (ligne normale)", "89": "89 (ligne normale)" }; const present = new Set(res.flatMap(r => r.rows.map(rn))), noExp = ![...present].some(l => /E$/.test(l)); if (noExp) box.append(el("p", { class: "small", style: "margin-top:10px", text: "ℹ️ Pas d'express ce jour-là (ils ne roulent pas le dimanche ni les jours fériés) : regarde les lignes 110 et 89 normales ci-dessous." })); LYON.exp.order.filter(ln => present.has(ln) || (!noExp && /E$/.test(ln))).forEach((ln, k) => box.append(lyGroup(names[ln], rows.filter(t => rn(t) === ln), LY_COL[ln], false, k === 0))); }
-    else box.append(lyGroup(ter ? "Trains TER" : "Car 216", rows, ter ? LY_COL.TER : LY_COL["216"], ter, false));
-    return box;
-  }));
+  body.replaceChildren(el("p", { class: "small muted", text: "Ouvre la carte du prochain départ pour afficher la grille complète des horaires. Tu peux aussi préparer le trajet dans l'autre sens." }));
   const all = res.flatMap(r => r.rows), bad = all.filter(t => t.cancelled || t.place?.cancelled || Math.round((tOf(t) - new Date(t.place?.scheduledDeparture)) / 60000) >= 10).length;
   $("#ly-alert").replaceChildren(...(bad ? [el("div", { class: "pill warn", style: "margin-top:10px", text: `⚠️ ${bad} départ${bad > 1 ? "s" : ""} supprimé${bad > 1 ? "s" : ""} ou très en retard` })] : []));
-  const nxt = k => res[k].rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
-  const box = (k, ic, lbl) => { const r = nxt(k), col = LY_COL[LYON[m].dirs[k].rail ? "TER" : m === "bus" ? "216" : rn(r || {})] || "#0e7fc0";
-    if (!r) return el("div", { class: "linkbox", style: "border-left:6px solid #999" }, el("strong", { text: ic + " " + lbl }), el("b", { style: "display:block;font-size:1.2rem", text: lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }));
-    const d = tOf(r), mins = Math.round((d - Date.now()) / 60000), line = LYON[m].dirs[k].rail ? "🚆 TER" : "🚌 " + (r.routeShortName || "");
-    return el("div", { class: "linkbox", style: `border-left:6px solid ${col}` }, el("strong", { text: ic + " " + (lyDay === 0 ? lbl : "Premier départ") }),
-      el("b", { style: "display:block;font-size:1.8rem;line-height:1.1", text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) }),
-      el("span", { style: `font-weight:800;color:${col}`, text: line }), el("small", { style: "display:block;font-weight:700", text: lyDay === 0 && mins >= 0 && mins < 180 ? `dans ${durFr(mins)}` : dayLabelShort(d) }));
-  };
-  $("#ly-sum").replaceChildren(el("div", { class: "grid2" }, box(0, "➡️", "Prochain départ"), box(1, "⬅️", "Prochain retour")));
+  const dir = lyPrimaryDir, d = LYON[m].dirs[dir], rows = [...res[dir].rows].sort((a, b) => tOf(a) - tOf(b)), r = rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
+  const col = r ? (LY_COL[m === "ter" ? "TER" : m === "bus" ? "216" : rn(r)] || "#1e6fb8") : "#8b9298";
+  const title = dir === 0 ? "Prochain départ vers Lyon" : "Prochain retour vers Tarare";
+  const mins = r ? Math.round((tOf(r) - Date.now()) / 60000) : -1;
+  const next = el("button", { class: "linkbox ly-next", type: "button", style: `border-left:7px solid ${col};width:100%;text-align:left;color:inherit`, onclick: () => openLySchedule(dir) },
+    el("strong", { text: `${dir === 0 ? "➡️" : "⬅️"} ${title}` }),
+    el("b", { style: `display:block;font-size:2rem;line-height:1.1;color:${col}`, text: r ? (dayWord(tOf(r)) ? dayWord(tOf(r)) + " " : "") + hm(tOf(r)) : lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }),
+    r ? el("span", { style: `font-weight:800;color:${col}`, text: `${m === "ter" ? "🚆 TER" : "🚌 " + rn(r)} · ${d.fr} → ${d.tn}` }) : el("span", { text: `${d.fr} → ${d.tn}` }),
+    r && lyDay === 0 && mins >= 0 && mins < 180 ? el("small", { style: "display:block;font-weight:700", text: `Dans ${durFr(mins)} · touche pour tous les horaires` }) : el("small", { style: "display:block;font-weight:700", text: "Touche pour afficher tous les horaires" }));
+  const reverse = el("button", { class: "btn", type: "button", style: "width:100%;margin-top:8px", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) });
+  $("#ly-sum").replaceChildren(next, reverse);
 }
 document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; lySt = LY_DEF[lyMode]; paintLyHop(); loadLyon(); if (lyDestSel) lyGo(lyDestSel); }));
 document.querySelectorAll("#ly-days button").forEach(b => b.addEventListener("click", () => { lyDay = +b.dataset.d; loadLyon(); }));
@@ -2755,6 +2792,7 @@ async function refreshMove(force) {
   const me = await hereOnce();
   if (!force && moveAt && Date.now() - moveAt < 300000 && (!me || (movePos && distKm(me, movePos) < 1))) return;
   movePos = me; moveAt = Date.now();
+  if (me) { const tar = distKm(me, PL.tar.pos), lyon = distKm(me, PL.gdl.pos); if (Math.min(tar, lyon) < 25) lyPrimaryDir = lyon < tar ? 1 : 0; }
   loadFuel(); loadStops(); loadDepartures(); lyDay = 0; loadLyon(true); loadTarare(true);
   if (me) { renderAround(me); $("#around-msg").textContent = "📍 Les boutons montrent ce qui est près de toi."; alertsHere(true); }
 }
@@ -3152,10 +3190,10 @@ $("#tr-date").addEventListener("change", () => { trTouched = true; trPaintDay();
 $("#tr-time").addEventListener("change", () => { trTouched = true; });
 trPaintDay();
 const trWhen = () => { if (!trTouched) return new Date(); const w = new Date(($("#tr-date").value || trDateISO(new Date())) + "T" + ($("#tr-time").value || "12:00")); return isNaN(w) ? new Date() : w; };
-let trCrit = "best", trCritNext = null, trCarBest = false;
+let trCrit = "fast", trCritNext = null, trCarBest = false;
 const TR_CRIT = { fast: "Le plus rapide", cheap: "Le moins cher", best: "Le mieux" };
 async function findTrains() {
-  trCrit = trCritNext || "best"; trCritNext = null;
+  trCrit = trCritNext || "fast"; trCritNext = null;
   const to = $("#tr-to").value.trim(), from = $("#tr-from").value.trim(), msg = $("#tr-msg"), res = $("#tr-res");
   if (!to) { msg.textContent = "👆 Écris où tu vas"; $("#tr-to").focus(); return; }
   msg.textContent = "⏳ Je cherche toutes les façons d'y aller…"; res.replaceChildren(); $("#tr-filter").hidden = true;
@@ -3189,8 +3227,13 @@ async function findTrains() {
   }
   if (!its.length) {
     trDest = B.pos;
-    msg.textContent = "😕 Pas de transport trouvé pour cette heure. Voici les applis qui le font :";
-    res.replaceChildren(el("div", { class: "grid2" }, lb(gmT, "🗺️", "Google Maps"), lb("https://www.sncf-connect.com/", "🚄", "SNCF Connect")));
+    trCards = []; trFilter = "all"; trCarBest = !!trCar;
+    msg.textContent = trCar ? "😕 Aucun transport collectif trouvé à cette heure. Voici le trajet en voiture et les applis de navigation :" : "😕 Pas de transport trouvé pour cette heure. Voici les applis qui le font :";
+    const filters = trCar ? [["all", "✨ Comparer"], ["drive", "🚗 Voiture"]] : [];
+    $("#tr-filter").replaceChildren(...filters.map(([k, label]) => el("button", { class: "btn", type: "button", "data-f": k, text: label, onclick: () => { trFilter = k; trShow(); } })));
+    $("#tr-filter").hidden = !trCar;
+    trShow();
+    if (!trCar) res.append(el("div", { class: "grid2" }, lb(gmT, "🗺️", "Google Maps"), lb("https://www.sncf-connect.com/", "🚄", "SNCF Connect")));
     return;
   }
   trDest = B.pos;
@@ -3216,7 +3259,7 @@ async function findTrains() {
   if (trCar) { const carCost = trCar.km * 0.12; trCar.cost = carCost; if (trCrit === "fast" && trCar.dur < pick.dur) trCarBest = true; else if (trCrit === "cheap" && carCost < pick.cost) trCarBest = true; }
   if (!trCarBest) { pick.card.best = true; pick.card.bestLabel = TR_CRIT[trCrit]; }
   msg.textContent = `🧭 ${A.name} → ${B.name} · ${trCards.length} façon${trCards.length > 1 ? "s" : ""} d'y aller`;
-  const F = [["all", "✨ Tout"], ["rail", "🚆 Avec train"], ["bus", "🚌 Bus / car"], ["car", "🚗 Voiture + transports"]].filter(([k]) => k === "all" || trCards.some(c => c.cat === k));
+  const F = [["all", "✨ Comparer"], ["bus", "🚌 Bus, métro et tram"], ["rail", "🚆 Train"], ["drive", "🚗 Voiture"], ["car", "🚗 + 🚌 Voiture + transports"]].filter(([k]) => k === "all" || (k === "drive" ? !!trCar : trCards.some(c => c.cat === k)));
   trFilter = "all";
   $("#tr-filter").replaceChildren(...F.map(([k, t]) => el("button", { class: "btn", type: "button", "data-f": k, text: t, onclick: () => { trFilter = k; trShow(); } })));
   $("#tr-filter").hidden = F.length < 3;
@@ -3228,7 +3271,7 @@ function trShow() {
   const carCard = trCar ? [routeCard({ emo: "🚗", title: `En voiture · ${Math.round(trCar.km)} km`, start: new Date(trWhen().getTime() - (trArrive ? trCar.dur * 1000 : 0)), end: new Date(trWhen().getTime() + (trArrive ? 0 : trCar.dur * 1000)), dur: trCar.dur, B: trCar.B.name, best: trCarBest, bestLabel: TR_CRIT[trCrit], cost: trCar.km * 0.12, color: "#f26b1d",
     steps: (t0 => [{ k: "car", emo: "🚗", t0, t1: new Date(+t0 + trCar.dur * 1000), mins: Math.round(trCar.dur / 60), color: "#f26b1d", title: `Voiture · ${Math.round(trCar.km)} km`, sub: `Jusqu'à ${trCar.B.name}\nSans compter les bouchons` }, { k: "end", emo: "📍", t0: new Date(+t0 + trCar.dur * 1000), t1: new Date(+t0 + trCar.dur * 1000), mins: 0, color: "#d32f2f", title: "Arrivée", sub: trCar.B.name }])(new Date(trWhen().getTime() - (trArrive ? trCar.dur * 1000 : 0))),
     acts: [[trCar.gm, "🧭 Lancer la navigation"]], plan: () => { const sg = [{ pts: trCar.pts, color: "#f26b1d", walk: false, from: trCar.A.name }]; sg.startName = trCar.A.name === "ta position" ? "Toi" : trCar.A.name; sg.endName = trCar.B.name; return sg; } })] : [];
-  $("#tr-res").replaceChildren(...(trFilter === "all" || trFilter === "car" ? carCard : []), ...trCards.filter(c => trFilter === "all" || c.cat === trFilter).slice(0, 6).map(c => routeCard(c.card)),
+  $("#tr-res").replaceChildren(...(trFilter === "all" || trFilter === "drive" ? carCard : []), ...trCards.filter(c => trFilter === "all" || c.cat === trFilter).slice(0, 6).map(c => routeCard(c.card)),
     ...(ll ? [el("div", { class: "grid2", style: "margin-top:10px" }, lb(`https://waze.com/ul?ll=${ll}&navigate=yes`, "🚙", "En voiture avec Waze"), lb(`https://maps.apple.com/?daddr=${ll}`, "🗺️", "Plans (iPhone)"))] : []));
 }
 $("#tr-go").addEventListener("click", findTrains);
@@ -3825,7 +3868,7 @@ const RECIPES = [
 ];
 /* Recettes de saison : chaque recette a ses saisons (aut = automne, hiv, pri, ete). Sans étiquette = toute l'année. Les suggestions changent toutes seules avec le mois. */
 const SEASON_TAGS = { 0: "ete", 2: "aut hiv", 6: "aut hiv", 7: "aut hiv", 9: "ete", 11: "aut hiv pri", 12: "hiv", 15: "aut hiv", 16: "aut hiv", 18: "aut hiv", 19: "aut", 20: "aut hiv", 21: "aut hiv", 22: "aut hiv", 23: "aut hiv", 24: "pri", 25: "pri ete", 26: "pri", 27: "pri", 28: "ete", 29: "ete", 30: "ete", 31: "ete", 32: "aut hiv", 33: "aut hiv", 36: "pri ete", 37: "ete", 39: "aut hiv", 40: "hiv", 43: "aut hiv", 44: "ete", 45: "ete", 46: "aut hiv", 47: "ete", 48: "ete", 49: "aut hiv", 50: "pri ete", 51: "aut hiv", 52: "hiv", 57: "aut hiv", 68: "aut hiv", 69: "aut hiv", 77: "aut hiv", 82: "ete", 81: "pri ete" };
-const CATS = [["fav", "❤️", "Préférées"], ["carnet", "📒", "Mon carnet"], ["entree", "🥗", "Entrées"], ["plat", "🍽️", "Plats"], ["dessert", "🍰", "Desserts"], ["boisson", "🥤", "Boissons"], ["healthy", "🌿", "Healthy"], ["pain", "🍞", "Pains"], ["monde", "🌍", "Monde"], ["fete", "🎉", "Fête"], ["ramadan", "🌙", "Ramadan"]];
+const CATS = [["fav", "❤️", "Préférées"], ["carnet", "📒", "Mon carnet"], ["entree", "🥗", "Entrées"], ["plat", "🍽️", "Plats"], ["soupe", "🥣", "Soupes"], ["dessert", "🍰", "Desserts"], ["boisson", "🥤", "Boissons"], ["healthy", "🌿", "Healthy"], ["pain", "🍞", "Pains"], ["monde", "🌍", "Monde"], ["fete", "🎉", "Fête"], ["ramadan", "🌙", "Ramadan"]];
 const RCAT = {}; const setCat = (c, ...ix) => ix.forEach(i => { RCAT[i] = c; });
 setCat("entree", 7, 15, 20, 23, 25, 26, 27, 28, 30, 41, 42, 43, 44, 45, 46);
 setCat("dessert", 32, 33, 34, 35, 36, 37, 38, 39, 40);
@@ -3841,7 +3884,7 @@ setCat("monde", 109, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 1
 const APPL = { mp: "🍞 Machine à pain", af: "🍟 Air fryer", fo: "🔥 Four", pl: "🍳 Plaque", ro: "🥣 Robot", ba: "🌀 Batteur" };
 const RAPPL = { 0: "pl", 1: "pl", 2: "pl", 3: "pl", 5: "fo", 6: "pl ro", 7: "pl", 8: "pl", 9: "fo", 10: "pl", 11: "fo", 12: "fo", 13: "fo", 14: "af fo", 15: "pl", 16: "fo pl", 17: "af", 18: "fo", 19: "pl", 20: "pl", 21: "fo", 22: "pl", 24: "pl", 26: "pl", 29: "pl", 31: "fo af", 32: "pl", 33: "fo af", 34: "ro fo", 35: "ba", 37: "ro fo", 38: "ro pl", 39: "pl", 41: "ro", 43: "pl", 49: "pl", 51: "pl", 52: "pl", 53: "pl", 54: "pl", 55: "fo af", 56: "ba fo", 57: "fo", 58: "pl", 59: "pl af", 60: "pl", 63: "mp", 64: "mp", 65: "pl ro", 66: "fo ro", 67: "fo ro", 68: "af", 69: "af", 70: "af", 71: "af", 72: "mp", 73: "mp", 74: "mp", 75: "mp", 76: "fo", 77: "pl ro", 78: "pl", 79: "pl", 80: "pl", 81: "pl", 83: "pl", 84: "ro", 85: "pl", 86: "pl", 87: "pl", 88: "pl", 89: "pl", 90: "pl", 91: "pl", 92: "ro" };
 const applOf = k => typeof k === "number" ? (RAPPL[k] || "").split(" ").filter(Boolean) : (((myRecipes.find(x => "m:" + x.id === k) || {}).a) || []);
-const catOf = k => typeof k === "number" ? (RCAT[k] || "plat") : ((myRecipes.find(x => "m:" + x.id === k) || {}).c || "plat");
+const catOf = k => recipeCategories[k] || (typeof k === "number" ? (RCAT[k] || "plat") : ((myRecipes.find(x => "m:" + x.id === k) || {}).c || "plat"));
 const seasonOf = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || m <= 2 ? "hiv" : m <= 5 ? "pri" : m <= 8 ? "ete" : "aut"; };
 const SEASON_NAME = { hiv: "d'hiver", pri: "de printemps", ete: "d'été", aut: "d'automne" };
 const inSeason = (i, sea) => !SEASON_TAGS[i] || SEASON_TAGS[i].split(" ").includes(sea);
@@ -3853,6 +3896,15 @@ const pickCat = cat => {
 };
 let mealPeople = store.get("mealPeople", 4), mealPick = store.get("mealCook", []), mealShown = store.get("mealSeasonShown2", null), mealCat = store.get("mealCat", "fav");
 let mealFav = store.get("mealFav", []), myRecipes = store.get("myRecipes", []), recipeHidden = store.get("recipeHidden", []);
+let recipeCategories = store.get("recipeCategories", {}), chorbaMoved = false;
+for (const r of myRecipes) if (/chorba/i.test(r.n || "") && r.c !== "soupe") { r.c = "soupe"; recipeCategories["m:" + r.id] = "soupe"; chorbaMoved = true; }
+if (chorbaMoved) { store.set("myRecipes", myRecipes); store.set("recipeCategories", recipeCategories); }
+function setRecipeCategory(key, cat) {
+  if (!CATS.some(([c]) => c === cat && c !== "fav" && c !== "carnet")) return;
+  recipeCategories[key] = cat;
+  if (typeof key === "string") { const r = myRecipes.find(x => "m:" + x.id === key); if (r) { r.c = cat; store.set("myRecipes", myRecipes); } }
+  store.set("recipeCategories", recipeCategories); renderMeals(); renderTiles();
+}
 const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1); };
 if (!mealShown || mealShown.k !== monthKey()) { mealShown = { k: monthKey() }; }
 const shownFor = cat => { if (!mealShown[cat]) { mealShown[cat] = pickCat(cat); store.set("mealSeasonShown2", mealShown); } return mealShown[cat]; };
@@ -4053,12 +4105,14 @@ function recipeFiche(key) {
   const allProgress = store.get("recipeProgress", {}), checkedSteps = Array.isArray(allProgress[key]) ? allProgress[key] : [];
   const chip = (txt, on, fn, extra) => el("button", { class: "chip" + (on ? " on" : ""), type: "button", text: txt, onclick: fn, ...(extra || {}) });
   const meta = k2 => { recipeMeta[key] = Object.assign({}, recipeMeta[key], k2); saveMeta(); renderMeals(); };
+  const category = el("label", { class: "fiche-line" }, el("b", { text: "📂 Rubrique" }), el("select", { "aria-label": `Rubrique de ${n}`, onchange: e => setRecipeCategory(key, e.target.value) }, ...CATS.filter(([c]) => c !== "fav" && c !== "carnet").map(([c, ic, label]) => el("option", { value: c, selected: catOf(key) === c, text: `${ic} ${label}` }))));
   return el("details", { class: "fiche", open: false, ontoggle: ev => { const d = ev.target; if (d.open) { ficheOpen = key; document.querySelectorAll("#view-recettes details.fiche[open]").forEach(o => { if (o !== d) o.open = false; }); } else if (ficheOpen === key) ficheOpen = null; } },
     el("summary", { class: "fiche-h", onclick: ev => { ev.preventDefault(); openRecipePage(key); } }, el("button", { class: "cook", type: "button", "aria-label": "À cuisiner : " + n, "aria-pressed": String(mealPick.includes(key)), text: mealPick.includes(key) ? "✅" : "☐", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealPick = mealPick.includes(key) ? mealPick.filter(x => x !== key) : [...mealPick, key]; store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }), el("button", { class: "cook", type: "button", "aria-label": (fav ? "Retirer des préférées : " : "Garder dans mes préférées : ") + n, "aria-pressed": String(fav), text: fav ? "❤️" : "🤍", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealFav = fav ? mealFav.filter(x => x !== key) : [...mealFav, key]; store.set("mealFav", mealFav); renderMeals(); } }), el("span", { class: "big", text: e }), el("h3", { text: n }), mine ? null : el("button", { class: "cook x", type: "button", "aria-label": "Écarter cette recette : " + n, text: "✕", style: "font-size:1.2rem;opacity:.6", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); hideIdea(key); } }), el("span", { class: "fiche-sub", text: [mm ? `⏱️ ${mm} min` : "", applOf(key).map(c => (APPL[c] || "").split(" ")[0]).join(""), dd ? DIFF_EMO[dd] : ""].filter(Boolean).join(" ") })),
     el("div", { class: "fiche-b" },
       el("div", { class: "fiche-line" }, el("b", { text: "⏱️ Préparation" }), chip(mm ? `${mm} min` : "à noter", !!mm, () => { const v = prompt("Combien de minutes pour préparer ?", mm || ""); if (v === null) return; const x = parseInt(v, 10); meta({ m: x > 0 ? x : 0 }); })),
       applOf(key).length ? el("div", { class: "fiche-line" }, el("b", { text: "🧑‍🍳 Avec" }), ...applOf(key).map(c => el("span", { class: "chip on", text: APPL[c] || c }))) : null,
       el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x })))),
+      category,
       el("div", { class: "fiche-line" }, el("b", { text: "👥 Pour" }), ...[1, 2, 3, 4, 5, 6, 8].map(x => chip(String(x), people === x, () => { recipePeople[key] = x; saveMeta(); renderMeals(); })), el("span", { class: "small muted", text: "personnes" })),
       r[7] ? el("p", { class: "small muted recipe-note", text: r[7] }) : null,
       el("h4", { text: "🧂 Ingrédients" }),
@@ -4196,7 +4250,7 @@ function myrecFromIdea(key) {
   $("#myrec-title").textContent = "✏️ Ma version de « " + r[1] + " »"; $("#myrec-save").textContent = "💾 Enregistrer ma version";
   $("#myrec-card").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-const CATCHIPS = [["entree", "🥗 Entrée"], ["plat", "🍽️ Plat"], ["dessert", "🍰 Dessert"], ["boisson", "🥤 Boisson"], ["healthy", "🌿 Healthy"], ["pain", "🍞 Pain"], ["monde", "🌍 Monde"], ["fete", "🎉 Fête"], ["ramadan", "🌙 Ramadan"]];
+const CATCHIPS = [["entree", "🥗 Entrée"], ["plat", "🍽️ Plat"], ["soupe", "🥣 Soupe"], ["dessert", "🍰 Dessert"], ["boisson", "🥤 Boisson"], ["healthy", "🌿 Healthy"], ["pain", "🍞 Pain"], ["monde", "🌍 Monde"], ["fete", "🎉 Fête"], ["ramadan", "🌙 Ramadan"]];
 function drawCatChips() {
   const cur = $("#myrec-cat").value || "plat";
   $("#myrec-catchips").replaceChildren(...CATCHIPS.map(([c, t]) => el("button", { class: "chip" + (cur === c ? " on" : ""), type: "button", "aria-pressed": String(cur === c), onclick: () => { $("#myrec-cat").value = c; drawCatChips(); } }, el("span", { class: "ci", text: t.split(" ")[0] }), el("span", { text: t.split(" ").slice(1).join(" ") }))));
@@ -4513,7 +4567,7 @@ function renderShop() {
   const order = getAisleOrder();
   const delBtn = i => el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + i.name, text: "✕", onclick: e => { e.preventDefault(); shop = shop.filter(x => x !== i); saveShop(); } });
   const row = i => editId === i.id ? editRow(i) : el("label", { class: "shop-item" + (i.done ? " done" : "") },
-    el("input", { type: "checkbox", checked: !!i.done, onchange: e => { i.done = e.target.checked; saveShop(); if (i.done) caisseWatch(i); } }),
+    el("input", { type: "checkbox", checked: !!i.done, onchange: e => { i.done = e.target.checked; saveShop(); } }),
     el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null),
     favBtn(i.name), editBtn(i), delBtn(i));
   // ⭐ Mes favoris, toujours en tête : cochables s'ils sont sur la liste, sinon un « + » pour les ajouter
@@ -4603,35 +4657,31 @@ function addMany(lines, aisle = null) {
   return added;
 }
 $("#shop-paste-go").addEventListener("click", () => { addMany($("#shop-paste").value.split(/\n|;/)); $("#shop-paste").value = ""; });
-/* Avant la caisse : l'appli vérifie ce qui n'est pas coché.
-   Toute seule quand je coche un article du dernier rayon de ma liste, ou quand je touche « Je passe en caisse ». */
+/* Vérification manuelle avant la caisse : l'appli ne peut contrôler que les articles de la liste. */
 const aisleOf = i => i.aisle || rayonOf(i.name);
-let caisseShown = "";
-function caisseAlert(auto) {
+function caisseAlert() {
   const left = shop.filter(i => !i.done);
   $("#caisse")?.remove();
-  if (!left.length) { if (!auto) { const ok = el("div", { id: "caisse", class: "caisse ok" }, el("b", { text: "✅ Tout est dans ton panier, bonne caisse !" })); document.body.append(ok); setTimeout(() => ok.remove(), 2500); } return; }
-  try { navigator.vibrate?.([180, 90, 180]); } catch {}
+  if (!left.length) {
+    const ok = el("div", { id: "caisse", class: "caisse ok", role: "status" },
+      el("h3", { text: "✅ Tout est coché dans ta liste" }),
+      el("p", { text: "Vérifie qu'il ne manque rien : l'appli ne peut contrôler que les articles que tu as ajoutés à la liste." }),
+      el("button", { class: "btn primary", type: "button", text: "Fermer", onclick: () => ok.remove() }));
+    document.body.append(ok); return;
+  }
   const order = getAisleOrder(), byAisle = {};
   for (const i of left) (byAisle[aisleOf(i)] = byAisle[aisleOf(i)] || []).push(i);
-  const box = el("div", { id: "caisse", class: "caisse", role: "alertdialog", "aria-label": "Avant la caisse" },
-    el("h3", { text: `⚠️ Avant la caisse : ${left.length} article${left.length > 1 ? "s" : ""} pas encore pris` }),
+  const box = el("div", { id: "caisse", class: "caisse", role: "dialog", "aria-label": "Vérifier la liste avant la caisse" },
+    el("h3", { text: `🔎 À vérifier : ${left.length} article${left.length > 1 ? "s" : ""} encore décoché${left.length > 1 ? "s" : ""}` }),
+    el("p", { class: "small", text: "Cette liste ne permet pas de savoir si tu as oublié un article. Coche ici uniquement ce que tu as réellement pris." }),
     ...order.filter(a => byAisle[a]).map(a => el("div", { class: "caisse-grp" }, el("div", { class: "small muted", text: `${AISLE_EMO[a] || "📦"} ${aisleName(a)}` }),
       ...byAisle[a].map(i => el("label", { class: "shop-item" }, el("input", { type: "checkbox", onchange: e => { i.done = e.target.checked; saveShop(); } }),
         el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null))))),
-    el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", text: "👍 C'est bon", onclick: () => box.remove() })));
+    el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", text: "Retourner à ma liste", onclick: () => box.remove() })));
   document.body.append(box);
 }
-function caisseWatch(i) {
-  const withItems = getAisleOrder().filter(a => shop.some(x => aisleOf(x) === a));
-  const last = withItems[withItems.length - 1], left = shop.filter(x => !x.done);
-  if (!left.length || aisleOf(i) !== last) return;
-  const key = left.map(x => x.name).join("|");
-  if (caisseShown === key) return;
-  caisseShown = key; caisseAlert(true);
-}
-$("#shop-caisse").addEventListener("click", () => caisseAlert(false));
-$("#shop-done").addEventListener("click", () => {
+$("#shop-caisse").addEventListener("click", caisseAlert);
+function archiveCheckedShopItems() {
   const bought = shop.filter(i => i.done);
   if (!bought.length) { $("#shop-msg").textContent = "Coche d'abord les articles que tu as pris."; return; }
   const d = todayISO();
@@ -4640,6 +4690,20 @@ $("#shop-done").addEventListener("click", () => {
   shop = shop.filter(i => !i.done);
   $("#shop-msg").textContent = `${bought.length} article${bought.length > 1 ? "s" : ""} enregistré${bought.length > 1 ? "s" : ""} dans ton historique.`;
   saveShop();
+}
+$("#shop-done").addEventListener("click", () => {
+  const bought = shop.filter(i => i.done), left = shop.filter(i => !i.done);
+  if (!bought.length) { $("#shop-msg").textContent = "Coche d'abord les articles que tu as pris."; return; }
+  $("#caisse")?.remove();
+  const box = el("div", { id: "caisse", class: "caisse", role: "alertdialog", "aria-label": "Confirmation de fin des courses", "aria-modal": "true" },
+    el("h3", { text: "Vérifie ta liste avant de terminer" }),
+    el("p", { text: `${bought.length} article${bought.length > 1 ? "s cochés" : " coché"}${left.length ? ` ; ${left.length} article${left.length > 1 ? "s restent" : " reste"} décoché${left.length > 1 ? "s" : ""}.` : ". Tous les articles de ta liste sont cochés."} L'appli ne peut pas savoir si tu as oublié un article qui n'est pas dans la liste.` }),
+    left.length ? el("div", { class: "caisse-grp" }, el("b", { text: "Encore à prendre" }),
+      ...left.map(i => el("div", { class: "shop-item" }, el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null)))) : null,
+    el("div", { class: "row" },
+      el("button", { class: "btn", type: "button", text: "Continuer les courses", onclick: () => box.remove() }),
+      el("button", { class: "btn primary", type: "button", text: `Terminer et archiver ${bought.length} article${bought.length > 1 ? "s" : ""}`, onclick: () => { box.remove(); archiveCheckedShopItems(); } })));
+  document.body.append(box);
 });
 function renderBackups() {
   const box = $("#shop-back-list"); if (!box) return; const b = store.get("shopBackups", []).slice().reverse();
@@ -5611,9 +5675,10 @@ function renderBien() {
 $("#bien-form").addEventListener("submit", e => { e.preventDefault(); bienMine.push({ id: uid(), t: $("#bien-t").value.trim(), x: $("#bien-x").value.trim() }); store.set("bienMine", bienMine); e.target.reset(); renderBien(); });
 renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
-show("home");
-let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 60000) { show("home"); relocateAll(true); } });
+let startupView = store.get("view", "home"), startupScroll = null;
+try { const saved = JSON.parse(sessionStorage.getItem("mq:restoreView") || "null"); sessionStorage.removeItem("mq:restoreView"); if (saved) { startupView = saved.view || startupView; startupScroll = Number.isFinite(saved.scroll) ? saved.scroll : null; } } catch {}
+show(startupView);
+if (startupScroll != null) requestAnimationFrame(() => window.scrollTo(0, startupScroll));
 loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo(); relocateAll(true);
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
 $("#store-detect").addEventListener("click", () => detectStore(true));
@@ -5801,7 +5866,7 @@ const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const loadJs = src => new Promise((ok, ko) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = ko; document.head.append(t); });
 let fbDoc = null, pending = new Set(), pushTimer = 0, wantReload = false, remoteSeen = false;
 const syncSay = (state, msg) => { $("#sync-state").textContent = state; if (msg != null) $("#sync-msg").textContent = msg; };
-const reloadSoon = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { wantReload = true; return; } location.reload(); };
+const reloadSoon = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { wantReload = true; return; } try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {} location.reload(); };
 document.addEventListener("focusout", () => setTimeout(() => { if (wantReload) reloadSoon(); }, 300));
 function flush() {
   if (!fbDoc || !remoteSeen || !pending.size) return;
