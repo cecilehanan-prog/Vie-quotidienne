@@ -5710,7 +5710,7 @@ function renderBien() {
 $("#bien-form").addEventListener("submit", e => { e.preventDefault(); bienMine.push({ id: uid(), t: $("#bien-t").value.trim(), x: $("#bien-x").value.trim() }); store.set("bienMine", bienMine); e.target.reset(); renderBien(); });
 renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
-let startupView = store.get("view", "home"), startupScroll = null;
+let startupView = "home", startupScroll = null;
 try { const saved = JSON.parse(sessionStorage.getItem("mq:restoreView") || "null"); sessionStorage.removeItem("mq:restoreView"); if (saved) { startupView = saved.view || startupView; startupScroll = Number.isFinite(saved.scroll) ? saved.scroll : null; } } catch {}
 show(startupView);
 if (startupScroll != null) requestAnimationFrame(() => window.scrollTo(0, startupScroll));
