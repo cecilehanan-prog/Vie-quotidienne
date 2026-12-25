@@ -697,6 +697,22 @@ header.top #today-date .dw { font-size: .78rem; text-transform: capitalize; lett
 header.top #today-date .dm { font-size: .9rem; font-weight: 600; color: var(--fg); text-transform: capitalize; }
 header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg); line-height: 1; }
 </style>
+<style>
+/* Page par page (CéHa, 25/12) : petites tuiles en haut de chaque rubrique, une seule page affichée à la fois */
+.pg-off { display: none !important; }
+section.view { align-content: start; } #view-recettes .subnav { padding: 0 8px; }
+form.inline > .datebox { flex: 1 1 190px; }
+.subnav { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; }
+.subtile { position: relative; border: 2px solid transparent; border-radius: 16px; background: transparent; color: var(--fg); padding: 7px 2px 6px; display: grid; justify-items: center; align-content: start; gap: 5px; cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.15; text-align: center; min-width: 0; }
+.subtile i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--sec); color: #fff; }
+.subtile svg { width: 27px; height: 27px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.subtile[aria-pressed="true"] { background: var(--surface); border-color: var(--sec); font-weight: 700; }
+.subtile .count { position: absolute; top: 2px; right: 50%; margin-right: -34px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 999px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); font-size: .76rem; font-weight: 700; display: grid; place-items: center; }
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; grid-column: 1 / -1; }
+.pager[hidden] { display: none; }
+.pager .btn { justify-content: center; min-height: 44px; font-weight: 700; } .pager .btn:disabled { opacity: .3; }
+.pager b { white-space: nowrap; }
+</style>
 <div class="wrap">
   <header class="top">
     <h1 id="greet">Bonjour</h1>
@@ -733,7 +749,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
     </article>
 
     <article class="card" data-sec="gab" id="gab-home" hidden>
-      <div class="card-head"><h2>🎒 Trajet de Gabriel</h2><button class="btn" data-goto="move">Voir tout</button></div>
+      <div class="card-head"><h2>🎒 Trajet de Gabriel</h2><button class="btn" data-goto="move" data-page="gab">Voir tout</button></div>
       <div id="gab-home-body"></div>
     </article>
 
@@ -758,7 +774,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
 
 
     <article class="card" data-sec="admin">
-      <div class="card-head"><h2>Démarches administratives à faire</h2><button class="btn" data-goto="admin">Voir tout</button></div>
+      <div class="card-head"><h2>Démarches administratives à faire</h2><button class="btn" data-goto="admin" data-page="adm">Voir tout</button></div>
       <div class="list" id="home-reminders"></div>
     </article>
 
@@ -947,7 +963,7 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
       </form>
       <div class="list" id="pharma-list"></div>
     </article>
-    <button class="linkbox" type="button" data-goto="recettes" style="width:100%;margin-bottom:12px"><i class="emo">🍽️</i><strong>Mes recettes</strong><span>Choisis tes repas, les ingrédients arrivent ici</span></button>
+    <button class="linkbox" type="button" id="shop-recipes" data-goto="recettes" style="width:100%;margin-bottom:12px"><i class="emo">🍽️</i><strong>Mes recettes</strong><span>Choisis tes repas, les ingrédients arrivent ici</span></button>
 
 
     <article class="card" data-sec="tank">
@@ -1163,10 +1179,8 @@ header.top #today-date .dn { font-size: 2rem; font-weight: 800; color: var(--fg)
     </article>
 
     <article class="card" data-sec="trip">
-      <details>
-        <summary>📱 Toutes mes applis</summary>
-        <div class="apps" id="my-apps" style="margin-top:12px"></div>
-      </details>
+      <h2>📱 Toutes mes applis</h2>
+      <div class="apps" id="my-apps" style="margin-top:12px"></div>
     </article>
 
   </section>
@@ -1618,11 +1632,12 @@ async function autoTripHere(force) {
   const f = $("#trip-from"); if (!f || (!force && f.value && f.value !== "Tarare" && !/Ma position/.test(f.value))) return;
   const p = await hereOnce(); if (p) { tripHere = p; f.value = "📍 Ma position"; }
 }
-function show(id) {
+function show(id, page) {
   if (!$("#view-" + id)) id = "home";
   for (const sec of document.querySelectorAll("section.view")) sec.hidden = sec.id !== "view-" + id;
   for (const b of $("#tabbar").children) b.setAttribute("aria-current", b.dataset.view === id ? "page" : "false");
   store.set("view", id);
+  openPage(id, page);
   if (id === "news" && !newsLoaded) loadNews(currentFeed);
   if (id === "move") setTimeout(refreshMove);
   if (id === "rdv") renderRdv();
@@ -1635,7 +1650,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if (!g) return;
   if (g.dataset.feed) currentFeed = g.dataset.feed, newsLoaded = false;
-  show(g.dataset.goto);
+  show(g.dataset.goto, g.dataset.page);
 });
 
 /* ---------- pictos et couleurs ---------- */
@@ -1681,6 +1696,112 @@ for (const card of document.querySelectorAll(".card[data-sec]")) {
   const h = card.querySelector("h2"); if (!h) continue;
   const b = el("span", { class: "badge" }); b.innerHTML = svg(SEC_ICON[card.dataset.sec] || ICONS.home);
   h.prepend(b);
+}
+/* ---------- page par page (CéHa, 25/12) ----------
+   Chaque rubrique montre de petites tuiles en haut et UNE page à la fois : plus besoin de scroller.
+   [clé, nom de la tuile, picto, couleur, éléments de la page (n'importe quel élément qui s'y trouve), pastille] ; la 1re page s'affiche en premier.
+   Un nouvel article ajouté dans une rubrique doit aussi être ajouté ici, sinon il reste visible sur toutes les pages. */
+const PIC = {
+  ticket: '<path d="M4 7.5h16v3a2 2 0 0 0 0 3.5v3H4v-3a2 2 0 0 0 0-3.5z"/><path d="M14 8v1.5M14 11.5v1.5M14 15v1.5"/>',
+  heart: SEC_ICON.good, bag: '<rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.500V8M5 13h14"/>',
+  apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.8 5.4-1.8 6 0M14.5 10h4M14.5 14h4"/>',
+  plus: '<path d="M5 4h10l4 4v12H5z"/><path d="M12 10v7M8.5 13.500h7"/>',
+  book: SEC_ICON.books, search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  care: '<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
+  scissors: '<circle cx="6" cy="6.5" r="2.5"/><circle cx="6" cy="17.5" r="2.5"/><path d="M8 8l12 9M8 16l12-9"/>',
+  flower: '<circle cx="12" cy="12" r="2.3"/><circle cx="12" cy="6.5" r="2.8"/><circle cx="17.2" cy="10.3" r="2.8"/><circle cx="15.2" cy="16.5" r="2.8"/><circle cx="8.8" cy="16.5" r="2.8"/><circle cx="6.8" cy="10.3" r="2.8"/>',
+  bottle: '<path d="M10 3h4v4l2.5 3v9.500a1.5 1.5 0 0 1-1.5 1.500H9a1.5 1.5 0 0 1-1.5-1.500V10L10 7z"/><path d="M7.5 14h9"/>',
+  plaster: '<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M11 11h.01M13 13h.01M13 10.500h.01M11 13.500h.01"/>',
+  pen: '<path d="M4 20l1-4.500L16.5 4l3.5 3.500L8.5 19z"/><path d="M14 6.500l3.5 3.5"/>',
+  mega: '<path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18.5 9a4 4 0 0 1 0 6"/>',
+  beads: '<circle cx="12" cy="4.5" r="1.6"/><circle cx="17" cy="6.5" r="1.6"/><circle cx="19" cy="11.5" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="8" cy="16" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/><circle cx="7" cy="6.5" r="1.6"/><path d="M12 17v4.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  sync: '<path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/>',
+  mask: SEC_ICON.culture, map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>', bus: SEC_ICON.metro,
+};
+const numIn = sel => () => +((($(sel) || {}).textContent || "").match(/\d+/) || [0])[0];
+const itemsIn = sel => () => document.querySelectorAll(sel + " .item:not(.done)").length;
+const PAGES = {
+  home: [["wx", "Météo", "wx", "wx", "#wx-body"], ["rdv", "RDV du jour", "agenda", "agenda", "#home-agenda", itemsIn("#home-agenda")], ["gab", "Trajet Gabriel", PIC.bag, "gab", "#gab-home-body"], ["rap", "Rappels", "rappel", "rappel", "#rap-list", itemsIn("#rap-list")],
+    ["traf", "Info trafic", "traf", "car", "#home-alerts"], ["dem", "Démarches", "admin", "admin", "#home-reminders", itemsIn("#home-reminders")], ["todo", "À faire", "todo", "todo", "#todo-list", itemsIn("#todo-list")], ["sync", "Synchro", PIC.sync, "sync", "#sync-msg"]],
+  home2: [["shop", "Courses", "shop", "shop", "#shop-list, #shop-recipes", numIn("#shop-count")], ["pharma", "Pharmacie", "pharma", "pharma", "#pharma-list", numIn("#pharma-count")], ["loyal", "Cartes fidélité", "loyal", "loyal", "#loyal-list"], ["wish", "Envies", "wish", "wish", "#wish-list", numIn("#wish-count")],
+    ["chores", "Tâches", "chores", "chores", "#chore-list"], ["prices", "Prix", "prices", "prices", "#pr-list"], ["tank", "Carburant", "tank", "tank", "#tank-list"], ["energy", "Élec. et eau", "energy", "energy", "#meter-list"]],
+  move: [["go", "Aller à…", "car", "car", "#voice-card, #tr-to"], ["tarare", "Tarare", PIC.bus, "tarare", "#ta-body"], ["lyon", "Lyon", PIC.bus, "lyon", "#ly-body"], ["rail", "Trains", "rail", "rail", "#dep-res"],
+    ["traf", "Info trafic", "traf", "traf", "#trip-alerts"], ["drive", "En voiture", "drive", "drive", "#fuel-body"], ["near", "Près de moi", "near", "near", "#around-find"], ["gab", "Gabriel", PIC.bag, "gab", "#gab-move-body"]],
+  trip: [["guide", "Visiter une ville", PIC.map, "guide", "#guide-q"], ["plan", "Préparer un voyage", "trip", "trip", "#trip-to"], ["tickets", "Mes billets", PIC.ticket, "trip", "#vt-list", numIn("#vt-count")], ["dreams", "Mes envies", PIC.heart, "trip", "#dream-list"], ["apps", "Mes applis", PIC.apps, "trip", "#my-apps"]],
+  auto: [["cars", "Mes véhicules", "auto", "auto", "#auto-list, #auto-add"], ["permit", "Mon permis", PIC.id, "auto", "#permit-row"]],
+  recettes: [["book", "Mes recettes", "meals", "meals", "#fav-grid"], ["add", "Ajouter une recette", PIC.plus, "meals", "#myrec-form"]],
+  rdv: [["pros", "Mes adresses", PIC.scissors, "rdv", "#rdv-pros"], ["doc", "Santé", PIC.care, "rdv", "#doc-quick2"], ["find", "Près de moi", "near", "rdv", "#rdv-find"]],
+  bien: [["cycle", "Mon cycle", PIC.flower, "cycle", "#cyc-body"], ["rules", "Règles d’or", "bienwarn", "bienwarn", "#bien-rules"], ["kit", "Huiles", PIC.bottle, "bien", "#kit-list"], ["bobo", "Petits bobos", PIC.plaster, "bien", "#bobo-list"],
+    ["nature", "Argile, miel", "bien", "bien", "#nature-list"], ["ionic", "Bain de pieds", "ionic", "ionic", "#ionic"], ["mine", "Mes recettes", PIC.pen, "bien", "#bien-mine"]],
+  serenite: [["pray", "Prières", PIC.clock, "pray", "#pray-today"], ["quran", "Sourates", PIC.book, "pray", "#q-surah"], ["dhikr", "Douas et dhikr", PIC.beads, "pray", "#dk-list"], ["ram", "Ramadan", "pray", "pray", "#ram-body"], ["gml", "Nouvelles", PIC.mega, "pray", "#gml-news"]],
+  culture: [["ideas", "Idées sorties", PIC.mask, "culture", "#outing-list", numIn("#outing-count")], ["loved", "Sorties aimées", "loved", "loved", "#loved-list"], ["films", "Films", "films", "films", "#film-list"], ["books", "Livres", "books", "books", "#book-list"]],
+  admin: [["links", "Accès rapides", "links", "links", "[data-sec=links]"], ["adm", "Démarches", "admin", "admin", "#admin-list"], ["keep", "Durée à garder", "keep", "keep", "#keep-list"], ["papers", "Mes papiers", "papers", "papers", "#papers-list"]],
+};
+const pageNow = {}, pageEls = {};
+for (const [id, defs] of Object.entries(PAGES)) {
+  const sec = $("#view-" + id); pageEls[id] = {};
+  for (const [key, , , , sel] of defs) pageEls[id][key] = [...new Set([...sec.querySelectorAll(sel)].map(n => { while (n.parentNode !== sec) n = n.parentNode; return n; }))];
+  const all = Object.values(pageEls[id]).flat(), first = [...sec.children].find(n => all.includes(n));
+  const cols = defs.length > 6 || defs.length === 4 ? 4 : Math.min(3, defs.length);
+  sec.insertBefore(el("nav", { class: "subnav", "aria-label": "Pages de la rubrique", style: "--cols:" + cols }), first);
+  let t = 0;
+  new MutationObserver(m => { if (m.every(x => x.target.closest && x.target.closest(".subnav"))) return; clearTimeout(t); t = setTimeout(() => paintPages(id), 120); }).observe(sec, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+}
+function paintPages(id) {
+  const nav = $("#view-" + id + " .subnav"); if (!nav) return;
+  // une page sans rien à montrer aujourd'hui (ex. le trajet de Gabriel) n'a pas de tuile
+  const defs = PAGES[id].filter(d => pageEls[id][d[0]].some(n => !n.hidden));
+  if (!defs.some(d => d[0] === pageNow[id])) pageNow[id] = defs[0][0];
+  for (const d of PAGES[id]) for (const n of pageEls[id][d[0]]) n.classList.toggle("pg-off", d[0] !== pageNow[id]);
+  const sig = JSON.stringify([pageNow[id], defs.map(d => [d[0], d[5] ? d[5]() : 0])]); if (nav.dataset.sig === sig) return; nav.dataset.sig = sig;
+  const focused = nav.contains(document.activeElement) && document.activeElement.dataset.key;
+  nav.replaceChildren(...defs.map(([key, label, ic, color, , count]) => {
+    const n = count ? count() : 0, pic = el("i", { "aria-hidden": "true" }); pic.innerHTML = svg(SEC_ICON[ic] || ic);
+    return el("button", { class: "subtile", type: "button", "data-sec": color, "data-key": key, "aria-pressed": String(key === pageNow[id]), onclick: () => {
+      const s = $("#view-" + id); s.style.minHeight = Math.max(0, scrollY + innerHeight - s.offsetTop) + "px"; // l'écran ne saute pas si la nouvelle page est plus courte
+      pageNow[id] = key; paintPages(id);
+    } }, pic, el("span", { text: label }), n ? el("span", { class: "count", text: n }) : null);
+  }));
+  if (focused) nav.querySelector(`[data-key="${focused}"]`)?.focus();
+}
+function openPage(id, page) { if (!PAGES[id]) return; $("#view-" + id).style.minHeight = ""; pageNow[id] = page || PAGES[id][0][0]; paintPages(id); }
+/* Longues listes : quelques lignes à la fois, avec Avant / Après. Un titre (mois, rubrique) commence toujours une nouvelle page. */
+const pagers = [];
+function pager(sel, size, head) {
+  const list = $(sel); if (!list) return;
+  let cur = 0, mark = "", groups = [];
+  const prev = el("button", { class: "btn", type: "button", text: "⬅️ Avant", onclick: () => go(cur - 1) }), next = el("button", { class: "btn", type: "button", text: "Après ➡️", onclick: () => go(cur + 1) }), pos = el("b", { "aria-live": "polite" });
+  const bar = el("div", { class: "pager", hidden: true }, prev, pos, next); list.after(bar);
+  const paint = () => {
+    const kids = [...list.children]; groups = [];
+    if (head && kids.some(k => k.matches(head))) {
+      let g = null, open = true; // « open » : on vient de lire des titres, la suite reste avec eux
+      for (const k of kids) { const isH = k.matches(head) || k.matches(".ev-year"); if (!g || (isH && !open)) groups.push(g = []); g.push(k); open = isH; }
+    } else for (let i = 0; i < kids.length; i += size) groups.push(kids.slice(i, i + size));
+    const m = kids[0] ? kids[0].textContent : ""; if (m !== mark) { mark = m; cur = 0; }
+    cur = Math.max(0, Math.min(cur, groups.length - 1));
+    groups.forEach((g, i) => g.forEach(k => k.classList.toggle("pg-off", i !== cur)));
+    bar.hidden = groups.length < 2 || list.hidden; prev.disabled = cur === 0; next.disabled = cur === groups.length - 1; pos.textContent = `${cur + 1} / ${groups.length}`;
+  };
+  const go = i => { cur = i; paint(); if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" }); };
+  pagers.push(n => { const i = groups.findIndex(g => g.some(k => k.contains(n))); if (i >= 0 && i !== cur) { cur = i; paint(); } });
+  new MutationObserver(paint).observe(list, { childList: true, attributes: true, attributeFilter: ["hidden"] }); paint();
+}
+pager("#news-list", 6); pager("#gml-news", 5); pager("#agenda-list", 8, ".ev-month"); pager("#keep-list", 7); pager("#kit-list", 4); pager("#bobo-list", 1);
+pager("#fav-grid", 6, ".fav-sec"); pager("#meal-grid", 6); pager("#todo-list", 7); pager("#admin-list", 5); pager("#papers-list", 6); pager("#dk-list", 6); pager("#dream-list", 8); pager("#outing-list", 6); pager("#loved-list", 6); pager("#film-list", 6); pager("#book-list", 6);
+/* Quand l'appli (ou la voix) amène à un endroit précis, on ouvre d'abord la bonne page */
+{
+  const native = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (o) {
+    if (this.classList.contains("subtile")) { this.click(); return; }
+    if (o && o.block === "nearest") return native.call(this, o); // simple recentrage d'un bandeau : on reste sur la page ouverte
+    const sec = this.closest("section.view"), id = sec && sec.id.slice(5);
+    if (PAGES[id]) for (const [key, els] of Object.entries(pageEls[id])) if (key !== pageNow[id] && els.some(n => n.contains(this))) { pageNow[id] = key; paintPages(id); }
+    if (sec) pagers.forEach(f => f(this));
+    return native.call(this, o);
+  };
 }
 const EMOJI = [
   [/brioche|croissant|viennoiserie/, "🥐"], [/pain|baguette|naan|pita|focaccia|khobz/, "🥖"], [/nutella|chocolat/, "🍫"], [/café|cafetière/, "☕"], [/salade|légume|carotte|tomate|courgette/, "🥬"],
@@ -5720,9 +5841,9 @@ function renderBien() {
 $("#bien-form").addEventListener("submit", e => { e.preventDefault(); bienMine.push({ id: uid(), t: $("#bien-t").value.trim(), x: $("#bien-x").value.trim() }); store.set("bienMine", bienMine); e.target.reset(); renderBien(); });
 renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
 renderKeep(); renderMeals(); renderStores(); renderAisles(); renderShop(); renderLeclerc(); renderHabits(); renderMeter(); renderTank(); renderPrices(); renderChores(); renderHouseHome();
-let startupView = "home", startupScroll = null;
-try { const saved = JSON.parse(sessionStorage.getItem("mq:restoreView") || "null"); sessionStorage.removeItem("mq:restoreView"); if (saved) { startupView = saved.view || startupView; startupScroll = Number.isFinite(saved.scroll) ? saved.scroll : null; } } catch {}
-show(startupView);
+let startupView = "home", startupPage, startupScroll = null;
+try { const saved = JSON.parse(sessionStorage.getItem("mq:restoreView") || "null"); sessionStorage.removeItem("mq:restoreView"); if (saved) { startupView = saved.view || startupView; startupPage = saved.page; startupScroll = Number.isFinite(saved.scroll) ? saved.scroll : null; } } catch {}
+show(startupView, startupPage);
 if (startupScroll != null) requestAnimationFrame(() => window.scrollTo(0, startupScroll));
 loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo(); relocateAll(true);
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
@@ -5900,6 +6021,8 @@ function runTalk(raw) {
   }
   if (/m[ée]t[ée]o|temps (fait|demain|aujourd)|quel temps|pleuvoir|pluie/.test(low)) { closeTalk(); show("home"); $('[data-sec="wx"]')?.scrollIntoView({ behavior: "smooth" }); return; }
   if (/agenda|rendez-vous|rdv/.test(low)) { closeTalk(); show("agenda"); return; }
+  if (/pharmacie/.test(low)) { closeTalk(); show("home2", "pharma"); return; }
+  if (/cartes? de fid[ée]lit[ée]/.test(low)) { closeTalk(); show("home2", "loyal"); return; }
   if (/courses|liste/.test(low)) { closeTalk(); show("home2"); return; }
   if (/train|gare/.test(low)) { closeTalk(); show("move"); $('[data-sec="rail"]')?.scrollIntoView({ behavior: "smooth" }); return; }
   if (/\b(?:bus|tram|tramway|m[ée]tro|horaires?)\b/.test(low)) return sayR("🚌 Dis-moi où tu vas, par exemple « itinéraire vers Lyon Part-Dieu » : je te donne les horaires de bus, tram et train.", el("button", { class: "btn", type: "button", text: "Ouvrir Trajets", onclick: () => go("move") }));
@@ -5922,7 +6045,7 @@ const scheduleRefresh = () => {
     /* jamais de rechargement tant que tu es dans une page ouverte (horaires, trajet, recette…), qu'une recherche tourne ou que tu viens de toucher l'écran : on réessaie plus tard */
     if (Object.keys(lyPend).length || document.querySelector(".sheet, #trip-page, #ly-schedule-page") || Date.now() - lastInteraction < 20000) { clearTimeout(refreshTimer); refreshTimer = setTimeout(scheduleRefresh, 8000); return; }
     wantReload = false;
-    try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), scroll: window.scrollY })); } catch {}
+    try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), page: pageNow[store.get("view", "home")], scroll: window.scrollY })); } catch {}
     location.reload();
   }, Math.max(1000, 12000 - idleFor));
 };

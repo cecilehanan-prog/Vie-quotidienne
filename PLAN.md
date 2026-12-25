@@ -78,6 +78,10 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Déjà fait : volets « details » (page automatique, voir le bloc « .sheet » du script), recettes (page de recette), résultats de trajet (cartes + page pas à pas avec progression, `openTripPage`).
 - Toute future fonction suit ce principe. Messages du chat : listes, titres courts en gras, une idée par ligne.
 
+## Page par page (CéHa, 25/12)
+- Chaque rubrique a de petites tuiles en haut et n'affiche qu'UNE page à la fois (Shopping : Courses d'abord, puis Pharmacie, Cartes, Envies…). Tout est décrit dans `PAGES` (script) : une nouvelle carte doit y être ajoutée.
+- Les longues listes se lisent avec « ⬅️ Avant / Après ➡️ » (fonction `pager`) ; l'agenda avance mois par mois. La liste de courses reste entière, pour cocher en magasin.
+
 ## Règle de fiabilité (CéHa, 6/12)
 - Tout ce que l'appli affiche vient de sources réelles (TCL, TER/SNCF, Transitous, OpenStreetMap, sites des compagnies). Rien d'inventé.
 - Ce qui est estimé est marqué « estimé » ou « ≈ ». Ce qui est introuvable est écrit « non disponible ». Ne jamais afficher un prix ou un horaire qu'on ne peut pas sourcer.
