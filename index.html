@@ -713,6 +713,60 @@ form.inline > .datebox { flex: 1 1 190px; }
 .pager .btn { justify-content: center; min-height: 44px; font-weight: 700; } .pager .btn:disabled { opacity: .3; }
 .pager b { white-space: nowrap; }
 </style>
+<style>
+/* Style épuré (CéHa, 25/12) : un fond pastel neutre par rubrique, une seule surface claire, aucun cadre dans un cadre ; ce sont les tuiles qui portent la couleur */
+@media not all and (prefers-color-scheme: dark) {
+  :root { --bg: #f1f1f6; }
+  :root[data-view=news] { --bg: #f0f2f5; } :root[data-view=agenda], :root[data-view=rdv] { --bg: #f7f0f4; } :root[data-view=culture] { --bg: #f3f0f8; }
+  :root[data-view=home2] { --bg: #f7f1f2; } :root[data-view=recettes] { --bg: #f9f3ef; } :root[data-view=move] { --bg: #f8f3f0; } :root[data-view=trip] { --bg: #edf4f6; }
+  :root[data-view=auto] { --bg: #eef1f8; } :root[data-view=bien] { --bg: #f0f5ee; } :root[data-view=admin] { --bg: #eff3f6; } :root[data-view=serenite] { --bg: #eef0f7; }
+}
+html, body { transition: background-color .3s; }
+.card, .card[data-sec] { border: 0; border-radius: 24px; background: var(--surface); padding: 18px 16px; }
+.pray-card, .card.pray-card { background: linear-gradient(160deg, #18214a, #2c3a78); }
+.card[data-sec] :is(.item, .shop-item, .stat, .dk, .oil, .bobo, .pro, .gsync, .ayah), .card[data-sec] .item.cal { background: transparent; border-radius: 0; border: 0; padding-left: 2px; padding-right: 2px; box-shadow: none; }
+.card[data-sec] :is(.item, .shop-item, .dk, .oil, .bobo, .pro) + :is(.item, .shop-item, .dk, .oil, .bobo, .pro) { border-top: 1px solid var(--line); margin-top: 0; }
+.list { gap: 0; } .card[data-sec] .item.ev { margin-top: 0; }
+.card[data-sec] :is(.item, .shop-item) { padding-top: 11px; padding-bottom: 11px; }
+.card[data-sec] .item.cal .when { border-right: 4px solid var(--cal); padding-right: 8px; }
+.card[data-sec] .ayah.playing { background: var(--surface-2); border-radius: 14px; }
+.card[data-sec] .oil.ok { border: 0; }
+.shop-group { gap: 0; } .news li { box-shadow: none; padding-left: 2px; }
+.card[data-sec] .btn { border-color: transparent; }
+.card[data-sec=wx] .wx-days > div { background: transparent; }
+.linkbox, .route { border-color: transparent; background: var(--bg) !important; border-radius: 18px; }
+.ev-month { background: none; padding: 6px 2px; } .notice { background: var(--bg); }
+input[type=text], input[type=date], input[type=time], input[type=search], input[type=tel], input[type=url], input[type=number], select, textarea { background: var(--bg); border: 1px solid transparent; border-radius: 14px; }
+.datelbl { background: var(--bg); border-color: transparent; border-radius: 14px; }
+.view > .btn[data-goto=home] { justify-self: start; background: none; border: 0; padding: 0 2px; margin: 0 !important; color: var(--muted); }
+/* Tuiles plus grandes, plus serrées, même ordre */
+.tiles { gap: 8px; } .tile { border-radius: 24px; padding: 17px 4px 14px; font-size: 1.05rem; gap: 7px; line-height: 1.15; align-content: center; } .tile svg { width: 44px; height: 44px; }
+.subnav { gap: 8px 4px; } #view-recettes .subnav { padding: 0; }
+.subtile { border: 0; padding: 0 0 4px; gap: 6px; font-size: .88rem; }
+.subtile i { width: 100%; max-width: 78px; height: 68px; border-radius: 22px; } .subtile svg { width: 38px; height: 38px; }
+.subtile > span:not(.count) { padding: 3px 6px; border-radius: 11px; }
+.subtile[aria-pressed="true"] { background: none; } .subtile[aria-pressed="true"] > span:not(.count) { background: var(--sec); color: #fff; }
+.subtile .count { top: -4px; margin-right: -44px; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+@media (max-width: 359px) { .subtile { font-size: .78rem; } .subtile > span:not(.count) { padding: 3px 2px; } }
+/* Recettes : la photo du plat fini d'abord */
+#view-recettes { background: none; border: 0; border-radius: 0; margin-top: 0; overflow: visible; }
+.fiche { border: 0; background: var(--surface); } .chip { border-color: transparent; background: var(--bg); } .chip.on { background: var(--f-on); border-color: transparent; }
+#fav-grid > .fiche, #meal-grid > .fiche { border-radius: 20px; background: var(--bg); } #fav-grid .fiche-h, #meal-grid .fiche-h { background: none; }
+.ph { display: block; overflow: hidden; background: var(--f-bg); } .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph .phe { display: grid; place-items: center; width: 100%; height: 100%; font-size: 3rem; }
+#fav-grid .fiche:not([open]) .fiche-h, #meal-grid .fiche:not([open]) .fiche-h { padding: 0 0 12px; gap: 6px 0; grid-template-rows: auto auto auto; }
+#fav-grid .fiche .fiche-h .big.ph, #meal-grid .fiche .fiche-h .big.ph { grid-row: 1; grid-column: 1 / -1; width: 100%; height: 124px; margin: 0; font-size: 1rem; }
+#fav-grid .fiche .fiche-h > .cook, #meal-grid .fiche .fiche-h > .cook, #fav-grid .fiche .fiche-h > .x, #meal-grid .fiche .fiche-h > .x { position: relative; z-index: 1; align-self: start; grid-row: 1; margin: 6px 0 0 6px; width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.88); color: #222; font-size: 1.15rem; display: grid; place-items: center; }
+#fav-grid .fiche .fiche-h > .x, #meal-grid .fiche .fiche-h > .x { margin: 6px 6px 0 0; }
+#fav-grid .fiche .fiche-h > .cook:nth-child(1), #meal-grid .fiche .fiche-h > .cook:nth-child(1) { grid-column: 1; } #fav-grid .fiche .fiche-h > .cook:nth-child(2), #meal-grid .fiche .fiche-h > .cook:nth-child(2) { grid-column: 2; }
+#fav-grid .fiche-h h3, #meal-grid .fiche-h h3, #fav-grid .fiche-sub, #meal-grid .fiche-sub { padding: 0 8px !important; }
+.recipe-body { margin-top: 0; border-radius: 24px; } .recipe-body .fiche-b { padding: 0 18px 20px; }
+.hero { margin: 0 -18px; } .hero .ph { height: 260px; } @media (min-width: 700px) { .hero .ph { height: 400px; } }
+.hero-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 18px 0; font-size: .78rem; color: var(--muted); } .hero-cap a { color: inherit; } .hero-cap button { white-space: nowrap; }
+.rec-t { font-size: 1.6rem; line-height: 1.15; margin: 12px 0 8px; } .rec-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .rec-meta .chip { cursor: default; }
+.recipe-body h4 { font-size: 1.25rem; margin: 22px 0 8px; } .recipe-body .fiche-ing { padding: 0; list-style: none; } .recipe-body .fiche-ing li { padding: 9px 0; margin: 0; border-top: 1px solid var(--line); } .recipe-body .fiche-ing li:first-child { border-top: 0; } .recipe-body .fiche-ing li.ingredient-section { margin: 8px 0 0; }
+.recipe-body .fiche-steps li { padding: 12px 10px; font-size: 1.05rem; line-height: 1.5; } .recipe-body .fiche-steps li.current { outline: 0; }
+</style>
 <div class="wrap">
   <header class="top">
     <h1 id="greet">Bonjour</h1>
@@ -1518,7 +1572,7 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 /* Synchro iMac ↔ iPhone (CéHa, 26/10) : chaque clé modifiée est datée, puis envoyée dans son espace Firebase privé */
-const SYNC_SKIP = /^(fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|_t|_bk|wx:|feed:|quran:)/;
+const SYNC_SKIP = /^(recPhotos|fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|_t|_bk|wx:|feed:|quran:)/;
 const syncMeta = () => { try { return JSON.parse(localStorage.getItem("mq:_t") || "{}"); } catch { return {}; } };
 let syncPush = null;
 const store = {
@@ -1636,7 +1690,7 @@ function show(id, page) {
   if (!$("#view-" + id)) id = "home";
   for (const sec of document.querySelectorAll("section.view")) sec.hidden = sec.id !== "view-" + id;
   for (const b of $("#tabbar").children) b.setAttribute("aria-current", b.dataset.view === id ? "page" : "false");
-  store.set("view", id);
+  store.set("view", id); document.documentElement.dataset.view = id;
   openPage(id, page);
   if (id === "news" && !newsLoaded) loadNews(currentFeed);
   if (id === "move") setTimeout(refreshMove);
@@ -1776,7 +1830,11 @@ function pager(sel, size, head) {
   const bar = el("div", { class: "pager", hidden: true }, prev, pos, next); list.after(bar);
   const paint = () => {
     const kids = [...list.children]; groups = [];
-    if (head && kids.some(k => k.matches(head))) {
+    if (head === ".fav-sec" && kids.some(k => k.matches(head))) {
+      let g = null, n = 0; // recettes : on remplit la page avec plusieurs petites rubriques
+      kids.forEach((k, i) => { const isH = k.matches(head); let len = 0; if (isH) while (kids[i + 1 + len] && !kids[i + 1 + len].matches(head)) len++;
+        if (!g || (n && (isH ? n + Math.min(len, 2) > size : n >= size))) { groups.push(g = []); n = 0; } g.push(k); if (!isH) n++; });
+    } else if (head && kids.some(k => k.matches(head))) {
       let g = null, open = true; // « open » : on vient de lire des titres, la suite reste avec eux
       for (const k of kids) { const isH = k.matches(head) || k.matches(".ev-year"); if (!g || (isH && !open)) groups.push(g = []); g.push(k); open = isH; }
     } else for (let i = 0; i < kids.length; i += size) groups.push(kids.slice(i, i + size));
@@ -4111,7 +4169,14 @@ const extraRecipeSeeds = [
   { id: "seed-crackers-v1", e: "🧀", n: "Crackers à l'emmental", c: "entree", a: ["fo"], m: 0, d: "Facile", people: 6, note: "Pour 6 personnes. Cuisson : 8 min à 180 °C.", ing: [["Lait", 10, "cl"], ["Emmental râpé", 75, "g"], ["Beurre froid", 25, "g"], ["Farine", 250, "g"], ["Sucre", 1, "c. à café"], ["Sel", 1, "c. à café"], ["Levure chimique", 0.5, "c. à café"]], steps: ["Préchauffe le four à 180 °C.", "Mélange la farine, le sel, le sucre et la levure.", "Coupe le beurre en morceaux et incorpore-le du bout des doigts.", "Verse le lait et pétris jusqu'à obtenir une pâte lisse.", "Étale la pâte au rouleau, découpe de fines lanières et parsème d'emmental râpé.", "Enfourne 8 min à 180 °C."] },
   { id: "seed-lingot-mascarpone-nutella-v1", e: "🍰", n: "Lingot biscuit mascarpone-Nutella", c: "dessert", a: ["ro"], m: 15, d: "Facile", people: 5, note: "Pour 4 à 6 personnes. Réfrigération : au moins 4 h, idéalement toute la nuit, puis passage au congélateur au moins 1 h pour faciliter le démoulage.", ing: [["Biscuits secs", 250, ""], ["Café moka refroidi", 1, "café"], ["Mascarpone", 250, "g"], ["Crème liquide fraîche", 250, "g"], ["Sucre glace", 3, "c. à soupe"], ["Extrait de vanille", 1, "c. à café"], ["Nutella", null, "au goût"]], steps: ["Place le bol et les fouets au congélateur pendant 10 min. Prépare un moka, sucre-le légèrement et laisse-le refroidir.", "Fouette le mascarpone, la crème, le sucre glace et la vanille pendant 2 à 3 min à vitesse moyenne.", "Fais fondre le Nutella au bain-marie ou au micro-ondes jusqu'à ce qu'il soit fluide.", "Humidifie un moule de 24 à 26 cm et tapisse-le de film alimentaire.", "Trempe rapidement les biscuits dans le café refroidi et dispose-les dans le moule.", "Étale une couche de Nutella puis quelques cuillerées de crème au mascarpone. Répète les couches et termine par les biscuits trempés.", "Couvre avec le film alimentaire et place au réfrigérateur toute la nuit ou au moins 4 h.", "Pour faciliter le démoulage, place le lingot au congélateur au moins 1 h. Démoule sur un plat de service.", "Décore de Nutella et remets au réfrigérateur jusqu'au service."] },
   { id: "seed-beignets-yaourt-v1", e: "🍩", n: "Beignets au yaourt", c: "dessert", a: ["pl"], m: 0, d: "Facile", people: 4, note: "Quantités données en pots ; le nombre de beignets n'est pas précisé.", ing: [["Farine", 1, "pot"], ["Yaourt", 1, "pot"], ["Levure chimique", 1, "c. à café"], ["Huile de friture", null, ""]], steps: ["Mélange la farine, le yaourt et la levure chimique.", "Mets la pâte dans une poche à douille.", "Fais chauffer l'huile et fais frire la pâte jusqu'à ce que les beignets soient dorés."] },
-  { id: "seed-brochettes-tandoori-vegan-v1", e: "🍢", n: "Brochettes de poulet vegan tandoori", c: "plat", a: ["fo"], m: 10, d: "Facile", people: 4, note: "Préparation : 10 min, cuisson : 10 min, temps total annoncé : 20 min. Marinade : 1 h au réfrigérateur.", ing: [["Filets de poulet vegan", 600, "g"], ["Yaourts type bulgare", 2, ""], ["Pâte ou poudre tandoori", 1, "c. à soupe"], ["Menthe", 1, "bouquet"], ["Persil", 1, "bouquet"], ["Brochettes", null, ""]], steps: ["Coupe les filets en cubes.", "Mélange 1 cuillère à soupe de tandoori avec un yaourt.", "Enrobe les cubes avec cette marinade et place-les au réfrigérateur pendant 1 h.", "Enfile les cubes sur des brochettes.", "Fais cuire au grill ou au barbecue environ 10 min, jusqu'à cuisson complète.", "Hache la menthe et le persil et mélange-les au second yaourt. Sers cette sauce à part."] }
+  { id: "seed-brochettes-tandoori-vegan-v1", e: "🍢", n: "Brochettes de poulet vegan tandoori", c: "plat", a: ["fo"], m: 10, d: "Facile", people: 4, note: "Préparation : 10 min, cuisson : 10 min, temps total annoncé : 20 min. Marinade : 1 h au réfrigérateur.", ing: [["Filets de poulet vegan", 600, "g"], ["Yaourts type bulgare", 2, ""], ["Pâte ou poudre tandoori", 1, "c. à soupe"], ["Menthe", 1, "bouquet"], ["Persil", 1, "bouquet"], ["Brochettes", null, ""]], steps: ["Coupe les filets en cubes.", "Mélange 1 cuillère à soupe de tandoori avec un yaourt.", "Enrobe les cubes avec cette marinade et place-les au réfrigérateur pendant 1 h.", "Enfile les cubes sur des brochettes.", "Fais cuire au grill ou au barbecue environ 10 min, jusqu'à cuisson complète.", "Hache la menthe et le persil et mélange-les au second yaourt. Sers cette sauce à part."] },
+  /* Classeur de recettes de CéHa (photos du 25/12) */
+  { id: "seed-genoise-rapide-v1", e: "🍰", n: "Génoise ultra-rapide", c: "dessert", a: ["ro", "fo"], m: 30, d: "Moyen", people: 6, note: "Préparation : 10 min · cuisson : 20 min. Le secret, c’est la rapidité. Nombre de personnes estimé : la recette ne le dit pas.", ing: [["Œufs", 4, ""], ["Sucre", 125, "g"], ["Farine", 125, "g"], ["Levure chimique", 0.5, "sachet"], ["Sel", 1, "pincée"], ["Beurre pour le moule (inutile avec un moule en silicone)", null, ""]], steps: ["Préparez tout avant de commencer : pesez les ingrédients et beurrez le moule s’il n’est pas en silicone.", "Préchauffez le four à 180 °C (th. 6).", "Mélangez la levure à la farine.", "Séparez les blancs des jaunes. Au robot, montez les blancs en neige avec la pincée de sel.", "Quand les blancs sont très fermes, ajoutez le sucre et battez encore.", "Baissez la vitesse du robot. Ajoutez les 4 jaunes d’un coup, puis tout de suite la farine et la levure en pluie.", "Arrêtez très vite le robot pour que la pâte ne retombe pas. Versez dans le moule, lissez et enfournez aussitôt pour 20 min.", "Démoulez tiède. Attendez que le gâteau soit froid pour le couper dans l’épaisseur et le garnir."] },
+  { id: "seed-chocolat-marrons-v1", e: "🌰", n: "Gâteau au chocolat et à la crème de marrons", c: "dessert", a: ["fo"], m: 30, d: "Facile", people: 6, note: "Recopié de ton papier : il ne donne ni les étapes du mélange, ni la température du four, ni la taille du pot. Cuisson : 30 min. Nombre de personnes estimé.", ing: [["Chocolat à fondre", 100, "g"], ["Crème de marrons", 1, "pot"], ["Beurre", 100, "g"], ["Œufs", 3, ""]], steps: ["Faites cuire 30 min : le couteau doit ressortir sec."] },
+  { id: "seed-chocolat-lignac-v1", e: "🍫", n: "Gâteau au chocolat de Cyril Lignac", c: "dessert", a: ["pl", "fo"], m: 45, d: "Facile", people: 5, note: "Pour 4 à 6 personnes. Préparation : 25 min. Cuisson : 30 min sur la feuille, barré et remplacé à la main par « 20 min ou 15 ? ». Pour une texture plus fine, remplacez la farine par de la Maïzena.", ing: [["Beurre", 120, "g"], ["Chocolat noir", 200, "g"], ["Sucre", 150, "g"], ["Œufs", 4, ""], ["Farine", 80, "g"], ["Levure chimique, un peu (facultatif)", null, ""], ["Beurre et farine pour le moule", null, ""]], steps: ["Préchauffez le four à 180 °C (th. 6).", "Faites fondre le beurre avec le chocolat en morceaux, au micro-ondes ou au bain-marie tiède.", "Dans un saladier, fouettez le sucre avec les œufs jusqu’à ce que le mélange blanchisse, puis ajoutez la farine (et un peu de levure si vous voulez).", "Ajoutez le chocolat fondu et mélangez à la cuillère en bois jusqu’à avoir une pâte homogène.", "Beurrez et farinez légèrement un moule carré ou rond de 20 cm, puis versez la pâte.", "Enfournez pour 20 min. Le gâteau doit rester très moelleux et fondant.", "Laissez refroidir 10 min, puis démoulez délicatement. Servez tiède ou froid, avec une crème anglaise."] },
+  { id: "seed-semoule-potimarron-v1", e: "🍮", n: "Gâteau de semoule orange (au potimarron)", c: "dessert", a: ["pl", "fo"], m: 50, d: "Facile", people: 6, note: "Cuisson : 4 min à la casserole, puis 40 min au four. Temps total et nombre de personnes estimés. Raisins trempés dans de l’eau, sans rhum.", ing: [["Potimarron, en dés", 200, "g"], ["Semoule", 150, "g"], ["Lait", 50, "cl"], ["Crème fraîche", 100, "g"], ["Œufs", 3, ""], ["Orange (jus)", 1, ""], ["Sucre roux", 150, "g"], ["Raisins secs, trempés dans de l’eau", 60, "g"], ["Beurre et farine pour le moule", null, ""]], steps: ["Faites bouillir le lait, puis versez-y la semoule. Laissez cuire environ 4 min sans cesser de remuer. Retirez du feu.", "Ajoutez la crème fraîche, le sucre, les œufs, le jus d’orange, les raisins et les dés de potimarron.", "Graissez et farinez un moule à cake, puis versez-y la préparation.", "Faites cuire au bain-marie 40 min, à four moyen (th. 6, soit 180 °C)."] },
+  { id: "seed-truffes-chocolat-v1", e: "🍫", n: "Truffes fondantes au chocolat", c: "dessert", a: ["pl"], m: 145, d: "Facile", people: 8, note: "Pour 8 parts. Préparation : 20 min · cuisson : 5 min · au frais : 2 h minimum. Contient des jaunes d’œufs crus : à garder au réfrigérateur.", ing: [["Chocolat de très bonne qualité", 300, "g"], ["Beurre", 100, "g"], ["Jaunes d’œufs", 2, ""], ["Sucre glace", 125, "g"], ["Lait", 1, "c. à soupe"], ["Crème liquide", 4, "cl"], ["Pour enrober : cacao, Nesquik, coco râpée ou amandes", null, ""]], steps: ["Cassez le chocolat en petits morceaux dans une casserole, ajoutez le lait et faites fondre à feu doux. Mélangez à la spatule en bois jusqu’à avoir une pâte lisse.", "Ajoutez le beurre en petits morceaux, en mélangeant.", "Incorporez les jaunes d’œufs un par un, puis la crème liquide. Mélangez bien.", "Ajoutez le sucre glace en fouettant.", "Versez dans un saladier et placez au frais au moins 2 h.", "Quand la pâte est dure, formez des boules de la taille d’une noix et roulez-les dans le cacao (ou autre).", "Gardez au réfrigérateur jusqu’au service."] },
+  { id: "seed-pain-epices-alsacien-v1", e: "🍯", n: "Pain d’épices alsacien rapide", c: "dessert", a: ["fo"], m: 50, d: "Facile", people: 8, note: "Avec tes notes : ½ verre de jus d’orange, un peu de lait en plus si la pâte n’est pas assez liquide, petits moules : 15 min, et le glaçage. Temps total estimé.", ing: [["Farine", 250, "g"], ["Levure chimique", 1, "sachet"], ["Sucre", 125, "g"], ["Lait", 3, "c. à soupe"], ["Miel liquide (ou fondu)", 125, "g"], ["Jus d’orange", 0.5, "verre"], ["Zestes d’orange, en petits morceaux", null, ""], ["Beurre pour le moule", null, ""], ["Les épices", null, "__section__"], ["Cannelle", 0.5, "c. à café"], ["Girofle moulu", 0.5, "c. à café"], ["Gingembre moulu", 0.5, "c. à café"], ["Vanille en poudre", 1, "c. à café"], ["Le glaçage", null, "__section__"], ["Sucre glace", 100, "g"], ["Eau chaude", 2, "c. à café"], ["Gouttes de citron, colorants (facultatif)", null, ""]], steps: ["Préchauffez le four à 150 °C (th. 5).", "Dans un saladier, mélangez la farine et la levure. Ajoutez le sucre et les épices, puis le lait et le miel. Mélangez bien.", "Ajoutez le jus et les zestes d’orange. Si la pâte n’est pas assez liquide, ajoutez un peu de lait.", "Versez dans un moule à cake beurré.", "Faites cuire 35 à 40 min (15 min pour des petits moules). Surveillez la cuisson.", "Pour le glaçage, mélangez le sucre glace et l’eau chaude, puis nappez le pain d’épices."] },
 ];
 extraRecipeSeeds.forEach(ensureSeedRecipe);
 let tofuPersonalUpdated = false;
@@ -4252,6 +4317,152 @@ function recipeShare(key) {
   const copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject();
   copy.then(() => msg("✅ Recette copiée : colle-la dans WhatsApp, un mail ou un message."), () => { prompt("Copie cette recette :", text); });
 }
+/* Photos des recettes (CéHa, 25/12) : photos libres de Wikimedia Commons, choisies plat par plat et regardées une par une.
+   Le nom de la recette (sans accents, en minuscules) choisit la première ligne qui correspond. Sans photo sûre : on garde le picto, jamais une image au hasard.
+   « Mettre ma photo » : la sienne passe devant, gardée sur l'appareil (IndexedDB, comme les billets). */
+const REC_PHOTOS = [
+  [/gateau de semoule/, "d/d8/Gateau_semoule.jpg"],
+  [/brioche.*(chocolat|pepite)/, "5/5b/Brioche_aux_pépites_de_chocolat.jpg"],
+  [/brioche/, "4/4a/Brioche.jpg"],
+  [/naans?.*fromage/, "0/0a/Cheese_naan_and_Garlic_naan.jpg"],
+  [/naan/, "4/4e/Annapurna_Naan.jpg"],
+  [/batbout/, "f/f1/Batbout.jpg"],
+  [/matlou/, "8/89/Matlou3.jpg"],
+  [/galettes? de pain/, "8/89/Matlou3.jpg"],
+  [/galette kabyle/, "e/ed/Kesra_algérienne_(pain_maghrébin).jpg"],
+  [/kesra/, "e/eb/Kasra_algeria.jpg"],
+  [/khobz/, "0/09/Khobz_Kesra_algérien.jpg"],
+  [/grande galette/, "0/09/Khobz_Kesra_algérien.jpg"],
+  [/msemen/, "8/8c/Msemen.jpg"],
+  [/pain turc|bazlama/, "1/1d/Bazlama.jpg"],
+  [/chapati/, "f/fe/2_Chapati_warm_and_ready_to_be_eaten.jpg"],
+  [/pain plat|tortillas? de ble/, "5/56/NCI_flour_tortillas.jpg"],
+  [/pita maison/, "3/32/Pita_Bread.jpg"],
+  [/pita/, "b/b4/PileofpitaS.jpg"],
+  [/focaccia/, "b/bf/Focaccia_with_Crumb.jpg"],
+  [/pain de mie/, "1/1c/Pain_de_mie.jpg"],
+  [/pain.*graines/, "5/5f/Multigrain.jpg"],
+  [/pain.*olives/, "0/03/Olive_Loaf_-_50680226653.jpg"],
+  [/pain maison|pain au levain|pain de campagne/, "c/c6/Sourdough_Bread_Loaf.jpg"],
+  [/pizza sans gluten/, "1/15/Gluten_lactose_free_margherita_pizza_by_schär_brand.jpg"],
+  [/pizza/, "3/3f/Vegetarian_pizza.jpg"],
+  [/crackers/, "9/98/Homemade_cheese_crackers.jpg"],
+  [/curry de pois chiches|chana masala/, "8/8e/Chana_masala.jpg"],
+  [/chili/, "5/50/Bowl_of_chili.jpg"],
+  [/omelette pommes de terre|tortilla espagnole/, "4/49/Tortilla_de_patata_-_San_Sebastián.jpg"],
+  [/salade lentilles/, "f/f5/Salade_de_lentilles,_potimarron_rôti_et_Feta.jpg"],
+  [/crepes champignons/, "c/c9/Crepe_fourree_p1040332.jpg"],
+  [/soupe de legumes/, "6/6b/Traditional_Vegetable_Soup_from_Argentina.jpg"],
+  [/tacos/, "e/ed/Vegetarian_tacos_at_Cabuche.jpg"],
+  [/parmigiana/, "7/72/Parmigiana_di_melanzane.jpg"],
+  [/riz saute/, "8/8e/Egg_Fried_rice.jpg"],
+  [/quiche/, "7/7b/Leek,_asparagus_and_goat_cheese_quiche_(16161796062).jpg"],
+  [/raclette/, "2/2f/Raclette_20040817_140816.jpg"],
+  [/lasagnes/, "9/98/Vegan_mushroom_and_spinach_lasagna.jpg"],
+  [/falafel|croquettes de pois chiches/, "5/57/Falafels_2.jpg"],
+  [/potimarron/, "6/62/Butternut_squash_soup_(5171665819).jpg"],
+  [/burger/, "e/e0/המבורגר_טבעוני.jpg"],
+  [/gratin de potiron/, "7/75/Gratin_courge_butternut_2.jpg"],
+  [/risotto aux champignons/, "e/ee/Mushroom_risotto_(3990739885).jpg"],
+  [/soupe de potiron/, "f/fa/Pumpkin_Cream_Soup.jpg"],
+  [/gratin de chou-fleur/, "0/00/Cauliflower_Au_Gratin_(4527747147).jpg"],
+  [/curry de patates douces/, "e/e6/Sweet_potato_curry_(10362720945).jpg"],
+  [/quinoa et legumes|bowl/, "5/53/BuddhaBowlLot.jpg"],
+  [/quinoa/, "d/dc/Quinoa_Salad_(5045982815).jpg"],
+  [/risotto aux asperges/, "0/06/Asparagus_Risotto_001.jpg"],
+  [/salade de radis/, "7/7c/Radish_salad_(8655038021).jpg"],
+  [/petits pois/, "d/d3/Andersens_Pea_Soup.jpg"],
+  [/gaspacho/, "9/99/Gazpacho_Malagueño_con_su_“picaíto”_-_Moreno,_Playa_Burriana_(cropped).jpg"],
+  [/ratatouille/, "3/37/Ratatouille_home_cooked.jpg"],
+  [/pasteque/, "3/34/Watermelon_&_Feta_Salad.jpg"],
+  [/^tian/, "f/f6/Tian_provençal_de_légumes.jpg"],
+  [/compote/, "1/19/Apple-sauce-544676.jpg"],
+  [/crumble/, "2/2d/Vegan_apple_crumble_(8293111737).jpg"],
+  [/beignets/, "8/8f/Beignet_good_for_mouth.jpg"],
+  [/gateau au yaourt/, "2/24/Gâteau_au_Yaourt.jpg"],
+  [/mousse au chocolat/, "c/cb/Chocolate_coffee_mousse.jpg"],
+  [/salade de fruits/, "7/74/Fruktsallad_(Fruit_salad).jpg"],
+  [/clafoutis/, "6/6a/Clafoutis3.jpg"],
+  [/pancakes banane/, "f/f2/Vegan_Banana_Walnut_Pancakes_(4107494686).jpg"],
+  [/^crepes$/, "0/09/Crepes_dsc07085.jpg"],
+  [/riz au lait/, "8/8b/Сутлијаш_1.jpg"],
+  [/houmous/, "b/bf/Lebanese_style_hummus.jpg"],
+  [/carottes rapees/, "4/41/Carottes_râpées.JPG"],
+  [/veloute de poireaux/, "2/26/Potato_Leek_Soup_(4258747258).jpg"],
+  [/tzatziki/, "2/22/Tzatziki_IMGP1480.jpg"],
+  [/concombre au yaourt/, "2/23/Cacik-1.jpg"],
+  [/taboule/, "a/ac/Tabouleh_1.JPG"],
+  [/endives/, "8/83/Endive_&_Watercress_Salad_(5026734694).jpg"],
+  [/citronnade/, "1/10/Lemonade_-_27682817724.jpg"],
+  [/the glace/, "4/4b/Ice_mint_tea_with_a_mint_leaves.jpg"],
+  [/chocolat chaud/, "1/18/Hot_chocolate.jpg"],
+  [/smoothie banane/, "0/00/Strawberry_and_banana_smoothie_1_(14084474069).jpg"],
+  [/lait d.or/, "6/6d/Golden_turmeric_latte_-_Hello_My_Moon_2024-04-07.jpg"],
+  [/gingembre/, "1/1a/Ginger_tea.jpg"],
+  [/couscous/, "6/67/Liat_Portal_for_Foodie_Disorder_-_Algerian_Couscous_with_Vegetables.jpg"],
+  [/tajine.*pruneaux/, "4/43/Tajin_aux_pruneaux.JPG"],
+  [/tajine/, "3/3a/Tajine-marocain-un-plat-varie-et-sain_(cropped).jpg"],
+  [/feuilletes epinards/, "3/37/Spanakopita.jpg"],
+  [/genoise/, "e/e5/Pandispagna_cotto.JPG"],
+  [/creme de marrons/, "b/b3/Gâteau-au-chocolat.jpg"],
+  [/truffes/, "7/7f/Truffles_with_nuts_and_chocolate_dusting_in_detail.jpg"],
+  [/pain d.epices/, "8/88/Pain_depices_p1050128.jpg"],
+  [/lignac/, "f/f8/Gâteau_au_chocolat.jpg"],
+  [/gateau au chocolat|fondant/, "6/6b/Chocolate_Fondant.jpg"],
+  [/gratin dauphinois/, "2/2a/Gratin_dauphinois.jpg"],
+  [/harira/, "c/ce/Harira.png"],
+  [/brik/, "9/94/Brikdish.jpg"],
+  [/chorba tunisienne/, "c/ca/Chorba_tunisienne_شوربة_تونسية.jpg"],
+  [/chorba algerienne/, "5/59/Chorba_setif.jpg"],
+  [/chorba/, "4/41/Chorba_frik_algerienne.jpg"],
+  [/dattes farcies/, "0/0f/Stuffed_dates.jpg"],
+  [/grenaille/, "4/46/Roasted_Potato_Wedges_with_Shallots_and_Rosemary_(5706897999).jpg"],
+  [/chips de patate/, "d/d1/Sweet_potato_chips_in_Shandong,_china.jpg"],
+  [/samou?ss?as/, "c/c4/Samosas,_snack_food_at_Wikipedia's_16th_Birthday_celebration_in_Chittagong_(01).jpg"],
+  [/soupe de lentilles|dal\b/, "4/42/Red_lentil_curry_soup.jpg"],
+  [/omelette epinards/, "b/b8/Spinach_omelette_(3278835124).jpg"],
+  [/sarrasin/, "0/04/Galette_de_sarrasin.jpg"],
+  [/palak/, "b/b7/Palakpaneer_Rayagada_Odisha_0009.jpg"],
+  [/pad thai/, "3/39/Phat_Thai_kung_Chang_Khien_street_stall.jpg"],
+  [/bibimbap/, "4/44/Dolsot-bibimbap.jpg"],
+  [/lassi/, "8/86/Mango-Lassi.jpg"],
+  [/soupe aux epinards et au yaourt/, "e/e6/Yayla_soup_(Turkish_cuisine).jpg"],
+  [/tomates farcies/, "8/86/Stuffed_tomatoes.jpg"],
+  [/aubergines a l.ail/, "7/7b/İmam_bayıldı_AvL.JPG"],
+  [/riz aux raisins/, "6/6d/Morasa_Poló_(Close).JPG"],
+  [/baklava/, "c/c7/Baklava(1).png"],
+  [/semoule aux fruits/, "0/00/Seffa_(Maroc).jpg"],
+  [/miso/, "e/e8/Miso_Soup_001.jpg"],
+  [/soba/, "3/3a/Soba_noodles_with_vegetables,_Brisbane.jpg"],
+  [/frites/, "6/67/Fries_2.jpg"],
+  [/biscuits a la cuillere/, "0/0c/Biskotten-02.jpg"],
+  [/cornes de gazelle/, "c/c7/Cornes_de_gazelle.JPG"],
+  [/pakora/, "c/cf/Onion_pakora_-_a.jpg"],
+  [/raita/, "7/78/Cucumber-raita.jpg"],
+];
+let recPhotos = store.get("recPhotos", {}); const recURL = {};
+// une photo n'est demandée que lorsqu'elle arrive à l'écran (l'iPad ancien ne sait pas le faire tout seul)
+const recEye = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { recEye.unobserve(e.target); e.target.src = e.target.dataset.src; } }), { rootMargin: "120px" }) : null;
+const recFile = key => { const r = recipeOf(key); if (!r) return null; const n = noAcc(r[1]).replace(/[’']/g, "'").trim(); const m = REC_PHOTOS.find(([re]) => re.test(n)); return m ? m[1] : null; };
+const recSrc = (f, w) => { const p = f.split("/"), n = encodeURIComponent(p.slice(2).join("/")); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${p[0]}/${p[1]}/${n}/${w}px-${n}`; };
+function recPhoto(key, w) {
+  const box = el("span", { class: "big ph" }), emoji = () => box.replaceChildren(el("span", { class: "phe", text: recipeEmoji(key) }));
+  const web = () => { const f = recFile(key); if (!f) return emoji();
+    const sizes = w > 500 ? [960, 500, 330] : [w, 250], url = recSrc(f, sizes.shift()), wait = w <= 500 && recEye, img = el("img", { alt: "", decoding: "async", crossorigin: "anonymous", src: wait ? "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" : url, "data-src": url }); if (wait) recEye.observe(img);
+    img.onerror = () => { if (sizes.length) img.src = recSrc(f, sizes.shift()); else emoji(); }; box.replaceChildren(img); };
+  if (recPhotos[key]) { const put = u => box.replaceChildren(el("img", { alt: "", src: u }));
+    if (recURL[key]) put(recURL[key]); else ticketGet("rec-" + key).then(b => { if (!b) return web(); recURL[key] = URL.createObjectURL(b); put(recURL[key]); }).catch(web); }
+  else web();
+  return box;
+}
+function recHero(key) {
+  const f = recFile(key), own = !!recPhotos[key];
+  const done = () => { if (recURL[key]) { URL.revokeObjectURL(recURL[key]); delete recURL[key]; } store.set("recPhotos", recPhotos); renderMeals(); if (recPageRender) recPageRender(); };
+  return el("div", { class: "hero" }, recPhoto(key, 960), el("div", { class: "hero-cap" },
+    own ? el("span", { text: "Ma photo" }) : f ? el("a", { href: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.split("/").slice(2).join("/")), target: "_blank", rel: "noopener", text: "Photo d’exemple · Wikimedia" }) : el("span", { text: "Pas encore de photo" }),
+    own ? el("button", { class: "btn", type: "button", text: "✕ Enlever", onclick: () => { ticketDel("rec-" + key).catch(() => {}); delete recPhotos[key]; done(); } })
+      : el("button", { class: "btn", type: "button", text: "📷 Mettre ma photo", onclick: () => { const inp = el("input", { type: "file", accept: "image/*" }); inp.onchange = async () => { if (!inp.files[0]) return; try { await ticketPut("rec-" + key, inp.files[0]); recPhotos[key] = true; done(); } catch { warnBar("😕 La photo n'a pas pu être gardée sur cet appareil."); } }; inp.click(); } })));
+}
 /* Une recette = une PAGE avec flèche retour vers toutes mes recettes (CéHa, 6/12) */
 let recPageRender = null;
 function closeRecipePage() { recPageRender = null; const o = $("#recipe-page"); if (o) o.remove(); if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; }
@@ -4259,7 +4470,7 @@ function openRecipePage(key) {
   closeRecipePage();
   const body = el("div", { class: "fiche recipe-body" }), r0 = recipeOf(key);
   const page = el("div", { id: "recipe-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Mes recettes", onclick: closeRecipePage }), el("div", { class: "tp-title" }, el("b", { text: `${recipeEmoji(key, r0)} ${r0[1]}` }))), body);
-  const render = () => { if (!recipeOf(key)) { closeRecipePage(); return; } const f = safeFiche(key); const fb = f.querySelector ? f.querySelector(".fiche-b") : null; body.replaceChildren(fb || f); };
+  const render = () => { if (!recipeOf(key)) { closeRecipePage(); return; } const f = safeFiche(key); const fb = f.querySelector ? f.querySelector(".fiche-b") : null; body.replaceChildren(fb || f); const h = body.querySelector(".hero"); if (h) h.replaceWith(recHero(key)); };
   page.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const t = b.textContent || "";
     if (/Modifier/.test(t)) setTimeout(closeRecipePage, 0);
     else if (/panier/.test(t)) setTimeout(() => { const m = $("#meal-msg").textContent; if (m) warnBar(m, true); }, 80); });
@@ -4273,17 +4484,15 @@ function recipeFiche(key) {
   const meta = k2 => { recipeMeta[key] = Object.assign({}, recipeMeta[key], k2); saveMeta(); renderMeals(); };
   const category = el("label", { class: "fiche-line" }, el("b", { text: "📂 Rubrique" }), el("select", { "aria-label": `Rubrique de ${n}`, onchange: e => setRecipeCategory(key, e.target.value) }, ...CATS.filter(([c]) => c !== "fav" && c !== "carnet").map(([c, ic, label]) => el("option", { value: c, selected: catOf(key) === c, text: `${ic} ${label}` }))));
   return el("details", { class: "fiche", open: false, ontoggle: ev => { const d = ev.target; if (d.open) { ficheOpen = key; document.querySelectorAll("#view-recettes details.fiche[open]").forEach(o => { if (o !== d) o.open = false; }); } else if (ficheOpen === key) ficheOpen = null; } },
-    el("summary", { class: "fiche-h", onclick: ev => { ev.preventDefault(); openRecipePage(key); } }, el("button", { class: "cook", type: "button", "aria-label": "À cuisiner : " + n, "aria-pressed": String(mealPick.includes(key)), text: mealPick.includes(key) ? "✅" : "☐", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealPick = mealPick.includes(key) ? mealPick.filter(x => x !== key) : [...mealPick, key]; store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }), el("button", { class: "cook", type: "button", "aria-label": (fav ? "Retirer des préférées : " : "Garder dans mes préférées : ") + n, "aria-pressed": String(fav), text: fav ? "❤️" : "🤍", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealFav = fav ? mealFav.filter(x => x !== key) : [...mealFav, key]; store.set("mealFav", mealFav); renderMeals(); } }), el("span", { class: "big", text: e }), el("h3", { text: n }), mine ? null : el("button", { class: "cook x", type: "button", "aria-label": "Écarter cette recette : " + n, text: "✕", style: "font-size:1.2rem;opacity:.6", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); hideIdea(key); } }), el("span", { class: "fiche-sub", text: [mm ? `⏱️ ${mm} min` : "", applOf(key).map(c => (APPL[c] || "").split(" ")[0]).join(""), dd ? DIFF_EMO[dd] : ""].filter(Boolean).join(" ") })),
+    el("summary", { class: "fiche-h", onclick: ev => { ev.preventDefault(); openRecipePage(key); } }, el("button", { class: "cook", type: "button", "aria-label": "À cuisiner : " + n, "aria-pressed": String(mealPick.includes(key)), text: mealPick.includes(key) ? "✅" : "☐", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealPick = mealPick.includes(key) ? mealPick.filter(x => x !== key) : [...mealPick, key]; store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }), el("button", { class: "cook", type: "button", "aria-label": (fav ? "Retirer des préférées : " : "Garder dans mes préférées : ") + n, "aria-pressed": String(fav), text: fav ? "❤️" : "🤍", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealFav = fav ? mealFav.filter(x => x !== key) : [...mealFav, key]; store.set("mealFav", mealFav); renderMeals(); } }), recPhoto(key, 330), el("h3", { text: n }), mine ? null : el("button", { class: "cook x", type: "button", "aria-label": "Écarter cette recette : " + n, text: "✕", style: "font-size:1.2rem;opacity:.6", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); hideIdea(key); } }), el("span", { class: "fiche-sub", text: [mm ? `⏱️ ${mm} min` : "", applOf(key).map(c => (APPL[c] || "").split(" ")[0]).join(""), dd ? DIFF_EMO[dd] : ""].filter(Boolean).join(" ") })),
     el("div", { class: "fiche-b" },
-      el("div", { class: "fiche-line" }, el("b", { text: "⏱️ Préparation" }), chip(mm ? `${mm} min` : "à noter", !!mm, () => { const v = prompt("Combien de minutes pour préparer ?", mm || ""); if (v === null) return; const x = parseInt(v, 10); meta({ m: x > 0 ? x : 0 }); })),
-      applOf(key).length ? el("div", { class: "fiche-line" }, el("b", { text: "🧑‍🍳 Avec" }), ...applOf(key).map(c => el("span", { class: "chip on", text: APPL[c] || c }))) : null,
-      el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x })))),
-      category,
+      el("div", { class: "hero" }), el("h2", { class: "rec-t", text: n }),
+      el("div", { class: "rec-meta" }, mm ? el("span", { class: "chip", text: `⏱️ ${mm} min` }) : null, dd ? el("span", { class: "chip", text: `${DIFF_EMO[dd]} ${dd}` }) : null, ...applOf(key).map(c => el("span", { class: "chip", text: APPL[c] || c }))),
       el("div", { class: "fiche-line" }, el("b", { text: "👥 Pour" }), ...[1, 2, 3, 4, 5, 6, 8].map(x => chip(String(x), people === x, () => { recipePeople[key] = x; saveMeta(); renderMeals(); })), el("span", { class: "small muted", text: "personnes" })),
       r[7] ? el("p", { class: "small muted recipe-note", text: r[7] }) : null,
       el("h4", { text: "🧂 Ingrédients" }),
       el("ul", { class: "fiche-ing" }, ...ing.map(([a, q, u]) => el("li", { class: u === "__section__" ? "ingredient-section" : "", text: u === "__section__" || q == null ? a : `${fmtQty(scaleQty(q, k), u)} · ${a}` }))),
-      steps && steps.length ? el("h4", { text: "👩‍🍳 Préparation" }) : null,
+      steps && steps.length ? el("h4", { text: "👩‍🍳 Marche à suivre" }) : null,
       steps && steps.length ? (() => {
         const complete = steps.every((_, i) => checkedSteps.includes(i));
         const list = el("ol", { class: "fiche-steps" }, ...steps.map((t, i) => {
@@ -4302,7 +4511,11 @@ function recipeFiche(key) {
         el("button", { class: "btn primary", type: "button", text: `🛒 Dans mon panier (pour ${people})`, onclick: () => { const c = addRecipesToList([key]); $("#meal-msg").replaceChildren(`✅ ${c} ingrédients ajoutés à ton panier `, el("button", { class: "btn", type: "button", "data-goto": "home2", text: "🛒 Voir ma liste" })); $("#meal-msg").scrollIntoView({ block: "center", behavior: "smooth" }); } }),
         el("button", { class: "btn", type: "button", text: "📤 Partager", onclick: () => recipeShare(key) }),
         el("button", { class: "btn", type: "button", text: "✏️ Modifier", onclick: () => mine ? myrecLoad(key) : myrecFromIdea(key) }), el("button", { class: "btn", type: "button", text: fav ? "❤️ Dans mes préférées" : "🤍 Garder dans mes préférées", onclick: () => { mealFav = fav ? mealFav.filter(x => x !== key) : [...mealFav, key]; store.set("mealFav", mealFav); renderMeals(); } }),
-        mine ? el("button", { class: "btn", type: "button", text: "🗑️", "aria-label": "Supprimer ma recette", onclick: () => { if (!confirm(`Supprimer « ${n} » ?`)) return; myRecipes = myRecipes.filter(x => "m:" + x.id !== key); mealFav = mealFav.filter(x => x !== key); mealPick = mealPick.filter(x => x !== key); store.set("myRecipes", myRecipes); store.set("mealFav", mealFav); store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }) : null)));
+        mine ? el("button", { class: "btn", type: "button", text: "🗑️", "aria-label": "Supprimer ma recette", onclick: () => { if (!confirm(`Supprimer « ${n} » ?`)) return; myRecipes = myRecipes.filter(x => "m:" + x.id !== key); mealFav = mealFav.filter(x => x !== key); mealPick = mealPick.filter(x => x !== key); store.set("myRecipes", myRecipes); store.set("mealFav", mealFav); store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }) : null),
+      el("h4", { text: "⚙️ Mes réglages" }),
+      el("div", { class: "fiche-line" }, el("b", { text: "⏱️ Durée" }), chip(mm ? `${mm} min` : "à noter", !!mm, () => { const v = prompt("Combien de minutes pour préparer ?", mm || ""); if (v === null) return; const x = parseInt(v, 10); meta({ m: x > 0 ? x : 0 }); })),
+      el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x })))),
+      category));
 }
 function mealBtn(k) {
   const [e, n, m] = recipeOf(k);

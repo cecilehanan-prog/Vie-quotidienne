@@ -86,3 +86,8 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Tout ce que l'appli affiche vient de sources réelles (TCL, TER/SNCF, Transitous, OpenStreetMap, sites des compagnies). Rien d'inventé.
 - Ce qui est estimé est marqué « estimé » ou « ≈ ». Ce qui est introuvable est écrit « non disponible ». Ne jamais afficher un prix ou un horaire qu'on ne peut pas sourcer.
 - Les trajets, comme les voyages : l'appli va chercher, synthétise, propose le choix, puis guide pas à pas, sans renvoyer vers un site pour l'essentiel (liens externes seulement pour acheter ou réserver).
+
+## Style épuré et photos des recettes (CéHa, 25/12)
+- Un fond pastel neutre par rubrique (`:root[data-view=…]`), une seule surface claire, pas de cadre dans un cadre : des filets fins séparent les lignes. Les couleurs vives sont réservées aux tuiles, grandes et serrées.
+- Page recette comme sur Marmiton : photo du plat fini, titre, ingrédients, marche à suivre ; panier, minuteur et réglages en dessous.
+- Photos : `REC_PHOTOS` (Wikimedia Commons, crédit sous la photo). Nouvelle recette = y ajouter une photo vérifiée ; sinon le picto reste.
