@@ -82,6 +82,10 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Chaque rubrique a de petites tuiles en haut et n'affiche qu'UNE page à la fois (Shopping : Courses d'abord, puis Pharmacie, Cartes, Envies…). Tout est décrit dans `PAGES` (script) : une nouvelle carte doit y être ajoutée.
 - Les longues listes se lisent avec « ⬅️ Avant / Après ➡️ » (fonction `pager`) ; l'agenda avance mois par mois. La liste de courses reste entière, pour cocher en magasin.
 
+## Boutiques (CéHa, 26/12)
+- Shopping → Boutiques : UNE seule page, avec les types en boutons (`BT_CATS`), une recherche par nom et par ville, et « Mes favoris » (clé synchronisée `boutiques`).
+- Données OpenStreetMap (Overpass). Horaires lus par `btHours` ; s'ils sont absents ou illisibles, c'est écrit, avec un lien Google et une note personnelle possible. Jamais d'horaire inventé.
+
 ## Règle de fiabilité (CéHa, 6/12)
 - Tout ce que l'appli affiche vient de sources réelles (TCL, TER/SNCF, Transitous, OpenStreetMap, sites des compagnies). Rien d'inventé.
 - Ce qui est estimé est marqué « estimé » ou « ≈ ». Ce qui est introuvable est écrit « non disponible ». Ne jamais afficher un prix ou un horaire qu'on ne peut pas sourcer.

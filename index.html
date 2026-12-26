@@ -739,13 +739,22 @@ html, body { transition: background-color .3s; }
 input[type=text], input[type=date], input[type=time], input[type=search], input[type=tel], input[type=url], input[type=number], select, textarea { background: var(--bg); border: 1px solid transparent; border-radius: 14px; }
 .datelbl { background: var(--bg); border-color: transparent; border-radius: 14px; }
 .view > .btn[data-goto=home] { justify-self: start; background: none; border: 0; padding: 0 2px; margin: 0 !important; color: var(--muted); }
+/* Boutiques */
+[data-sec=shops] { --sec: #0f8b8d; }
+#bt-form { display: grid; gap: 8px; margin: 14px 0; } #bt-tabs { margin-top: 4px; }
+.bt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border-top: 1px solid var(--line); } .bt-row:first-child { border-top: 0; }
+.bt-row > .emo { font-size: 1.6rem; } .bt-open { background: none; border: 0; padding: 12px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; min-width: 0; }
+.bt-star { background: none; border: 0; font-size: 1.6rem; line-height: 1; width: 44px; height: 44px; cursor: pointer; color: #b07a00; }
+.bt-st { font-weight: 700; } .bt-st.on { color: #1f8a4c; } .bt-st.soon { color: #b35c00; } .bt-st.off { color: var(--muted); }
+.bt-week { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 12px 0; } .bt-week .now { font-weight: 800; }
+.bt-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; } .bt-acts .btn { text-align: center; }
 /* Tuiles plus grandes, plus serrées, même ordre */
 .tiles { gap: 8px; } .tile { border-radius: 24px; padding: 17px 4px 14px; font-size: 1.05rem; gap: 7px; line-height: 1.15; align-content: center; } .tile svg { width: 44px; height: 44px; }
 .subnav { gap: 8px 4px; } #view-recettes .subnav { padding: 0; }
 .subtile { border: 0; padding: 0 0 4px; gap: 6px; font-size: .88rem; }
 .subtile i { width: 100%; max-width: 78px; height: 68px; border-radius: 22px; } .subtile svg { width: 38px; height: 38px; }
 .subtile > span:not(.count) { padding: 3px 6px; border-radius: 11px; }
-.subtile[aria-pressed="true"] { background: none; } .subtile[aria-pressed="true"] > span:not(.count) { background: var(--sec); color: #fff; }
+.subtile[aria-pressed="true"] { background: none; } .subtile[aria-pressed="true"] > span:not(.count) { background: var(--sec); color: var(--on-sec, #fff); }
 .subtile .count { top: -4px; margin-right: -44px; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 @media (max-width: 359px) { .subtile { font-size: .78rem; } .subtile > span:not(.count) { padding: 3px 2px; } }
 /* Recettes : la photo du plat fini d'abord */
@@ -1016,6 +1025,19 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
       <div class="list" id="pharma-list"></div>
+    </article>
+    <article class="card" data-sec="shops">
+      <div class="card-head"><h2>Boutiques</h2></div>
+      <div class="seg" role="group" aria-label="Boutiques" id="bt-tabs"></div>
+      <div id="bt-favs"></div>
+      <div id="bt-search">
+        <form id="bt-form">
+          <input type="text" id="bt-q" placeholder="Nom ou type de boutique" aria-label="Nom ou type de boutique" autocomplete="off" enterkeyhint="search">
+          <input type="text" id="bt-city" placeholder="Ville (vide = près de moi)" aria-label="Ville" autocomplete="off" enterkeyhint="search">
+          <button class="btn primary" type="submit">🔎 Chercher</button>
+        </form>
+        <div class="cat-grid3" id="bt-cats"></div>
+      </div>
     </article>
     <button class="linkbox" type="button" id="shop-recipes" data-goto="recettes" style="width:100%;margin-bottom:12px"><i class="emo">🍽️</i><strong>Mes recettes</strong><span>Choisis tes repas, les ingrédients arrivent ici</span></button>
 
@@ -1323,11 +1345,11 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
       <details class="rdv-add"><summary class="btn">➕ Ajouter une adresse</summary>
         <form id="rdv-form" class="rdv-form">
           <select id="rdv-kind" aria-label="Type"></select>
-          <input id="rdv-name" required placeholder="Nom (ex. Salon Léa)" aria-label="Nom">
+          <input type="text" id="rdv-name" required placeholder="Nom (ex. Salon Léa)" aria-label="Nom">
           <input id="rdv-phone" type="tel" placeholder="Téléphone" aria-label="Téléphone">
           <input id="rdv-email" type="email" placeholder="Adresse mail" aria-label="Adresse mail">
           <input id="rdv-url" type="url" placeholder="Lien de réservation (Planity, Doctolib…)" aria-label="Lien de réservation">
-          <input id="rdv-city" placeholder="Ville" aria-label="Ville" value="Tarare">
+          <input type="text" id="rdv-city" placeholder="Ville" aria-label="Ville" value="Tarare">
           <button class="btn primary" type="submit">💾 Garder cette adresse</button>
         </form>
       </details>
@@ -1383,7 +1405,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
       <h2>📝 Mes recettes à moi</h2>
       <div id="bien-mine"></div>
       <form id="bien-form" class="rdv-form">
-        <input id="bien-t" required placeholder="Pour quoi ? (ex. Gorge qui gratte)" aria-label="Pour quoi">
+        <input type="text" id="bien-t" required placeholder="Pour quoi ? (ex. Gorge qui gratte)" aria-label="Pour quoi">
         <textarea id="bien-x" rows="3" placeholder="Ma recette" aria-label="Recette"></textarea>
         <button class="btn primary" type="submit">💾 Garder</button>
       </form>
@@ -1557,13 +1579,16 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
 /* ---------- utilitaires ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 // Typographie française (CéHa, 26/10) : « ; : ! ? » et « » restent collés à leur mot (espace fine insécable), jamais seuls en début de ligne
-const frTypo = t => typeof t === "string" ? t.replace(/[ \u00a0]+([;:!?»])/g, "\u202f$1").replace(/«[ \u00a0]+/g, "«\u202f") : t;
+const frTypo = t => typeof t === "string" ? t.replace(/[ \u00a0]+([;:!?»])/g, "\u202f$1").replace(/«[ \u00a0]+/g, "«\u202f")
+  .replace(/ ·(?= )/g, "\u00a0·").replace(/(\d) (?=€|%|(?:km|min|h|kWh|kg|g|cl|ml|L|m)(?![A-Za-zÀ-ÿ]))/g, "$1\u00a0").replace(/([A-Za-zÀ-ÿ])'(?=[A-Za-zÀ-ÿ«])/g, "$1’") : t;
+// même typographie pour les textes écrits directement dans la page (« : » ou « · » jamais seuls en début de ligne)
+{ const w = document.createTreeWalker(document.querySelector(".wrap"), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.data.trim() && !/^(?:SCRIPT|STYLE|TEXTAREA|PRE|OPTION)$/.test(n.parentNode.nodeName)) { const t = frTypo(n.data); if (t !== n.data) n.data = t; } }
 const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") n.className = v;
-    else if (k === "text") n.textContent = frTypo(v);
+    else if (k === "text") n.textContent = tag === "option" ? v : frTypo(v);
     else if (k === "html") n.innerHTML = v;
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
@@ -1572,7 +1597,7 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 /* Synchro iMac ↔ iPhone (CéHa, 26/10) : chaque clé modifiée est datée, puis envoyée dans son espace Firebase privé */
-const SYNC_SKIP = /^(recPhotos|fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|_t|_bk|wx:|feed:|quran:)/;
+const SYNC_SKIP = /^(recPhotos|btCache|fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|_t|_bk|wx:|feed:|quran:)/;
 const syncMeta = () => { try { return JSON.parse(localStorage.getItem("mq:_t") || "{}"); } catch { return {}; } };
 let syncPush = null;
 const store = {
@@ -1688,6 +1713,7 @@ async function autoTripHere(force) {
 }
 function show(id, page) {
   if (!$("#view-" + id)) id = "home";
+  $("#caisse")?.remove();
   for (const sec of document.querySelectorAll("section.view")) sec.hidden = sec.id !== "view-" + id;
   for (const b of $("#tabbar").children) b.setAttribute("aria-current", b.dataset.view === id ? "page" : "false");
   store.set("view", id); document.documentElement.dataset.view = id;
@@ -1704,6 +1730,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if (!g) return;
   if (g.dataset.feed) currentFeed = g.dataset.feed, newsLoaded = false;
+  if (!$("#talk").hidden) closeTalk(); // la bulle du micro ne suit pas d'une page à l'autre
   show(g.dataset.goto, g.dataset.page);
 });
 
@@ -1722,6 +1749,7 @@ const SEC_ICON = {
   loyal: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
   auto: '<path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
   pharma: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  shops: '<path d="M4 10v9.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V10"/><path d="M4.500 4h15L21 9a2.250 2.250 0 0 1-4.500 0 2.250 2.250 0 0 1-4.500 0 2.250 2.250 0 0 1-4.500 0A2.250 2.250 0 0 1 3 9z"/><path d="M9.500 20v-5.500h5V20"/>',
   wish: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   todo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
   good: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -1779,7 +1807,7 @@ const itemsIn = sel => () => document.querySelectorAll(sel + " .item:not(.done)"
 const PAGES = {
   home: [["wx", "Météo", "wx", "wx", "#wx-body"], ["rdv", "RDV du jour", "agenda", "agenda", "#home-agenda", itemsIn("#home-agenda")], ["gab", "Trajet Gabriel", PIC.bag, "gab", "#gab-home-body"], ["rap", "Rappels", "rappel", "rappel", "#rap-list", itemsIn("#rap-list")],
     ["traf", "Info trafic", "traf", "car", "#home-alerts"], ["dem", "Démarches", "admin", "admin", "#home-reminders", itemsIn("#home-reminders")], ["todo", "À faire", "todo", "todo", "#todo-list", itemsIn("#todo-list")], ["sync", "Synchro", PIC.sync, "sync", "#sync-msg"]],
-  home2: [["shop", "Courses", "shop", "shop", "#shop-list, #shop-recipes", numIn("#shop-count")], ["pharma", "Pharmacie", "pharma", "pharma", "#pharma-list", numIn("#pharma-count")], ["loyal", "Cartes fidélité", "loyal", "loyal", "#loyal-list"], ["wish", "Envies", "wish", "wish", "#wish-list", numIn("#wish-count")],
+  home2: [["shop", "Courses", "shop", "shop", "#shop-list, #shop-recipes", numIn("#shop-count")], ["pharma", "Pharmacie", "pharma", "pharma", "#pharma-list", numIn("#pharma-count")], ["shops", "Boutiques", "shops", "shops", "#bt-tabs"], ["loyal", "Cartes fidélité", "loyal", "loyal", "#loyal-list"], ["wish", "Envies", "wish", "wish", "#wish-list", numIn("#wish-count")],
     ["chores", "Tâches", "chores", "chores", "#chore-list"], ["prices", "Prix", "prices", "prices", "#pr-list"], ["tank", "Carburant", "tank", "tank", "#tank-list"], ["energy", "Élec. et eau", "energy", "energy", "#meter-list"]],
   move: [["go", "Aller à…", "car", "car", "#voice-card, #tr-to"], ["tarare", "Tarare", PIC.bus, "tarare", "#ta-body"], ["lyon", "Lyon", PIC.bus, "lyon", "#ly-body"], ["rail", "Trains", "rail", "rail", "#dep-res"],
     ["traf", "Info trafic", "traf", "traf", "#trip-alerts"], ["drive", "En voiture", "drive", "drive", "#fuel-body"], ["near", "Près de moi", "near", "near", "#around-find"], ["gab", "Gabriel", PIC.bag, "gab", "#gab-move-body"]],
@@ -1793,12 +1821,13 @@ const PAGES = {
   culture: [["ideas", "Idées sorties", PIC.mask, "culture", "#outing-list", numIn("#outing-count")], ["loved", "Sorties aimées", "loved", "loved", "#loved-list"], ["films", "Films", "films", "films", "#film-list"], ["books", "Livres", "books", "books", "#book-list"]],
   admin: [["links", "Accès rapides", "links", "links", "[data-sec=links]"], ["adm", "Démarches", "admin", "admin", "#admin-list"], ["keep", "Durée à garder", "keep", "keep", "#keep-list"], ["papers", "Mes papiers", "papers", "papers", "#papers-list"]],
 };
+for (const defs of Object.values(PAGES)) for (const [, , ic, color, sel] of defs) if (!SEC_ICON[color]) { const n = document.querySelector(sel.split(",")[0]), b = n && n.closest(".card[data-sec]"), g = b && b.querySelector("h2 > .badge"); if (g) g.innerHTML = svg(SEC_ICON[ic] || ic); }
 const pageNow = {}, pageEls = {};
 for (const [id, defs] of Object.entries(PAGES)) {
   const sec = $("#view-" + id); pageEls[id] = {};
   for (const [key, , , , sel] of defs) pageEls[id][key] = [...new Set([...sec.querySelectorAll(sel)].map(n => { while (n.parentNode !== sec) n = n.parentNode; return n; }))];
   const all = Object.values(pageEls[id]).flat(), first = [...sec.children].find(n => all.includes(n));
-  const cols = defs.length > 6 || defs.length === 4 ? 4 : Math.min(3, defs.length);
+  const cols = defs.length === 9 ? 3 : defs.length > 6 || defs.length === 4 ? 4 : Math.min(3, defs.length);
   sec.insertBefore(el("nav", { class: "subnav", "aria-label": "Pages de la rubrique", style: "--cols:" + cols }), first);
   let t = 0;
   new MutationObserver(m => { if (m.every(x => x.target.closest && x.target.closest(".subnav"))) return; clearTimeout(t); t = setTimeout(() => paintPages(id), 120); }).observe(sec, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
@@ -1815,7 +1844,7 @@ function paintPages(id) {
     const n = count ? count() : 0, pic = el("i", { "aria-hidden": "true" }); pic.innerHTML = svg(SEC_ICON[ic] || ic);
     return el("button", { class: "subtile", type: "button", "data-sec": color, "data-key": key, "aria-pressed": String(key === pageNow[id]), onclick: () => {
       const s = $("#view-" + id); s.style.minHeight = Math.max(0, scrollY + innerHeight - s.offsetTop) + "px"; // l'écran ne saute pas si la nouvelle page est plus courte
-      pageNow[id] = key; paintPages(id);
+      pageNow[id] = key; paintPages(id); $("#caisse")?.remove(); if (!$("#talk").hidden) closeTalk();
     } }, pic, el("span", { text: label }), n ? el("span", { class: "count", text: n }) : null);
   }));
   if (focused) nav.querySelector(`[data-key="${focused}"]`)?.focus();
@@ -2836,8 +2865,13 @@ function wrapDateInput(inp) {
 const wrapDates = () => document.querySelectorAll('input[type="date"]').forEach(wrapDateInput);
 wrapDates(); new MutationObserver(wrapDates).observe(document.body, { childList: true, subtree: true });
 /* Principe (CéHa, 6/12) : quand on touche « Tous les horaires », « Ajouter »… une PAGE s'ouvre (bouton Retour), la carte ne s'allonge pas. S'applique à tous les volets de l'appli. */
+let shutDet = d => { if (d) d.open = false; }; // ferme un volet, qu'il soit déplié dans la carte ou ouvert en page
 {
   const stack = [];
+  shutDet = d => { if (!d) return; if (stack.some(x => x.det === d)) while (stack.some(x => x.det === d)) closeSheet(); else d.open = false; };
+  // la carte d'origine a été redessinée (véhicule ou entretien retiré…) : la page ouverte n'est plus à jour, on la ferme
+  const stale = () => setTimeout(() => { while (stack.length && !stack[0].det.isConnected) closeSheet(); });
+  document.addEventListener("click", stale); document.addEventListener("submit", stale);
   const closeSheet = () => { const x = stack.pop(); if (!x) return; x.det.append(...x.body.childNodes); x.det.open = false; x.page.remove(); if (!stack.length && !$("#trip-page")) document.body.style.overflow = ""; };
   document.addEventListener("click", e => {
     const sum = e.target.closest && e.target.closest("summary"); if (!sum) return;
@@ -2903,7 +2937,7 @@ $("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", 
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
 setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); if (lyDay === 0) loadLyon(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) { if (Date.now() - (taCache?.at || 0) > 60000) loadTarare(true); else loadTarare(); } });
-$("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); loadTarare(true); });
+$("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); shutDet([...document.querySelectorAll("#view-move details")].find(d => /pas le bon arrêt/.test(d.textContent))); loadTarare(true); });
 
 /* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
 const LY_ST = { gdl: ["Gorge de Loup", [45.7667, 4.8040]], vai: ["Gare de Vaise", [45.7803, 4.8043]], pd: ["Part-Dieu", [45.7605, 4.8590]], per: ["Perrache", [45.7491, 4.8265]] };
@@ -4367,8 +4401,8 @@ const REC_PHOTOS = [
   [/batbout/, "f/f1/Batbout.jpg"],
   [/matlou/, "8/89/Matlou3.jpg"],
   [/galettes? de pain/, "8/89/Matlou3.jpg"],
-  [/galette kabyle/, "e/ed/Kesra_algérienne_(pain_maghrébin).jpg"],
-  [/kesra/, "e/eb/Kasra_algeria.jpg"],
+  [/galette kabyle/, "e/eb/Kasra_algeria.jpg"],
+  [/kesra/, "e/ed/Kesra_algérienne_(pain_maghrébin).jpg"],
   [/khobz/, "0/09/Khobz_Kesra_algérien.jpg"],
   [/grande galette/, "0/09/Khobz_Kesra_algérien.jpg"],
   [/msemen/, "8/8c/Msemen.jpg"],
@@ -5032,6 +5066,189 @@ function simpleList(key, emoList, fallback, emptyText) {
 }
 simpleList("wish", WISH_EMO, "🛍️", "Rien pour l'instant. Note ici ce que tu veux acheter un jour.");
 simpleList("pharma", PHARMA_EMO, "💊", "Rien à prendre à la pharmacie pour l'instant.");
+
+/* ---------- 🛍️ Boutiques (CéHa, 26/12) ----------
+   Une seule page pour toutes les boutiques : on cherche par type (vêtements, parfumerie…) ou par nom, près de soi ou dans une ville.
+   Source : OpenStreetMap (Overpass). Beaucoup de boutiques n'y ont pas d'horaires : on l'écrit, avec un lien, et on peut les noter soi-même. Rien d'inventé. */
+const BT_CATS = [
+  ["mode", "👗", "Vêtements", "clothes|boutique|fashion|second_hand", /^(?:vetements?|habits?|fringues?|mode|friperies?|pret[- ]a[- ]porter)$/],
+  ["shoes", "👟", "Chaussures", "shoes", /^chauss(?:ures?|eurs?)$/],
+  ["parfum", "💄", "Parfumerie", "perfumery|cosmetics", /^(?:parfum(?:erie)?s?|maquillage|cosmetiques?)$/],
+  ["livres", "📚", "Librairie", "books", /^(?:librairies?|livres?|libraires?)$/],
+  ["bijoux", "💍", "Bijouterie", "jewelry|watches", /^(?:bijou(?:x|teries?)?|montres?|horlogeries?)$/],
+  ["sacs", "👜", "Maroquinerie", "bag|leather|fashion_accessories", /^(?:sacs?(?: a main)?|maroquineries?|accessoires?)$/],
+  ["deco", "🏺", "Déco", "interior_decoration|houseware|furniture|antiques", /^(?:deco(?:ration)?|meubles?|maison|vaisselle|brocantes?)$/],
+  ["cadeau", "🎁", "Cadeaux", "gift|variety_store|stationery", /^(?:cadeaux?|papeteries?|carteries?)$/],
+  ["jouets", "🧸", "Jouets", "toys|games", /^(?:jouets?|jeux)$/],
+  ["fleurs", "💐", "Fleuriste", "florist", /^(?:fleurs?|fleuristes?)$/],
+  ["tissu", "🧵", "Mercerie", "fabric|sewing|haberdashery|wool|craft", /^(?:merceries?|tissus?|laines?|couture|loisirs creatifs)$/],
+  ["sport", "🏃", "Sport", "sports|outdoor", /^(?:sports?)$/],
+];
+const btCatOf = q => { const n = noAcc(q).replace(/’/g, "'").replace(/^(?:(?:une?|les?|la|des|petites?) |(?:magasins?|boutiques?)(?: (?:de |d'|a )?|$))+/, "").trim(); return n ? BT_CATS.find(c => c[4].test(n)) || null : null; };
+const btCatByTag = t => BT_CATS.find(c => c[3].split("|").includes(t));
+let btFavs = store.get("boutiques", []), btTab = btFavs.length ? "fav" : "find";
+const btSave = () => { store.set("boutiques", btFavs); btPaint(); };
+const btFav = b => btFavs.find(x => x.id === b.id);
+/* --- horaires (format OpenStreetMap) → semaine ; null si on n'est pas sûr de bien lire --- */
+const BT_D = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], BT_J = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+function btHours(txt) {
+  let s = String(txt || "").trim(); if (!s || /["|]/.test(s)) return null;
+  const wk = [0, 1, 2, 3, 4, 5, 6, 7].map(() => null); // 7 = jours fériés
+  if (/^24\/7$/.test(s)) return wk.map(() => [[0, 1440]]);
+  s = s.replace(/(\d\d:\d\d\+?|off|closed)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, "$1;");
+  for (const rule of s.split(";").map(x => x.trim()).filter(Boolean)) {
+    const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)*):?\s*(off|closed|\d.*)$/.exec(rule); if (!m) return null;
+    const days = new Set();
+    for (const d of m[1].split(",").map(x => x.trim()).filter(Boolean)) {
+      if (d === "PH") { days.add(7); continue; } if (d === "SH") continue;
+      const [a, b] = d.split(/\s*-\s*/).map(x => BT_D.indexOf(x)); if (a < 0 || b < 0) return null;
+      for (let i = a; ; i = (i + 1) % 7) { days.add(i); if (b === undefined || i === b) break; }
+    }
+    if (!m[1].trim()) for (let i = 0; i < 7; i++) days.add(i);
+    let slots = [];
+    if (/^\d/.test(m[2])) for (const x of m[2].split(",")) {
+      const h = /^\s*(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)\s*$/.exec(x); if (!h) return null;
+      const a = +h[1] * 60 + +h[2], b = +h[3] * 60 + +h[4]; slots.push([a, b <= a ? b + 1440 : b]);
+    }
+    // deux règles pour le même jour qui ne se chevauchent pas (matin ; après-midi) : on garde les deux
+    for (const d of days) { const old = wk[d] || []; wk[d] = !slots.length ? [] : old.some(o => slots.some(n => o[0] < n[1] && n[0] < o[1])) ? slots : [...old, ...slots].sort((a, b) => a[0] - b[0]); }
+  }
+  return wk.slice(0, 7).some(d => d && d.length) ? wk : null;
+}
+const btH = m => { m %= 1440; return Math.floor(m / 60) + "\u00a0h" + (m % 60 ? "\u00a0" + String(m % 60).padStart(2, "0") : ""); };
+const btSlots = a => a && a.length ? a.map(([x, y]) => x === 0 && y === 1440 ? "24\u00a0h sur 24" : `${btH(x)} – ${btH(y)}`).join(", ") : "Fermé";
+function btFerie(d) {
+  const y = d.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), k = h + l - 7 * m + 114, e = new Date(y, Math.floor(k / 31) - 1, k % 31 + 1);
+  const key = (x, n = 0) => { const z = new Date(x); z.setDate(z.getDate() + n); return z.getMonth() + "-" + z.getDate(); };
+  return ["0-1", "4-1", "4-8", "6-14", "7-15", "10-1", "10-11", "11-25", key(e, 1), key(e, 39), key(e, 50)].includes(key(d));
+}
+function btStatus(b, at = new Date()) {
+  const wk = btHours(b.oh); if (!wk) return b.mine ? ["soon", "🕒 " + b.mine.split("\n")[0]] : ["off", b.oh ? "Horaires à vérifier" : "Horaires non renseignés"];
+  const day = n => { const d = new Date(at); d.setDate(d.getDate() + n); return d; }, i = n => (day(n).getDay() + 6) % 7;
+  const slots = n => btFerie(day(n)) ? wk[7] || (n ? [] : null) : wk[i(n)] || [], now = at.getHours() * 60 + at.getMinutes();
+  const late = (slots(-1) || []).find(s => s[1] - 1440 > now); if (late) return ["on", "Ouvert · ferme à " + btH(late[1])];
+  const t = slots(0); if (t === null) return ["soon", "Jour férié : horaires à vérifier"];
+  const cur = t.find(s => s[0] <= now && now < s[1]); if (cur) return cur[1] - cur[0] === 1440 ? ["on", "Ouvert 24\u00a0h sur 24"] : [cur[1] - now <= 30 ? "soon" : "on", "Ouvert · ferme à " + btH(cur[1])];
+  const nx = t.find(s => s[0] > now); if (nx) return ["soon", "Fermé · ouvre à " + btH(nx[0])];
+  for (let n = 1; n < 8; n++) { const x = slots(n); if (x && x.length) return ["off", `Fermé · ouvre ${n === 1 ? "demain" : BT_J[i(n)]} à ${btH(x[0][0])}`]; }
+  return ["off", "Fermé"];
+}
+/* --- recherche --- */
+/* Overpass est parfois saturé : 2 essais, puis Photon (noms et adresses, sans horaires) ; les réponses sont gardées 3 jours sur l'appareil */
+async function btGet(key, me, km, cat, q, oq, busy) {
+  const mem = store.get("btCache", []).filter(c => Date.now() - c.at < 3 * DAY), hit = mem.find(c => c.key === key); if (hit) return hit.list;
+  const keep = l => { l.sort((x, y) => distKm(me, x.pos) - distKm(me, y.pos)); store.set("btCache", [{ key, at: Date.now(), list: l.slice(0, 60) }, ...mem].slice(0, 12)); return l; };
+  let list = null;
+  // par nom : Photon est bien plus rapide, puis on demande les horaires de ces boutiques-là
+  if (!cat) {
+    const rx = new RegExp(btRx(q), "i"), l = (await btPhoton(me, km, cat, q).catch(() => [])).filter(b => rx.test(b.name));
+    if (l.length) { try { const full = (await btAsk(`(${l.map(b => b.id.replace("/", "(") + ");").join("")});`)).map(btFrom).filter(Boolean); return keep(l.map(b => full.find(f => f.id === b.id) || b)); } catch { return l; } }
+  }
+  for (let n = 0; n < 2 && !list; n++) { if (n) { busy(); await new Promise(ok => setTimeout(ok, 5000)); } try { list = (await btAsk(oq)).map(btFrom).filter(Boolean); } catch {} }
+  return list ? keep(list) : btPhoton(me, km, cat, q);
+}
+async function btPhoton(me, km, cat, q) {
+  const at = `lat=${me[0]}&lon=${me[1]}&lang=fr&limit=40`, tags = cat ? cat[3].split("|").map(t => "&osm_tag=shop:" + t).join("") : "&osm_tag=shop";
+  const j = await getJSON(cat ? `https://photon.komoot.io/reverse?${at}&radius=${km}${tags}` : `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&${at}${tags}`, 10000);
+  return (j.features || []).map(f => { const pr = f.properties || {}, l = phLabel(f); return pr.name && pr.osm_id ? { id: ({ N: "node", W: "way", R: "relation" })[pr.osm_type] + "/" + pr.osm_id, name: pr.name, shop: pr.osm_value || "", pos: l.pos, city: pr.city || "", addr: l.addr, phone: "", web: "", oh: "", at: 0 } : null; }).filter(b => b && distKm(me, b.pos) <= km);
+}
+async function btAsk(q) {
+  const u = "?data=" + encodeURIComponent(`[out:json][timeout:15];${q}out tags center;`);
+  return Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(async h => { const j = await getJSON(h + u, 17000); if (!j.elements || (j.remark && !j.elements.length)) throw 0; return j.elements; }));
+}
+function btFrom(e) {
+  const t = e.tags || {}, pos = [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon], web = t.website || t["contact:website"] || t["contact:facebook"] || "", name = t.name || t.brand;
+  if (!name || pos[0] == null) return null;
+  return { id: e.type + "/" + e.id, name, shop: t.shop || "", pos, city: t["addr:city"] || "", addr: [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), [t["addr:postcode"], t["addr:city"]].filter(Boolean).join("\u00a0")].filter(Boolean).join(", "),
+    phone: (t.phone || t["contact:phone"] || "").split(";")[0].trim(), web: /^https?:\/\//i.test(web) ? web : "", oh: t.opening_hours || "", at: Date.now() };
+}
+// « nocibe » trouve aussi « Nocibé »
+const btRx = q => noAcc(q).replace(/[^a-z0-9]+/g, " ").trim().replace(/[aceinouy ]/g, c => ({ a: "[aàâä]", c: "[cç]", e: "[eéèêë]", i: "[iîï]", n: "[nñ]", o: "[oôö]", u: "[uùûü]", y: "[yÿ]", " ": ".{1,3}" })[c]).replace(/^\[eéèêë\]/, "[eéèêëÉÈÊ]").replace(/^\[aàâä\]/, "[aàâäÀÂ]");
+let btRun = 0;
+async function btFind(q, city) {
+  const run = ++btRun, cat = btCatOf(q), title = cat ? `${cat[1]} ${cat[2]}` : `🔎 ${q}`, list = el("div", { class: "card", "data-sec": "shops" }), msg = el("p", { class: "muted", role: "status", text: "⏳ Je cherche…" });
+  const page = btSheet(title, el("div", {}, msg, list), "bt-results"); list.hidden = true;
+  const alive = () => run === btRun && page.isConnected;
+  // « librairie Élizéo » : la carte ne connaît souvent que « Élizéo », on enlève le type devant le nom
+  if (!cat) { const w = q.trim().split(/\s+/), rest = w.slice(1).join(" "); if (rest.length > 2 && (/^(?:magasins?|boutiques?)$/i.test(w[0]) || btCatOf(w[0]))) q = rest; }
+  let me = null, where = "près de toi";
+  if (city) { const g = await favGeo(city); if (!alive()) return; if (!g) { msg.textContent = `😕 Je ne trouve pas la ville « ${city} ».`; return; } me = g.pos; where = "à " + city[0].toUpperCase() + city.slice(1); }
+  else { me = await hereOnce(); if (!alive()) return; if (!me) { me = TARARE; where = "autour de Tarare"; } }
+  let found = [], ok = false;
+  const paint = (all) => {
+    const show = found.slice(0, all || 8); list.hidden = !found.length; list.replaceChildren(...show.map(b => btRow(b, distKm(me, b.pos))));
+    if (found.length > show.length) list.append(el("button", { class: "btn", type: "button", style: "width:100%;margin-top:8px", text: "Voir plus de boutiques", onclick: () => paint(show.length + 12) }));
+  };
+  for (const km of city ? [6, 20] : cat ? [6, 40] : [15, 40]) {
+    const a = `(around:${km * 1000},${me[0].toFixed(5)},${me[1].toFixed(5)})`;
+    const oq = cat ? `(nwr${a}[shop~"^(${cat[3]})$"];${cat[0] === "parfum" ? `nwr${a}[shop~"^(beauty|chemist)$"][name~"sephora|nocib|marionnaud|yves rocher|adopt",i];` : ""});` : `nwr${a}[shop][name~"${btRx(q)}",i];`;
+    try {
+      const got = await btGet([cat ? cat[0] : btRx(q), km, me[0].toFixed(2), me[1].toFixed(2)].join("|"), me, km, cat, q, oq, () => { if (alive()) msg.textContent = "⏳ Le service est très demandé, je réessaie…"; }); if (!alive()) return; ok = true;
+      const l = [...got].sort((x, y) => distKm(me, x.pos) - distKm(me, y.pos)); found = l.filter((x, i) => !l.slice(0, i).some(y => y.name === x.name && distKm(x.pos, y.pos) < 0.05));
+      for (const b of found) { const f = btFav(b); if (f && b.at > (f.at || 0)) Object.assign(f, b); } if (found.some(btFav)) btSave();
+      paint(); if (found.length >= (cat ? 8 : 1)) break;
+    } catch { if (!alive()) return; if (!found.length) ok = false; break; }
+  }
+  msg.textContent = found.length ? `${found.length} boutique${found.length > 1 ? "s" : ""} ${where}, de la plus proche à la plus loin.` : ok ? `😕 Je n'ai rien trouvé ${where}.` : "😕 La recherche ne répond pas pour l'instant. Réessaie dans un moment.";
+  msg.after(!found.length && !ok ? el("button", { class: "btn primary", type: "button", text: "🔄 Réessayer", onclick: () => btFind(q, city) }) : "");
+  page.append(el("p", { class: "small muted", style: "margin-top:14px" }, "Il en manque une ? "), el("a", { class: "btn", href: `https://www.google.com/maps/search/${encodeURIComponent(cat ? cat[2] : q)}/@${me[0]},${me[1]},13z`, target: "_blank", rel: "noopener", text: "🗺️ Chercher sur Google Maps" }));
+}
+/* --- affichage --- */
+const btEmo = b => (btCatByTag(b.shop) || [, "🛍️"])[1];
+function btSheet(title, body, id) {
+  document.getElementById(id)?.remove();
+  const close = () => { page.remove(); if (id === "bt-results") btRun++; if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; };
+  const page = el("div", { id, class: "sheet", role: "dialog", "aria-label": title }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: close }), el("div", { class: "tp-title" }, el("b", { text: title }))), body);
+  document.body.append(page); document.body.style.overflow = "hidden"; return page;
+}
+function btStar(b, after) {
+  const s = el("button", { class: "bt-star", type: "button" }), paint = () => { const on = !!btFav(b); s.textContent = on ? "★" : "☆"; s.setAttribute("aria-pressed", String(on)); s.setAttribute("aria-label", (on ? "Retirer des favoris : " : "Mettre en favori : ") + b.name); };
+  s.addEventListener("click", () => { if (btFav(b)) { if (b.mine && !confirm(`Retirer ${b.name} de tes favoris\u202f?`)) return; btFavs = btFavs.filter(x => x.id !== b.id); } else btFavs.push(b); btSave(); paint(); after?.(); });
+  s.paint = paint; paint(); return s;
+}
+function btRow(b, km) {
+  const [cls, txt] = btStatus(b), star = btStar(b);
+  return el("div", { class: "bt-row" }, el("span", { class: "emo", "aria-hidden": "true", text: btEmo(b) }),
+    el("button", { class: "bt-open", type: "button", onclick: () => btFiche(b, star.paint) }, el("b", { text: b.name }), el("span", { class: "small bt-st " + cls, text: txt }),
+      el("span", { class: "small muted", text: [km != null ? (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + "\u00a0m" : (km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)) + "\u00a0km") : "", b.addr || b.city].filter(Boolean).join(" · ") })), star);
+}
+function btFiche(b, onStar) {
+  b = btFav(b) || b;
+  const card = el("article", { class: "card", "data-sec": "shops" }), page = btSheet(`${btEmo(b)} ${b.name}`, card, "bt-fiche");
+  const render = () => {
+    const fav = btFav(b), wk = btHours(b.oh), [cls, txt] = btStatus(b), ti = (new Date().getDay() + 6) % 7;
+    const ggl = `https://www.google.com/search?q=${encodeURIComponent(["horaires", b.name, b.addr || b.city].filter(Boolean).join(" "))}`;
+    card.replaceChildren(
+      el("div", { class: "row", style: "justify-content:space-between;flex-wrap:nowrap" }, el("span", { class: "bt-st " + cls, text: txt }), btStar(b, () => { render(); onStar?.(); })),
+      b.addr ? el("p", { style: "margin:4px 0", text: "📍 " + b.addr }) : "",
+      wk ? el("div", { class: "bt-week" }, ...BT_J.flatMap((j, i) => [el("span", { class: i === ti ? "now" : "", text: j[0].toUpperCase() + j.slice(1) }), el("span", { class: i === ti ? "now" : "", text: btSlots(wk[i]) })])) : b.oh ? el("p", { class: "small muted", text: "Horaires indiqués : " + b.oh }) : "",
+      b.mine ? el("p", { style: "white-space:pre-line", text: "📝 " + b.mine }) : "",
+      el("div", { class: "bt-acts" },
+        el("a", { class: "btn" + (wk ? "" : " primary"), href: ggl, target: "_blank", rel: "noopener", text: wk ? "🕒 Vérifier" : "🕒 Voir les horaires" }),
+        el("a", { class: "btn", href: `https://waze.com/ul?ll=${b.pos[0]},${b.pos[1]}&navigate=yes`, target: "_blank", rel: "noopener", text: "🚙 Y aller" }),
+        b.phone ? el("a", { class: "btn", href: "tel:" + b.phone.replace(/[^\d+]/g, ""), text: "📞 Appeler" }) : null,
+        b.web ? el("a", { class: "btn", href: b.web, target: "_blank", rel: "noopener", text: "🌐 Son site" }) : null,
+        fav ? el("button", { class: "btn", type: "button", text: b.mine ? "✏️ Ma note" : "📝 Noter les horaires", onclick: edit }) : null),
+      el("p", { class: "small muted", style: "margin-top:14px", text: wk ? "Horaires d'OpenStreetMap. Vérifie avant un long trajet, surtout les jours fériés." : fav ? "OpenStreetMap ne connaît pas ses horaires : regarde-les, puis note-les ici." : "OpenStreetMap ne connaît pas ses horaires. Mets la boutique en favori ☆ pour pouvoir les noter." }));
+  };
+  const edit = () => {
+    const ta = el("textarea", { rows: "4", style: "width:100%;box-sizing:border-box;font:inherit;padding:10px", "aria-label": "Mes horaires et notes", placeholder: "Ex. mardi au samedi, 10 h – 19 h" }); ta.value = b.mine || "";
+    card.replaceChildren(el("form", { style: "display:grid;gap:10px", onsubmit: ev => { ev.preventDefault(); b.mine = ta.value.trim(); btSave(); render(); } }, el("b", { text: "📝 Mes horaires et notes" }), ta,
+      el("div", { class: "row" }, el("button", { class: "btn primary", type: "submit", text: "💾 Enregistrer" }), el("button", { class: "btn", type: "button", text: "Annuler", onclick: render })))); ta.focus();
+  };
+  render();
+  // un favori gardé depuis plus d'une semaine : on relit ses horaires
+  if (!b.at || (btFav(b) && Date.now() - b.at > 7 * DAY)) { const [t, id] = b.id.split("/"); btAsk(`${t}(${id});`).then(l => { const n = l[0] && btFrom(l[0]); if (n) { Object.assign(b, n); if (btFav(b)) btSave(); if (page.isConnected && !card.querySelector("form")) render(); } }).catch(() => {}); }
+}
+function btPaint() {
+  $("#bt-tabs").replaceChildren(...[["fav", "⭐ Mes favoris"], ["find", "🔎 Chercher"]].map(([k, t]) => el("button", { class: "btn", type: "button", "aria-pressed": String(btTab === k), text: t, onclick: () => { btTab = k; btPaint(); } })));
+  $("#bt-favs").hidden = btTab !== "fav"; $("#bt-search").hidden = btTab !== "find";
+  $("#bt-favs").replaceChildren(...(btFavs.length ? [...btFavs].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(b => btRow(b)) : [el("p", { class: "muted", text: "Pas encore de favori. Touche « Chercher », puis l'étoile ☆ d'une boutique qui te plaît." })]));
+}
+$("#bt-cats").replaceChildren(...BT_CATS.map(c => el("button", { class: "chip", type: "button", onclick: () => btFind(c[2], $("#bt-city").value.trim()) }, el("span", { class: "ci", "aria-hidden": "true", text: c[1] }), el("span", { text: c[2] }))));
+$("#bt-form").addEventListener("submit", e => { e.preventDefault(); const q = $("#bt-q").value.trim(); if (noAcc(q).replace(/[^a-z0-9]/g, "").length < 2) { $("#bt-q").focus(); return; } document.activeElement?.blur(); btFind(q, $("#bt-city").value.trim()); });
+btPaint(); setInterval(() => { if (!document.hidden && btFavs.length) btPaint(); }, 60000);
 // Noms toujours écrits comme CéHa le veut (« croquette » seul n'existe pas)
 const NOMS_FIXES = { "croquette": "Croquettes pour chat", "croquettes": "Croquettes pour chat", "croquette pour chat": "Croquettes pour chat", "croquettes chat": "Croquettes pour chat", "croquette chat": "Croquettes pour chat" };
 function addToList(name, qty = "", aisle = null, force = false) {
@@ -5379,7 +5596,7 @@ $("#loyal-form").addEventListener("submit", async e => {
   if (!num && !loyalFile) { $("#loyal-img-name").textContent = "👆 Tape le numéro ou choisis une capture d'écran."; return; }
   const b = loyalBrand(name), c = { id: uid(), name: b ? b[0] : name[0].toUpperCase() + name.slice(1), num, img: !!loyalFile };
   if (loyalFile) { try { await ticketPut("card-" + c.id, loyalFile); } catch { c.img = false; } }
-  loyal.push(c); store.set("loyal", loyal); e.target.reset(); loyalFile = null; $("#loyal-img-name").textContent = ""; $("#loyal-add").open = false; renderLoyal();
+  loyal.push(c); store.set("loyal", loyal); e.target.reset(); loyalFile = null; $("#loyal-img-name").textContent = ""; shutDet($("#loyal-add")); renderLoyal();
 });
 document.addEventListener("click", e => { const t = e.target.closest("[data-loyal]"); if (t) { e.preventDefault(); showLoyal(t.dataset.loyal); } });
 /* Auto · Moto : carnet d'entretien par véhicule, rappels selon km et temps */
@@ -5439,7 +5656,7 @@ $("#auto-form").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("#auto-name").value.trim(); if (!name) return;
   vehicles.push({ id: uid(), kind: autoKind, name, plate: $("#auto-plate").value.trim().toUpperCase(), km: parseInt($("#auto-km").value.replace(/\D/g, "")) || 0, log: [] });
-  e.target.reset(); saveAuto();
+  e.target.reset(); saveAuto(); shutDet($("#auto-add"));
 });
 /* Billets de voyage */
 let vtix = store.get("vtix", []);
@@ -5977,7 +6194,7 @@ function renderRdv() {
   }) : [el("p", { class: "muted", text: "Ajoute ton coiffeur, ton ostéo… une seule fois, ensuite tout se fait d'un geste." })]));
 }
 $("#rdv-kind").replaceChildren(...RDV_KINDS.map(([k, e, l]) => el("option", { value: k, text: `${e} ${l}` })));
-$("#rdv-form").addEventListener("submit", e => { e.preventDefault(); pros.push({ id: uid(), kind: $("#rdv-kind").value, name: $("#rdv-name").value.trim(), phone: $("#rdv-phone").value.trim(), email: $("#rdv-email").value.trim(), url: $("#rdv-url").value.trim(), city: $("#rdv-city").value.trim() }); store.set("pros", pros); e.target.reset(); $("#rdv-city").value = "Tarare"; e.target.closest("details").open = false; renderRdv(); });
+$("#rdv-form").addEventListener("submit", e => { e.preventDefault(); pros.push({ id: uid(), kind: $("#rdv-kind").value, name: $("#rdv-name").value.trim(), phone: $("#rdv-phone").value.trim(), email: $("#rdv-email").value.trim(), url: $("#rdv-url").value.trim(), city: $("#rdv-city").value.trim() }); store.set("pros", pros); e.target.reset(); $("#rdv-city").value = "Tarare"; shutDet($("#view-rdv .rdv-add")); renderRdv(); });
 const RDV_CATS = [["🩺 Santé", ["medecin", "pharma", "dentiste", "ortho", "ophtalmo", "gyneco", "sagefemme", "dermato", "kine", "osteo", "podo", "psy", "labo", "radio"]], ["💅 Beauté et bien-être", ["coiffeur", "esthe", "onglerie", "massage"]], ["🚗 Auto et moto", ["garage", "ct", "pneus", "carrosserie", "lavage", "moto"]], ["🏠 Maison", ["plombier", "electricien", "serrurier", "chauffage", "cordonnier", "retouche"]], ["🐾 Animaux", ["veto", "toiletteur"]]];
 const findBtn = ([k, e, l, doc]) => el("button", { class: "linkbox", type: "button", onclick: async () => {
   const pos = await hereOnce() || TARARE;
@@ -6065,7 +6282,7 @@ function renderCycle() {
     el("div", { class: "small muted", text: "🟥 règles · 🟩 période fertile (estimation, pas une contraception)" }));
 }
 $("#cyc-today").addEventListener("click", () => { cycles.push(todayISO()); saveCycles(); });
-$("#cyc-form").addEventListener("submit", e => { e.preventDefault(); cycles.push($("#cyc-date").value); e.target.reset(); saveCycles(); });
+$("#cyc-form").addEventListener("submit", e => { e.preventDefault(); cycles.push($("#cyc-date").value); e.target.reset(); saveCycles(); shutDet($("#cyc-form")?.closest("details") || [...document.querySelectorAll("#view-bien details")].find(d => /Noter une autre date/.test(d.textContent))); });
 $("#cyc-health").hidden = !/iPhone|iPad/.test(navigator.userAgent);
 renderCycle();
 function renderBien() {
@@ -6099,7 +6316,7 @@ if (startupScroll != null) requestAnimationFrame(() => window.scrollTo(0, startu
 loadWeather(); loadGoodNews(); scheduleReminders(); paintGeo(); relocateAll(true);
 try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(s => { if (s.state === "granted") { detectStore(false); alertsHere(true); } }).catch(() => {}); } catch {}
 $("#store-detect").addEventListener("click", () => detectStore(true));
-$("#store-form").addEventListener("submit", e => { e.preventDefault(); addStore($("#store-new").value); e.target.reset(); $("#store-add").open = false; $("#store-msg").textContent = `✅ ${STORES[curStore].name} ajouté. Range maintenant ses rayons dans « Ordre des rayons » ci-dessous, une seule fois.`; });
+$("#store-form").addEventListener("submit", e => { e.preventDefault(); addStore($("#store-new").value); e.target.reset(); shutDet($("#store-add")); $("#store-msg").textContent = `✅ ${STORES[curStore].name} ajouté. Range maintenant ses rayons dans « Ordre des rayons » ci-dessous, une seule fois.`; });
 try { if ("serviceWorker" in navigator && location.protocol === "https:" && document.querySelector('link[rel="manifest"]')) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
 try {
   const m = /[#&]courses=([^&]*)/.exec(location.hash);
@@ -6222,6 +6439,9 @@ function runTalk(raw) {
     return sayR(names.length ? `🛒 Ajouté à ta liste de courses : ${names.join(", ")}` : "Je n'ai pas compris quoi ajouter.",
       ...(names.length ? [undoBtn(() => { shop = shop.filter(x => !added.includes(x)); saveShop(); })] : []), el("button", { class: "btn", type: "button", text: "Voir la liste", onclick: () => go("home2") }));
   }
+  // 🛍️ une boutique : « cherche une librairie », « trouve une parfumerie à Lyon »
+  if ((m = /^(?:je (?:cherche|veux)|(?:re)?cherche|trouve(?:[- ]moi)?|o[uù] (?:y a[- ]t[- ]il|est|sont))\s+(?:une?\s|les?\s|la\s|des\s)?\s*(.+?)(?:\s+(?:près de moi|autour de moi|(?:à|a)\s+(.+)))?$/i.exec(t)) && btCatOf(m[1])) { closeTalk(); show("home2", "shops"); btTab = "find"; btPaint(); btFind(m[1], m[2] || ""); return; }
+  if (/\bboutiques?\b|mes magasins/.test(low)) { closeTalk(); show("home2", "shops"); return; }
   // 🏨 un lieu à trouver (hôtel, restaurant, pharmacie…) : on ouvre la carte avec ce qu'elle a dit
   if (/\b(?:h[ôo]tels?|restaurants?|pharmacies?|garages?|stations?[- ]service|boulangeries?|supermarch[ée]s?|m[ée]decins?|dentistes?)\b/.test(low) && !/itin[ée]raire|guide[- ]moi|emm[eè]ne|conduis|dirige/.test(low)) {
     const q = t.replace(/^(?:cherche|trouve(?:[- ]moi)?|o[uù] (?:y a[- ]t[- ]il|est)|y a[- ]t[- ]il)\s*/i, "");
