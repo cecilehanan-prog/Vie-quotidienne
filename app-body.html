@@ -3032,8 +3032,18 @@ const lgStrike = () => lgOnce("greve", 15 * 60000, async () => {
     .map(i => ({ ...i, title: splitSource(i).title, src: splitSource(i).src }))
     .filter(i => i.title && STRIKE_RE.test(i.title) && /\btcl\b|sncf|\bter\b|cheminot|sytral|m[ée]tro|transports|trains?\b/i.test(i.title) && !/ratp|[îi]le-de-france|parisien|\bparis\b|marseille|toulouse|bordeaux|nantes|lille|nice|strasbourg/i.test(i.title) && !seen.has(i.title) && seen.add(i.title)).slice(0, 3);
 });
-/* alertes officielles d'une ligne, seulement celles qui concernent l'heure du trajet */
-const lgAlerts = l => (l.alerts || []).filter(a => { const P = a.impactPeriod || []; return !P.length || P.some(p => (!p.start || +new Date(p.start) <= +new Date(l.endTime)) && (!p.end || +new Date(p.end) >= +new Date(l.startTime))); });
+/* alertes officielles d'une ligne. TCL écrit le jour de la grève dans le titre (« Mouvement social 31/12 ») : c'est ce jour qui compte,
+   pas la période d'affichage de l'alerte (elle s'arrête parfois avant la grève). */
+const lgIsStrike = a => STRIKE_RE.test((a.headerText || "") + " " + (a.descriptionText || ""));
+function lgAlertOn(a, l) {
+  const t = +new Date(l.startTime), day = new Date(t); day.setHours(0, 0, 0, 0);
+  const P = a.impactPeriod || [], inP = !P.length || P.some(p => (!p.start || +new Date(p.start) <= +new Date(l.endTime)) && (!p.end || +new Date(p.end) >= t));
+  const txt = a.headerText || "", D = [...txt.matchAll(/\b(\d{1,2})\/(\d{1,2})(?!\d)/g)].map(m => [-1, 0, 1].map(y => +new Date(day.getFullYear() + y, m[2] - 1, +m[1])).sort((x, y) => Math.abs(x - day) - Math.abs(y - day))[0]);
+  if (D.length && /partir du/i.test(txt)) return +day >= D[0];
+  if (!lgIsStrike(a) || !D.length) return inP || lgIsStrike(a) && !D.length && !P.length;
+  return D.length > 1 && /\bau\b|jusqu/i.test(txt) ? +day >= Math.min(...D) && +day <= Math.max(...D) : D.includes(+day);
+}
+const lgAlerts = l => (l.alerts || []).filter(a => lgAlertOn(a, l)).sort((a, b) => lgIsStrike(b) - lgIsStrike(a));
 const lgLine = l => isRail(l.mode) ? rideFull(l) : /SUBWAY|METRO/.test(l.mode) ? "Métro " + l.routeShortName : /TRAM/.test(l.mode) ? "Tram " + l.routeShortName : /FUNI/.test(l.mode) ? "Funiculaire" : "Bus " + (l.routeShortName || "");
 /* --- calcul d'un mode --- */
 const lgT = x => +new Date(x), lgRide = l => l.mode !== "WALK" && l.mode !== "CAR";
@@ -3096,7 +3106,7 @@ async function lgMode(kind, q) {
       if (back) { start = a; end = b + car.ms; steps = [...mid.slice(0, -1), carStep(b), endStep(end, home.name)]; }
       else { start = a - park - car.ms; end = b; steps = [carStep(start), parkStep(start + car.ms), ...mid]; }
     }
-    const warns = [], strikes = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); lgAlerts(l).slice(0, 2).forEach(x => { const n = lgLine(l); warns.push(`${n} : ${x.headerText || "perturbation signalée"}`); if (STRIKE_RE.test((x.headerText || "") + " " + (x.descriptionText || ""))) strikes.push([n, x]); }); });
+    const warns = [], strikes = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); lgAlerts(l).slice(0, 2).forEach(x => { const n = lgLine(l); warns.push(`${n} : ${x.headerText || "perturbation signalée"}`); if (lgIsStrike(x)) strikes.push([n, x]); }); });
     return { kind, legs, rides, start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], strikes, off: legs.some(l => l.cancelled),
       plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(x => x.pts).map(x => ({ pts: x.pts, color: MAP_COL(x.l.mode), walk: x.l.mode === "WALK", from: x.l.from && x.l.from.name })); const cs = { pts: car.pts, color: "#f26b1d", walk: false, from: back ? pn : home.name }; const all = back ? [...sg, cs] : [cs, ...sg]; all.startName = back ? D.name : home.name; all.endName = back ? home.name : D.name; return all; } };
   };
