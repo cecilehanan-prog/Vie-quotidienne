@@ -708,7 +708,7 @@ form.inline > .datebox { flex: 1 1 190px; }
 .nv-c { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #e58fb0, #8e4ec6); box-shadow: 0 2px 6px rgba(142,78,198,.35); } .nv-c svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .btn.nv:active .nv-c { transform: scale(.92); } :is(#news-list, #gml-news, #keep-list, #kit-list, #bobo-list, #fav-grid, #meal-grid, #todo-list, #admin-list, #papers-list, #dk-list, #dream-list, #outing-list, #loved-list, #film-list, #book-list) { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 74px); }
 .view > .btn.nv[data-goto=home] { color: var(--fg); padding: 3px 14px 3px 4px; } .sheet > .tp-head { position: sticky; top: -12px; z-index: 6; margin: -12px -14px 10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px; background: var(--bg); } .tp-title { min-width: 0; } .sheet > .tp-head .tp-title b { font-size: 1.1rem; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.card[data-sec] .btn.nv, .sheet .btn.nv { background: none; box-shadow: none; } .btn.nv span { white-space: nowrap; } .pager.wk { border-radius: 22px; } .pager.wk .nv { flex-direction: column; gap: 2px; padding: 2px 8px; font-size: .7rem; } .pager.wk .nv span { order: 2; } .pager.wk b { white-space: normal; }
+.card[data-sec] .btn.nv, .sheet .btn.nv { background: none; box-shadow: none; } .btn.nv span { white-space: nowrap; } .pager.wk { border-radius: 22px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); margin-right: 46px; } .wk-now { border: 0; background: none; color: #a03cb4; font: inherit; font-size: .8rem; font-weight: 700; text-decoration: underline; min-height: 32px; padding: 0 6px; } .pager.wk .nv { flex-direction: column; gap: 2px; padding: 2px 8px; font-size: .7rem; } .pager.wk .nv span { order: 2; } .pager.wk b { white-space: normal; }
 #meal-cart { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); z-index: 6; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; background: var(--surface); border-radius: 22px; padding: 8px; margin: 10px 46px 0 0; box-shadow: 0 2px 14px rgba(40,30,50,.2); } #meal-cart[hidden] { display: none; } #meal-cart .mc-p { display: flex; align-items: center; gap: 4px; } #meal-cart .mc-p .btn { min-width: 38px; min-height: 40px; padding: 4px; justify-content: center; } #meal-cart .btn.primary { min-height: 44px; padding: 8px 10px; justify-content: center; text-align: center; }
 .wk-mid { display: grid; text-align: center; line-height: 1.2; } .wk-mid b { font-size: 1rem; } .wk-mid .small { font-size: .78rem; } hr.soft { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 14px 0; } .rec-cat { margin: 6px 0 10px; } .rec-cat select { flex: 1; font-weight: 700; }
 </style>
@@ -891,7 +891,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   <!-- ===== AGENDA ===== -->
   <section class="view" id="view-agenda" hidden>
     <article class="card" data-sec="agenda">
-      <div class="card-head"><h2>Mon agenda</h2><span class="pill" id="notif-state">Rappels désactivés</span></div>
+      <div class="card-head"><h2 id="ag-h2" aria-live="polite">Mon agenda de cette semaine</h2><span class="pill" id="notif-state">Rappels désactivés</span></div>
       <form id="ev-form">
         <div class="ev-box">
           <input type="text" id="ev-title" placeholder="Rendez-vous (ex. dentiste)" required aria-label="Intitulé" autocomplete="off">
@@ -2190,18 +2190,17 @@ function vacChip(e) {
 /* Une page par semaine, du lundi au dimanche (demande de CéHa, 29/12) */
 let agWeek = 0; // 0 = cette semaine
 const weekMon = n => { const d = startOfDay(new Date()); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 7 * n); return d; };
-const goWeek = n => { agWeek = n; renderAgenda(); if ($("#agenda-list").getBoundingClientRect().top < 0) $("#agenda-list").scrollIntoView({ block: "start" }); };
+const goWeek = n => { agWeek = n; renderAgenda(); if ($("#ag-h2").getBoundingClientRect().top < 0) $("#ag-h2").closest(".card").scrollIntoView({ block: "start" }); };
 function weekOf(date) { return Math.round((new Date(date + "T12:00") - weekMon(0)) / (7 * DAY) - 0.5); }
 function agendaWeek() {
   const mon = weekMon(agWeek), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; }), sun = days[6], now = ymd(new Date());
   const m = d => d.toLocaleDateString("fr-FR", { month: "long" }), nb = d => d.getDate() === 1 ? "1er" : d.getDate();
   const range = `${nb(mon)}${m(mon) !== m(sun) ? "\u00a0" + m(mon) : ""} – ${nb(sun)}\u00a0${m(sun)}${sun.getFullYear() !== new Date().getFullYear() ? " " + sun.getFullYear() : ""}`;
-  const title = agWeek === 0 ? "Cette semaine" : agWeek === 1 ? "Semaine prochaine" : agWeek === -1 ? "Semaine dernière" : "Semaine du " + nb(mon) + "\u00a0" + m(mon);
-  const mid = el("div", { class: "wk-mid", "aria-live": "polite" }, el("b", { text: title }), el("span", { class: "small muted", text: range }));
+  $("#ag-h2").textContent = "Mon agenda " + (agWeek === 0 ? "de cette semaine" : agWeek === 1 ? "de la semaine prochaine" : agWeek === -1 ? "de la semaine dernière" : "du " + range.replace(" – ", " au "));
+  const mid = el("div", { class: "wk-mid" }, el("b", { text: range }), agWeek ? el("button", { class: "wk-now", type: "button", text: "Cette semaine", onclick: () => goWeek(0) }) : "");
   const seen = new Set(), vacs = events.filter(e => isVac(e) && e.date <= ymd(sun) && (e.end || e.date) >= ymd(mon)).filter(e => { const k = vacName(e.title); return !seen.has(k) && seen.add(k); });
   const gardes = new Set();
   return [
-    (b => (b.classList.add("wk"), b))(navBar(d => goWeek(agWeek + d), mid).bar),
     ...vacs.map(vacChip),
     ...days.map(d => {
       const k = ymd(d), l = events.filter(e => e.date === k && !isVac(e)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
@@ -2210,8 +2209,8 @@ function agendaWeek() {
         el("div", { class: "wk-d" }, el("small", { text: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "") }), el("b", { text: d.getDate() })),
         el("div", { class: "wk-e" }, ...(items.length ? items : [el("span", { class: "muted", text: k === now ? "Rien de prévu aujourd'hui" : "–" })])));
     }),
+    (b => (b.classList.add("wk"), b))(navBar(d => goWeek(agWeek + d), mid).bar),
     ...(icsLinks().length && store.get("agendaVu", 0) ? [el("p", { class: "small muted", style: "margin:10px 0 0", text: "🔄 Google Agenda relu " + new Date(store.get("agendaVu", 0)).toLocaleString("fr-FR", { weekday: "long", hour: "numeric", minute: "2-digit" }).replace(/(\d+):(\d+)/, "à $1\u00a0h\u00a0$2").replace(" à à", " à") })] : []),
-    agWeek ? el("button", { class: "btn", type: "button", style: "margin-top:12px", text: "📅 Revenir à cette semaine", onclick: () => goWeek(0) }) : "",
   ];
 }
 function renderAgenda() {
