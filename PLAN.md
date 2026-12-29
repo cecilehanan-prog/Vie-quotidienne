@@ -82,9 +82,14 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Chaque rubrique a de petites tuiles en haut et n'affiche qu'UNE page à la fois (Shopping : Courses d'abord, puis Pharmacie, Cartes, Envies…). Tout est décrit dans `PAGES` (script) : une nouvelle carte doit y être ajoutée.
 - Les longues listes se lisent avec « ⬅️ Avant / Après ➡️ » (fonction `pager`) ; l'agenda avance mois par mois. La liste de courses reste entière, pour cocher en magasin.
 
+## RÈGLE n° 1 : ergonomie (CéHa, 29/12)
+- Tout doit être intuitif, rapide, pratique et élégant : on ne cherche jamais un bouton, on fait le moins de gestes possible, et ce qui sert souvent est en haut ou reste à l'écran.
+- Navigation : `navBar` (Précédent / Suivant, petit rond de couleur) reste affichée en haut de l'écran ; « Retour » aussi dans les pages ouvertes. Pas de flèches emoji grises.
+- Recettes : le style (entrée, plat, du monde, fête…) se choisit en haut, dans la fiche comme dans le formulaire d'ajout.
+
 ## Météo et agenda (CéHa, 29/12)
 - Météo : une seule vue. Aujourd'hui en détail, 6 heures visibles (on glisse pour la suite), puis 6 petits pictos à partir de DEMAIN, alignés dessous. Pas de calendrier ni d'onglets.
-- Agenda : une page par semaine, du lundi au dimanche (`agendaWeek`), avec « Semaine suivante ». Après un ajout, on montre la semaine du rendez-vous.
+- Agenda : une page par semaine, du lundi au dimanche (`agendaWeek`) avec Précédent / Suivant. Après un ajout, on montre la semaine du rendez-vous.
 - Agenda : formulaire groupé comme Apple : objet, jour, lieu à gauche et horaire à droite, rappel. Une heure vide affiche toujours un mot (« Choisir », « Horaire »).
 
 ## Une seule validation (CéHa, 29/12)

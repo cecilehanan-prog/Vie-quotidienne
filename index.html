@@ -709,10 +709,15 @@ form.inline > .datebox { flex: 1 1 190px; }
 .subtile svg { width: 27px; height: 27px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .subtile[aria-pressed="true"] { background: var(--surface); border-color: var(--sec); font-weight: 700; }
 .subtile .count { position: absolute; top: 2px; right: 50%; margin-right: -34px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 999px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); font-size: .76rem; font-weight: 700; display: grid; place-items: center; }
-.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; grid-column: 1 / -1; }
-.pager[hidden] { display: none; }
-.pager .btn { justify-content: center; min-height: 44px; font-weight: 700; } .pager .btn:disabled { opacity: .3; }
-.pager b { white-space: nowrap; }
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin: 10px 0; padding: 4px; grid-column: 1 / -1; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 6; background: var(--surface); border-radius: 999px; box-shadow: 0 2px 12px rgba(40,30,50,.16); }
+.pager[hidden] { display: none; } .pager > :last-child { justify-self: end; } .pager > :first-child { justify-self: start; } .pager .btn:disabled { opacity: .28; } .pager b { white-space: nowrap; }
+.btn.nv { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 14px 3px 4px; border: 0; border-radius: 999px; background: none; color: var(--fg); font-weight: 700; } .pager .nv:last-child { padding: 3px 4px 3px 14px; }
+.nv-c { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #e58fb0, #8e4ec6); box-shadow: 0 2px 6px rgba(142,78,198,.35); } .nv-c svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.nv:active .nv-c { transform: scale(.92); } :is(#news-list, #gml-news, #keep-list, #kit-list, #bobo-list, #fav-grid, #meal-grid, #todo-list, #admin-list, #papers-list, #dk-list, #dream-list, #outing-list, #loved-list, #film-list, #book-list) { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 74px); }
+.view > .btn.nv[data-goto=home] { color: var(--fg); padding: 3px 14px 3px 4px; } .sheet > .tp-head { position: sticky; top: -12px; z-index: 6; margin: -12px -14px 10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px; background: var(--bg); } .tp-title { min-width: 0; } .sheet > .tp-head .tp-title b { font-size: 1.1rem; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card[data-sec] .btn.nv, .sheet .btn.nv { background: none; box-shadow: none; } .btn.nv span { white-space: nowrap; } .pager.wk { border-radius: 22px; } .pager.wk .nv { flex-direction: column; gap: 2px; padding: 2px 8px; font-size: .7rem; } .pager.wk .nv span { order: 2; } .pager.wk b { white-space: normal; }
+#meal-cart { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); z-index: 6; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; background: var(--surface); border-radius: 22px; padding: 8px; margin: 10px 46px 0 0; box-shadow: 0 2px 14px rgba(40,30,50,.2); } #meal-cart[hidden] { display: none; } #meal-cart .mc-p { display: flex; align-items: center; gap: 4px; } #meal-cart .mc-p .btn { min-width: 38px; min-height: 40px; padding: 4px; justify-content: center; } #meal-cart .btn.primary { min-height: 44px; padding: 8px 10px; justify-content: center; text-align: center; }
+.wk-mid { display: grid; text-align: center; line-height: 1.2; } .wk-mid b { font-size: 1rem; } .wk-mid .small { font-size: .78rem; } hr.soft { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 14px 0; } .rec-cat { margin: 6px 0 10px; } .rec-cat select { flex: 1; font-weight: 700; }
 </style>
 <style>
 /* Style épuré (CéHa, 25/12) : un fond pastel neutre par rubrique, une seule surface claire, aucun cadre dans un cadre ; ce sont les tuiles qui portent la couleur */
@@ -739,7 +744,7 @@ html, body { transition: background-color .3s; }
 .ev-month { background: none; padding: 6px 2px; } .notice { background: var(--bg); }
 input[type=text], input[type=date], input[type=time], input[type=search], input[type=tel], input[type=url], input[type=number], select, textarea { background: var(--bg); border: 1px solid transparent; border-radius: 14px; }
 .datelbl { background: var(--bg); border-color: transparent; border-radius: 14px; }
-.view > .btn[data-goto=home] { justify-self: start; background: none; border: 0; padding: 0 2px; margin: 0 !important; color: var(--muted); }
+.view > .btn[data-goto=home] { justify-self: start; background: none; border: 0; margin: 0 !important; }
 /* 6 colonnes identiques en haut (heures, on glisse pour la suite) et en bas (jours) */
 #wx-body .wx-hours { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 6); gap: 6px; scroll-snap-type: x mandatory; } #wx-body .wx-hours > div { min-width: 0; scroll-snap-align: start; gap: 2px; }
 #wx-body .wx-days { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; border-top: 1px solid rgba(255,255,255,.28); padding-top: 10px; } #wx-body .wx-days > div { padding: 0; border-radius: 0; font-size: .85rem; } #wx-body :is(.wx-hours, .wx-days) svg { width: 32px; height: 32px; }
@@ -751,10 +756,9 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
 .ev-row .datelbl, .ev-row select, .ev-row > input { background: var(--surface); border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 600; width: auto; white-space: nowrap; }
 .ev-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.15fr); } .ev-duo > .ev-row { border-left: 1px solid var(--line); padding-left: 12px; }
 .datebox input[type=time] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.wk-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: center; margin: 6px 0; } .wk-head > div { display: grid; } .wk-head b { font-size: 1.15rem; } .wk-ar { min-width: 48px; min-height: 44px; padding: 6px; justify-content: center; }
 .wk-day { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 6px 0; min-height: 52px; } .wk-d { display: grid; justify-items: center; line-height: 1.15; padding: 4px 0; border-radius: 12px; align-self: start; } .wk-d small { text-transform: uppercase; font-size: .72rem; font-weight: 700; color: var(--muted); } .wk-d b { font-size: 1.25rem; }
 .wk-day.today .wk-d { background: var(--sec); color: #fff; } .wk-day.today .wk-d small { color: #fff; } .wk-day.past { opacity: .55; }
-.wk-e { min-width: 0; display: grid; } .card[data-sec] .wk-e .item.ev { border: 0; padding: 6px 0; } .wk-e .garde { margin: 4px 0; } #agenda-list { gap: 0; } #agenda-list .pager { margin-top: 12px; display: flex; gap: 8px; } #agenda-list .pager .btn { flex: 1 1 auto; white-space: nowrap; justify-content: center; text-align: center; padding-left: 10px; padding-right: 10px; } .wk-e .item.noh .when { display: none; } .wk-e .item.ev.noh { grid-template-columns: minmax(0, 1fr) auto; }
+.wk-e { min-width: 0; display: grid; } .card[data-sec] .wk-e .item.ev { border: 0; padding: 6px 0; } .wk-e .garde { margin: 4px 0; } #agenda-list { gap: 0; } .wk-e .item.noh .when { display: none; } .wk-e .item.ev.noh { grid-template-columns: minmax(0, 1fr) auto; }
 /* Boutiques */
 [data-sec=shops] { --sec: #0f8b8d; }
 #bt-form { display: grid; gap: 8px; margin: 14px 0; } #bt-tabs { margin-top: 4px; }
@@ -1298,7 +1302,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   </div>
   <!-- ===== AUTO · MOTO (tuile de l'accueil) ===== -->
   <section class="view" id="view-auto" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <div id="auto-list"></div>
     <article class="card" data-sec="auto">
       <details id="auto-add">
@@ -1321,17 +1325,16 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
 
   <!-- ===== CULTURE (tuile de l'accueil) ===== -->
   <section class="view" id="view-recettes" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card" data-sec="meals">
       <div class="card-head"><h2>🍽️ Mes recettes</h2><span class="pill" id="fav-count"></span></div>
       <div class="cat-grid" id="meal-cats" role="group" aria-label="Rubriques"></div>
-      <p class="small" style="margin:8px 0"><b>🛒 Pour mes courses :</b><br>1️⃣ coche ☐ tes recettes (la case à gauche)<br>2️⃣ touche « 🛒 Ajouter à mon panier » ci-dessous</p>
-      <div class="go-row"><span>👥</span><button class="btn" type="button" id="meal-minus">−</button><strong id="meal-people">4</strong><button class="btn" type="button" id="meal-plus">+</button><span class="small muted">personnes</span></div>
-      <button class="btn primary go-btn" type="button" id="meal-add">🛒 Ajouter à mon panier</button>
+      <p class="small muted" id="meal-tip" style="margin:8px 0">🛒 Pour tes courses : coche ☐ une recette, le panier apparaît en bas.</p>
       <p class="small muted" id="meal-msg"></p>
       <div id="fav-grid"></div>
       <div class="card-head" style="margin-top:14px" id="meal-sug-head"><h2 id="meal-sug-title">🍂 Idées de saison</h2><button class="btn" type="button" id="meal-shuffle">🔀 Autres</button></div>
       <div id="meal-grid"></div>
+      <div id="meal-cart" hidden><div class="mc-p"><button class="btn" type="button" id="meal-minus" aria-label="Une personne de moins">−</button><span>👥 <strong id="meal-people">4</strong></span><button class="btn" type="button" id="meal-plus" aria-label="Une personne de plus">+</button></div><button class="btn primary" type="button" id="meal-add">🛒 Ajouter à mon panier</button></div>
     </article>
     <article class="card" data-sec="meals" id="myrec-card">
       <h2 id="myrec-title">✍️ Ajouter ma recette</h2>
@@ -1342,13 +1345,10 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
         <div style="display:grid;gap:8px"><button class="btn" type="button" id="shots-more" style="font-size:1.1rem;padding:14px">➕ Page suivante</button><button class="btn primary" type="button" id="shots-go" style="font-size:1.1rem;padding:14px">✅ C'est tout, lire la recette</button><button class="btn" type="button" id="shots-cancel">🗑️ Annuler</button></div>
       </div>
       <p class="small muted" id="myrec-msg"></p>
-      <div class="row"><button class="btn" type="button" id="book-export">💾 Exporter mon livre de recettes</button><button class="btn" type="button" id="book-import">📥 Restaurer</button><input type="file" id="book-file" accept=".json,application/json" hidden></div>
-      <div class="row"><button class="btn primary" type="button" id="book-find">🔎 Retrouver mes recettes perdues</button></div>
-      <details id="hidden-box" hidden><summary class="small">🙈 Idées écartées (<span id="hidden-n">0</span>)</summary><div id="hidden-list" style="display:grid;gap:6px;margin-top:6px"></div></details>
-      <p class="small muted" id="book-msg">Toutes tes recettes sont gardées sur ton appareil et dans ton compte. L'export est un fichier de secours en plus.</p>
       <form id="myrec-form" style="display:grid;gap:8px">
         <div class="row" id="myrec-draftbar" hidden><button class="btn" type="button" id="myrec-again">🔄 Recommencer avec une autre photo</button><button class="btn" type="button" id="myrec-wipe">🗑️ Tout effacer</button></div>
         <details id="myrec-raw" hidden><summary class="small">👁️ Texte lu sur la photo</summary><pre id="myrec-rawtxt" style="white-space:pre-wrap;font-size:.8rem;margin:6px 0"></pre></details>
+        <div><b>📂 Quel style de recette ?</b></div><div class="cat-grid3" id="myrec-catchips" role="group" aria-label="Style de recette"></div>
         <input type="text" id="myrec-name" placeholder="Nom (ex. Tajine de légumes)" required aria-label="Nom de la recette" autocomplete="off">
         <select id="myrec-cat" aria-label="Rubrique" hidden><option value="entree">🥗 Entrée</option><option value="plat">🍽️ Plat principal</option><option value="soupe">🥣 Soupe</option><option value="dessert">🍰 Dessert</option><option value="boisson">🥤 Boisson</option><option value="fete">🎉 Repas de fête</option><option value="ramadan">🌙 Repas du ramadan</option><option value="pain">🍞 Pain</option><option value="healthy">🌿 Sans gluten / Healthy</option><option value="monde">🌍 Du monde</option></select>
         <div class="row small" id="myrec-appl" role="group" aria-label="Appareils">🧑‍🍳 <label><input type="checkbox" value="mp"> 🍞 Machine à pain</label><label><input type="checkbox" value="af"> 🍟 Air fryer</label><label><input type="checkbox" value="fo"> 🔥 Four</label><label><input type="checkbox" value="pl"> 🍳 Plaque</label><label><input type="checkbox" value="ro"> 🥣 Robot</label><label><input type="checkbox" value="ba"> 🌀 Batteur</label></div>
@@ -1357,14 +1357,18 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
           <label class="small">👥 <select id="myrec-people" aria-label="Pour combien de personnes"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select> pers.</label></div>
         <textarea id="myrec-ing" rows="5" placeholder="Ingrédients, un par ligne (ex. 200 g de farine, 2 œufs, Carottes 4)" aria-label="Ingrédients" required></textarea>
         <textarea id="myrec-steps" rows="4" placeholder="Préparation (facultatif), une étape par ligne" aria-label="Préparation"></textarea>
-        <div class="small"><b>📂 Dans quelle rubrique ?</b></div><div class="cat-grid3" id="myrec-catchips" role="group" aria-label="Rubrique"></div>
         <button class="btn primary" type="submit" id="myrec-save">➕ Ajouter à mes recettes</button>
       </form>
+      <hr class="soft">
+      <div class="row"><button class="btn" type="button" id="book-export">💾 Exporter mon livre de recettes</button><button class="btn" type="button" id="book-import">📥 Restaurer</button><input type="file" id="book-file" accept=".json,application/json" hidden></div>
+      <div class="row"><button class="btn primary" type="button" id="book-find">🔎 Retrouver mes recettes perdues</button></div>
+      <details id="hidden-box" hidden><summary class="small">🙈 Idées écartées (<span id="hidden-n">0</span>)</summary><div id="hidden-list" style="display:grid;gap:6px;margin-top:6px"></div></details>
+      <p class="small muted" id="book-msg">Toutes tes recettes sont gardées sur ton appareil et dans ton compte. L'export est un fichier de secours en plus.</p>
     </article>
   </section>
 
   <section class="view" id="view-rdv" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card" data-sec="rdv">
       <h2>💇 Mes adresses</h2>
       <p class="small muted">Un geste pour réserver ou appeler, puis je note le rendez-vous dans ton agenda.</p>
@@ -1395,7 +1399,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   </section>
 
   <section class="view" id="view-bien" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card" data-sec="cycle">
       <div class="card-head"><h2>🌸 Mon cycle</h2><a class="btn" id="cyc-health" href="x-apple-health://" hidden>❤️ App Santé</a></div>
       <div id="cyc-body"></div>
@@ -1441,7 +1445,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   </section>
 
   <section class="view" id="view-serenite" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card pray-card">
       <p class="pray-date" id="pray-date"></p>
       <p class="pray-next" id="pray-next"></p>
@@ -1486,7 +1490,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   </section>
 
   <section class="view" id="view-culture" hidden>
-    <button class="btn" type="button" data-goto="home" style="margin-bottom:10px">⬅️ Accueil</button>
+    <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card" data-sec="culture">
       <div class="card-head"><h2>🎨 Mes idées de sorties</h2><span class="pill" id="outing-count"></span></div>
       <p class="small muted">Musée, expo, concert, théâtre… à Lyon, à Paris ou ailleurs. Touche 🎟️ pour ranger ton billet (photo, capture ou PDF) : il reste sur ton téléphone.</p>
@@ -1877,13 +1881,15 @@ function paintPages(id) {
   if (focused) nav.querySelector(`[data-key="${focused}"]`)?.focus();
 }
 function openPage(id, page) { if (!PAGES[id]) return; $("#view-" + id).style.minHeight = ""; pageNow[id] = page || PAGES[id][0][0]; paintPages(id); }
-/* Longues listes : quelques lignes à la fois, avec Avant / Après. Un titre (mois, rubrique) commence toujours une nouvelle page. */
+const NV_L = '<i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i>', NV_R = '<i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></i>';
+const navBar = (go, mid) => { const b = (d, t, h) => el("button", { class: "btn nv", type: "button", html: h, onclick: () => go(d) }); const prev = b(-1, "Précédent", NV_L + "<span>Précédent</span>"), next = b(1, "Suivant", "<span>Suivant</span>" + NV_R); return { prev, next, bar: el("div", { class: "pager" }, prev, mid, next) }; };
+/* Longues listes : quelques lignes à la fois, avec Précédent / Suivant. Un titre (mois, rubrique) commence toujours une nouvelle page. */
+/* Navigation (CéHa, 29/12) : Précédent / Suivant avec un petit rond de couleur, toujours visible en haut de l'écran */
 const pagers = [];
 function pager(sel, size, head) {
   const list = $(sel); if (!list) return;
   let cur = 0, mark = "", groups = [];
-  const prev = el("button", { class: "btn", type: "button", text: "⬅️ Avant", onclick: () => go(cur - 1) }), next = el("button", { class: "btn", type: "button", text: "Après ➡️", onclick: () => go(cur + 1) }), pos = el("b", { "aria-live": "polite" });
-  const bar = el("div", { class: "pager", hidden: true }, prev, pos, next); list.after(bar);
+  const pos = el("b", { "aria-live": "polite" }), { prev, next, bar } = navBar(d => go(cur + d), pos); bar.hidden = true; list.before(bar);
   const paint = () => {
     const kids = [...list.children]; groups = [];
     if (head === ".fav-sec" && kids.some(k => k.matches(head))) {
@@ -1899,7 +1905,7 @@ function pager(sel, size, head) {
     groups.forEach((g, i) => g.forEach(k => k.classList.toggle("pg-off", i !== cur)));
     bar.hidden = groups.length < 2 || list.hidden; prev.disabled = cur === 0; next.disabled = cur === groups.length - 1; pos.textContent = `${cur + 1} / ${groups.length}`;
   };
-  const go = i => { cur = i; paint(); if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" }); };
+  const go = i => { cur = i; paint(); if (list.getBoundingClientRect().top < 60) list.scrollIntoView({ block: "start" }); };
   pagers.push(n => { const i = groups.findIndex(g => g.some(k => k.contains(n))); if (i >= 0 && i !== cur) { cur = i; paint(); } });
   new MutationObserver(paint).observe(list, { childList: true, attributes: true, attributeFilter: ["hidden"] }); paint();
 }
@@ -2191,18 +2197,18 @@ function vacChip(e) {
 /* Une page par semaine, du lundi au dimanche (demande de CéHa, 29/12) */
 let agWeek = 0; // 0 = cette semaine
 const weekMon = n => { const d = startOfDay(new Date()); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 7 * n); return d; };
-const goWeek = n => { agWeek = n; renderAgenda(); $("#agenda-list").scrollIntoView({ block: "nearest" }); };
+const goWeek = n => { agWeek = n; renderAgenda(); if ($("#agenda-list").getBoundingClientRect().top < 0) $("#agenda-list").scrollIntoView({ block: "start" }); };
 function weekOf(date) { return Math.round((new Date(date + "T12:00") - weekMon(0)) / (7 * DAY) - 0.5); }
 function agendaWeek() {
   const mon = weekMon(agWeek), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; }), sun = days[6], now = ymd(new Date());
   const m = d => d.toLocaleDateString("fr-FR", { month: "long" }), nb = d => d.getDate() === 1 ? "1er" : d.getDate();
   const range = `${nb(mon)}${m(mon) !== m(sun) ? "\u00a0" + m(mon) : ""} – ${nb(sun)}\u00a0${m(sun)}${sun.getFullYear() !== new Date().getFullYear() ? " " + sun.getFullYear() : ""}`;
   const title = agWeek === 0 ? "Cette semaine" : agWeek === 1 ? "Semaine prochaine" : agWeek === -1 ? "Semaine dernière" : "Semaine du " + nb(mon) + "\u00a0" + m(mon);
-  const arrow = (n, t, label) => el("button", { class: "btn wk-ar", type: "button", "aria-label": label, text: t, onclick: () => goWeek(agWeek + n) });
+  const mid = el("div", { class: "wk-mid", "aria-live": "polite" }, el("b", { text: title }), el("span", { class: "small muted", text: range }));
   const seen = new Set(), vacs = events.filter(e => isVac(e) && e.date <= ymd(sun) && (e.end || e.date) >= ymd(mon)).filter(e => { const k = vacName(e.title); return !seen.has(k) && seen.add(k); });
   const gardes = new Set();
   return [
-    el("div", { class: "wk-head" }, arrow(-1, "⬅️", "Semaine précédente"), el("div", { "aria-live": "polite" }, el("b", { text: title }), el("span", { class: "small muted", text: range })), arrow(1, "➡️", "Semaine suivante")),
+    (b => (b.classList.add("wk"), b))(navBar(d => goWeek(agWeek + d), mid).bar),
     ...vacs.map(vacChip),
     ...days.map(d => {
       const k = ymd(d), l = events.filter(e => e.date === k && !isVac(e)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
@@ -2212,7 +2218,7 @@ function agendaWeek() {
         el("div", { class: "wk-e" }, ...(items.length ? items : [el("span", { class: "muted", text: k === now ? "Rien de prévu aujourd'hui" : "–" })])));
     }),
     ...(icsLinks().length && store.get("agendaVu", 0) ? [el("p", { class: "small muted", style: "margin:10px 0 0", text: "🔄 Google Agenda relu " + new Date(store.get("agendaVu", 0)).toLocaleString("fr-FR", { weekday: "long", hour: "numeric", minute: "2-digit" }).replace(/(\d+):(\d+)/, "à $1\u00a0h\u00a0$2").replace(" à à", " à") })] : []),
-    el("div", { class: "pager" }, agWeek ? el("button", { class: "btn", type: "button", text: "Cette semaine", onclick: () => goWeek(0) }) : null, el("button", { class: "btn primary", type: "button", text: "Semaine suivante ➡️", onclick: () => goWeek(agWeek + 1) })),
+    agWeek ? el("button", { class: "btn", type: "button", style: "margin-top:12px", text: "📅 Revenir à cette semaine", onclick: () => goWeek(0) }) : "",
   ];
 }
 function renderAgenda() {
@@ -2818,7 +2824,7 @@ function openLySchedule(dir) {
   closeLySchedule();
   const modeName = m === "ter" ? "Train TER" : m === "exp" ? "Express et bus" : "Ligne 216";
   const page = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": `Horaires ${modeName}, ${dir === 0 ? "aller" : "retour"}` },
-    el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeLySchedule }), el("div", { class: "tp-title" }, el("b", { text: `${modeName} · ${dir === 0 ? "Aller" : "Retour"}` }), el("small", { text: `${dayLabelShort(day)} · ${d.fr} → ${d.tn}` }))),
+    el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeLySchedule }), el("div", { class: "tp-title" }, el("b", { text: `${modeName} · ${dir === 0 ? "Aller" : "Retour"}` }), el("small", { text: `${dayLabelShort(day)} · ${d.fr} → ${d.tn}` }))),
     el("div", { class: "tabs", role: "group", "aria-label": "Choisir la journée" }, ...[[0, "Aujourd'hui"], [1, "Demain"], [2, "Après-demain"]].map(([n, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(lyDay === n), text: label, onclick: () => lyPick(dir, () => { lyDay = n; }) }))),
     el("div", { class: "seg", role: "group", "aria-label": "Choisir le transport" }, ...[["bus", "🚌 216"], ["exp", "🚍 89EX · 110EX"], ["ter", "🚆 TER"]].map(([mode, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(m === mode), text: label, onclick: () => lyPick(dir, () => { lyMode = mode; }) }))),
     el("button", { class: "btn", type: "button", style: "width:100%;margin:8px 0", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) }));
@@ -2858,7 +2864,7 @@ function lyFetch(m, day, key) {
 async function lyPick(dir, apply) {
   apply(); closeLySchedule();
   const m = lyMode, day = lyDate(), key = m + day.toISOString();
-  const wait = msg => { closeLySchedule(); const pg = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeLySchedule })), el("p", { class: "small muted", style: "padding:12px", text: msg })); document.body.append(pg); document.body.style.overflow = "hidden"; };
+  const wait = msg => { closeLySchedule(); const pg = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeLySchedule })), el("p", { class: "small muted", style: "padding:12px", text: msg })); document.body.append(pg); document.body.style.overflow = "hidden"; };
   if (!lyCache[key]) wait(`⏳ Je cherche les horaires ${m === "ter" ? "du TER" : m === "exp" ? "des express" : "de la 216"}…`);
   await loadLyon();
   if (key !== lyMode + lyDate().toISOString()) return;
@@ -2928,7 +2934,7 @@ let shutDet = d => { if (d) d.open = false; }; // ferme un volet, qu'il soit dé
     e.preventDefault();
     const body = el("div", { class: "sheet-body" }); [...det.childNodes].forEach(n => { if (n !== sum) body.append(n); });
     const title = sum.textContent.replace(/\s+/g, " ").trim().slice(0, 80);
-    const page = el("div", { class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeSheet }), el("div", { class: "tp-title" }, el("b", { text: title }))), body);
+    const page = el("div", { class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeSheet }), el("div", { class: "tp-title" }, el("b", { text: title }))), body);
     stack.push({ det, body, page }); document.body.append(page); document.body.style.overflow = "hidden"; page.scrollTop = 0;
   }, true);
 }
@@ -3730,7 +3736,7 @@ function openTripPage(c) {
   const warns = (c.warns || []).map(w => el("div", { class: "warn", text: "⚠️ " + w }));
   const planBox = el("div", { class: "plan" });
   const page = el("div", { id: "trip-page", role: "dialog" },
-    el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: closeTripPage }), el("div", { class: "tp-title" }, el("b", { text: `${hm(c.start)} → ${hm(c.end)}` }), el("small", { text: lyDayLabel(new Date(c.start)) + " · " + fmtDur(c.dur) }))),
+    el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeTripPage }), el("div", { class: "tp-title" }, el("b", { text: `${hm(c.start)} → ${hm(c.end)}` }), el("small", { text: lyDayLabel(new Date(c.start)) + " · " + fmtDur(c.dur) }))),
     bar, ...warns, list,
     c.plan ? el("button", { class: "btn", type: "button", style: "margin:10px 0", text: "🗺️ Voir le plan", onclick: e => { if (!planBox.firstChild) planBox.replaceChildren(drawPlan(typeof c.plan === "function" ? c.plan() : c.plan)); e.target.hidden = true; } }) : null, planBox,
     c.cost != null ? el("p", { class: "small muted", text: "💶 Prix estimé par l'appli (pas un tarif officiel). Les tarifs exacts se lisent sur le site de la compagnie." }) : null,
@@ -4594,7 +4600,7 @@ function closeRecipePage() { recPageRender = null; const o = $("#recipe-page"); 
 function openRecipePage(key) {
   closeRecipePage();
   const body = el("div", { class: "fiche recipe-body" }), r0 = recipeOf(key);
-  const page = el("div", { id: "recipe-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Mes recettes", onclick: closeRecipePage }), el("div", { class: "tp-title" }, el("b", { text: `${recipeEmoji(key, r0)} ${r0[1]}` }))), body);
+  const page = el("div", { id: "recipe-page", class: "sheet", role: "dialog" }, el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Recettes</span>", onclick: closeRecipePage }), el("div", { class: "tp-title" }, el("b", { text: `${recipeEmoji(key, r0)} ${r0[1]}` }))), body);
   const render = () => { if (!recipeOf(key)) { closeRecipePage(); return; } const f = safeFiche(key); const fb = f.querySelector ? f.querySelector(".fiche-b") : null; body.replaceChildren(fb || f); const h = body.querySelector(".hero"); if (h) h.replaceWith(recHero(key)); };
   page.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const t = b.textContent || "";
     if (/Modifier/.test(t)) setTimeout(closeRecipePage, 0);
@@ -4607,11 +4613,11 @@ function recipeFiche(key) {
   const allProgress = store.get("recipeProgress", {}), checkedSteps = Array.isArray(allProgress[key]) ? allProgress[key] : [];
   const chip = (txt, on, fn, extra) => el("button", { class: "chip" + (on ? " on" : ""), type: "button", text: txt, onclick: fn, ...(extra || {}) });
   const meta = k2 => { recipeMeta[key] = Object.assign({}, recipeMeta[key], k2); saveMeta(); renderMeals(); };
-  const category = el("label", { class: "fiche-line" }, el("b", { text: "📂 Rubrique" }), el("select", { "aria-label": `Rubrique de ${n}`, onchange: e => setRecipeCategory(key, e.target.value) }, ...CATS.filter(([c]) => c !== "fav" && c !== "carnet").map(([c, ic, label]) => el("option", { value: c, selected: catOf(key) === c, text: `${ic} ${label}` }))));
+  const category = el("label", { class: "fiche-line rec-cat" }, el("b", { text: "📂 Style" }), el("select", { "aria-label": `Rubrique de ${n}`, onchange: e => setRecipeCategory(key, e.target.value) }, ...CATS.filter(([c]) => c !== "fav" && c !== "carnet").map(([c, ic, label]) => el("option", { value: c, selected: catOf(key) === c, text: `${ic} ${label}` }))));
   return el("details", { class: "fiche", open: false, ontoggle: ev => { const d = ev.target; if (d.open) { ficheOpen = key; document.querySelectorAll("#view-recettes details.fiche[open]").forEach(o => { if (o !== d) o.open = false; }); } else if (ficheOpen === key) ficheOpen = null; } },
     el("summary", { class: "fiche-h", onclick: ev => { ev.preventDefault(); openRecipePage(key); } }, el("button", { class: "cook", type: "button", "aria-label": "À cuisiner : " + n, "aria-pressed": String(mealPick.includes(key)), text: mealPick.includes(key) ? "✅" : "☐", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealPick = mealPick.includes(key) ? mealPick.filter(x => x !== key) : [...mealPick, key]; store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }), el("button", { class: "cook", type: "button", "aria-label": (fav ? "Retirer des préférées : " : "Garder dans mes préférées : ") + n, "aria-pressed": String(fav), text: fav ? "❤️" : "🤍", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); mealFav = fav ? mealFav.filter(x => x !== key) : [...mealFav, key]; store.set("mealFav", mealFav); renderMeals(); } }), recPhoto(key, 330), el("h3", { text: n }), mine ? null : el("button", { class: "cook x", type: "button", "aria-label": "Écarter cette recette : " + n, text: "✕", style: "font-size:1.2rem;opacity:.6", onclick: ev => { ev.preventDefault(); ev.stopPropagation(); hideIdea(key); } }), el("span", { class: "fiche-sub", text: [mm ? `⏱️ ${mm} min` : "", applOf(key).map(c => (APPL[c] || "").split(" ")[0]).join(""), dd ? DIFF_EMO[dd] : ""].filter(Boolean).join(" ") })),
     el("div", { class: "fiche-b" },
-      el("div", { class: "hero" }), el("h2", { class: "rec-t", text: n }),
+      el("div", { class: "hero" }), el("h2", { class: "rec-t", text: n }), category,
       el("div", { class: "rec-meta" }, mm ? el("span", { class: "chip", text: `⏱️ ${mm} min` }) : null, dd ? el("span", { class: "chip", text: `${DIFF_EMO[dd]} ${dd}` }) : null, ...applOf(key).map(c => el("span", { class: "chip", text: APPL[c] || c }))),
       el("div", { class: "fiche-line" }, el("b", { text: "👥 Pour" }), ...[1, 2, 3, 4, 5, 6, 8].map(x => chip(String(x), people === x, () => { recipePeople[key] = x; saveMeta(); renderMeals(); })), el("span", { class: "small muted", text: "personnes" })),
       r[7] ? el("p", { class: "small muted recipe-note", text: r[7] }) : null,
@@ -4639,8 +4645,7 @@ function recipeFiche(key) {
         mine ? el("button", { class: "btn", type: "button", text: "🗑️", "aria-label": "Supprimer ma recette", onclick: () => { if (!confirm(`Supprimer « ${n} » ?`)) return; myRecipes = myRecipes.filter(x => "m:" + x.id !== key); mealFav = mealFav.filter(x => x !== key); mealPick = mealPick.filter(x => x !== key); store.set("myRecipes", myRecipes); store.set("mealFav", mealFav); store.set("mealCook", mealPick); renderMeals(); renderTiles(); } }) : null),
       el("h4", { text: "⚙️ Mes réglages" }),
       el("div", { class: "fiche-line" }, el("b", { text: "⏱️ Durée" }), chip(mm ? `${mm} min` : "à noter", !!mm, () => { const v = prompt("Combien de minutes pour préparer ?", mm || ""); if (v === null) return; const x = parseInt(v, 10); meta({ m: x > 0 ? x : 0 }); })),
-      el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x })))),
-      category));
+      el("div", { class: "fiche-line" }, el("b", { text: "🎚️ Difficulté" }), ...DIFFS.map(x => chip(`${DIFF_EMO[x]} ${x}`, dd === x, () => meta({ d: dd === x ? "" : x }))))));
 }
 function mealBtn(k) {
   const [e, n, m] = recipeOf(k);
@@ -4707,7 +4712,8 @@ function renderMeals() {
   $("#meal-sug-head").hidden = grouped; $("#meal-grid").hidden = grouped;
   $("#meal-sug-title").textContent = `${(CATS.find(x => x[0] === mealCat) || [, "🍂"])[1]} Idées ${SEASON_NAME[seasonOf()]}`;
   $("#meal-grid").replaceChildren(...sug.map(safeFiche));
-  $("#meal-add").textContent = mealPick.length ? `🛒 Ajouter à mon panier (${mealPick.length} recette${mealPick.length > 1 ? "s" : ""})` : "🛒 Ajouter à mon panier (coche ☐ d'abord)";
+  $("#meal-cart").hidden = !mealPick.length; $("#meal-tip").hidden = !!mealPick.length;
+  $("#meal-add").textContent = `🛒 Au panier (${mealPick.length})`;
 }
 const scaleQty = (q, k) => q && typeof q === "object" ? { min: q.min * k, max: q.max * k } : q * k;
 const fmtQty = (q, u) => {
@@ -4736,6 +4742,7 @@ $("#meal-add").addEventListener("click", () => {
   if (!mealPick.length) { $("#meal-msg").textContent = "☐ Coche d'abord une recette (la case à gauche), puis touche « Ajouter à mon panier »."; return; }
   const n = addRecipesToList(mealPick); mealPick = []; store.set("mealCook", mealPick); renderMeals(); renderTiles();
   $("#meal-msg").replaceChildren(`✅ ${n} ingrédients ajoutés à ton panier (tes cases sont décochées) `, el("button", { class: "btn", type: "button", "data-goto": "home2", text: "🛒 Voir mon panier" }));
+  const t = el("div", { class: "toast bt-undo", role: "status" }, el("span", { text: `✅ ${n} ingrédients dans ton panier` }), el("button", { class: "btn", type: "button", "data-goto": "home2", text: "🛒 Voir", onclick: () => setTimeout(() => t.remove()) })); document.body.append(t); setTimeout(() => t.remove(), 6000);
 });
 // Mes recettes à moi : « Carottes 4 », « Riz 300 g » ou juste « Persil »
 let myrecEdit = null, myrecFrom = null, ocrTexts = [], shots = [];
@@ -5280,7 +5287,7 @@ const btEmo = b => (btCatByTag(b.shop) || [, "🛍️"])[1];
 function btSheet(title, body, id) {
   document.getElementById(id)?.remove();
   const close = () => { page.remove(); if (id === "bt-results") btRun++; if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; };
-  const page = el("div", { id, class: "sheet", role: "dialog", "aria-label": title }, el("div", { class: "tp-head" }, el("button", { class: "btn", type: "button", text: "⬅️ Retour", onclick: close }), el("div", { class: "tp-title" }, el("b", { text: title }))), body);
+  const page = el("div", { id, class: "sheet", role: "dialog", "aria-label": title }, el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: close }), el("div", { class: "tp-title" }, el("b", { text: title }))), body);
   document.body.append(page); document.body.style.overflow = "hidden"; return page;
 }
 function btStar(b, after) {
