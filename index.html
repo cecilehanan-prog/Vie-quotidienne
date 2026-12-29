@@ -5158,7 +5158,8 @@ async function btAsk(q) {
   return Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(async h => { const j = await getJSON(h + u, 17000); if (!j.elements || (j.remark && !j.elements.length)) throw 0; return j.elements; }));
 }
 function btFrom(e) {
-  const t = e.tags || {}, pos = [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon], web = t.website || t["contact:website"] || t["contact:facebook"] || "", name = t.name || t.brand;
+  const t = { ...(e.tags || {}) }; for (const k of ["city", "housenumber", "street", "postcode"]) t["addr:" + k] = t["addr:" + k] || (t["contact:" + k] || "").replace(/,$/, "");
+  const pos = [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon], web = t.website || t["contact:website"] || t["contact:facebook"] || "", name = t.name || t.brand;
   if (!name || pos[0] == null) return null;
   return { id: e.type + "/" + e.id, name, shop: t.shop || "", pos, city: t["addr:city"] || "", addr: [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), [t["addr:postcode"], t["addr:city"]].filter(Boolean).join("\u00a0")].filter(Boolean).join(", "),
     phone: (t.phone || t["contact:phone"] || "").split(";")[0].trim(), web: /^https?:\/\//i.test(web) ? web : "", oh: t.opening_hours || "", at: Date.now() };
