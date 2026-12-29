@@ -226,13 +226,7 @@ form.inline > input { flex: 1 1 140px; }
 .wx-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; font-variant-numeric: tabular-nums; }
 .wx-days > div { background: var(--surface-2); border-radius: 10px; padding: 8px 2px; display: grid; gap: 2px; justify-items: center; }
 .wx-days svg { width: 32px; height: 32px; }
-.wx-view { display: flex; gap: 6px; } .wx-view button { flex: 1 1 auto; min-height: 44px; padding: 8px 6px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .95rem; color: inherit; background: rgba(255,255,255,.18); cursor: pointer; }
-.wx-view button[aria-pressed=true] { background: #fff; color: #17324d; }
-#wx-body > * { min-width: 0; } #wx-body [data-wxp] { min-width: 0; } .wx-view button { min-width: 0; } .wx-hours span, .wx-dl .small, .wx-dn .small { white-space: nowrap; } .wx-now { flex-wrap: nowrap; gap: 12px; } .wx-now > div:last-child { flex: 1 1 0; min-width: 0; } #wx-body [hidden] { display: none; } .wx-now + .wx-hours { margin-top: 12px; } .wx-hint, .wx-src { margin: 0; } .wx-hint { margin-bottom: 4px; } .wx-src a { color: inherit; }
-.wx-day { border-top: 1px solid rgba(255,255,255,.28); } .wx-hint + .wx-day { border-top: 0; }
-.wx-db { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 4.7em 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 54px; padding: 4px 0; font-variant-numeric: tabular-nums; }
-.wx-db svg { width: 36px; height: 36px; }
-.wx-dn, .wx-dl { display: grid; line-height: 1.25; } .wx-dt { font-size: 1.05rem; white-space: nowrap; } .wx-day .wx-hours { padding: 4px 0 12px; }
+#wx-body > * { min-width: 0; } .wx-now { flex-wrap: nowrap; gap: 12px; } .wx-now > div:last-child { flex: 1 1 0; min-width: 0; } .wx-src { margin: 0; } .wx-src a { color: inherit; }
 .wx-hours { overflow-x: auto; display: flex; gap: 12px; padding-bottom: 4px; font-variant-numeric: tabular-nums; }
 .wx-hours > div { display: grid; justify-items: center; font-size: .85rem; min-width: 42px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font-size: .85rem; }
@@ -746,7 +740,21 @@ html, body { transition: background-color .3s; }
 input[type=text], input[type=date], input[type=time], input[type=search], input[type=tel], input[type=url], input[type=number], select, textarea { background: var(--bg); border: 1px solid transparent; border-radius: 14px; }
 .datelbl { background: var(--bg); border-color: transparent; border-radius: 14px; }
 .view > .btn[data-goto=home] { justify-self: start; background: none; border: 0; padding: 0 2px; margin: 0 !important; color: var(--muted); }
-.card[data-sec=wx][data-mode=week] { background: linear-gradient(140deg, #24588f, #3b74b0); }
+/* 6 colonnes identiques en haut (heures, on glisse pour la suite) et en bas (jours) */
+#wx-body .wx-hours { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 6); gap: 6px; scroll-snap-type: x mandatory; } #wx-body .wx-hours > div { min-width: 0; scroll-snap-align: start; gap: 2px; }
+#wx-body .wx-days { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; border-top: 1px solid rgba(255,255,255,.28); padding-top: 10px; } #wx-body .wx-days > div { padding: 0; border-radius: 0; font-size: .85rem; } #wx-body :is(.wx-hours, .wx-days) svg { width: 32px; height: 32px; }
+/* Agenda : formulaire groupé, comme le Calendrier d'Apple */
+#ev-form { display: grid; gap: 12px; } #ev-form > .btn { text-align: center; justify-content: center; }
+.ev-box { background: var(--bg); border-radius: 16px; overflow: hidden; } .ev-box > * + * { border-top: 1px solid var(--line); }
+.ev-box input[type=text] { width: 100%; min-width: 0; box-sizing: border-box; background: transparent; border: 0; border-radius: 0; padding: 14px 16px; }
+.ev-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px 7px 16px; min-height: 50px; box-sizing: border-box; min-width: 0; } .ev-row > .datebox { flex: 0 1 auto; }
+.ev-row .datelbl, .ev-row select, .ev-row > input { background: var(--surface); border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 600; width: auto; white-space: nowrap; }
+.ev-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.15fr); } .ev-duo > .ev-row { border-left: 1px solid var(--line); padding-left: 12px; }
+.datebox input[type=time] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.wk-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: center; margin: 6px 0; } .wk-head > div { display: grid; } .wk-head b { font-size: 1.15rem; } .wk-ar { min-width: 48px; min-height: 44px; padding: 6px; justify-content: center; }
+.wk-day { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 6px 0; min-height: 52px; } .wk-d { display: grid; justify-items: center; line-height: 1.15; padding: 4px 0; border-radius: 12px; align-self: start; } .wk-d small { text-transform: uppercase; font-size: .72rem; font-weight: 700; color: var(--muted); } .wk-d b { font-size: 1.25rem; }
+.wk-day.today .wk-d { background: var(--sec); color: #fff; } .wk-day.today .wk-d small { color: #fff; } .wk-day.past { opacity: .55; }
+.wk-e { min-width: 0; display: grid; } .card[data-sec] .wk-e .item.ev { border: 0; padding: 6px 0; } .wk-e .garde { margin: 4px 0; } #agenda-list { gap: 0; } #agenda-list .pager { margin-top: 12px; display: flex; gap: 8px; } #agenda-list .pager .btn { flex: 1 1 auto; white-space: nowrap; justify-content: center; text-align: center; padding-left: 10px; padding-right: 10px; } .wk-e .item.noh .when { display: none; } .wk-e .item.ev.noh { grid-template-columns: minmax(0, 1fr) auto; }
 /* Boutiques */
 [data-sec=shops] { --sec: #0f8b8d; }
 #bt-form { display: grid; gap: 8px; margin: 14px 0; } #bt-tabs { margin-top: 4px; }
@@ -887,17 +895,21 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   <section class="view" id="view-agenda" hidden>
     <article class="card" data-sec="agenda">
       <div class="card-head"><h2>Mon agenda</h2><span class="pill" id="notif-state">Rappels désactivés</span></div>
-      <form class="inline" id="ev-form">
-        <input type="text" id="ev-title" placeholder="Rendez-vous (ex. dentiste)" required aria-label="Intitulé">
-        <input type="date" id="ev-date" required aria-label="Date">
-        <input type="time" id="ev-time" aria-label="Heure">
-        <input type="text" id="ev-place" placeholder="Lieu" aria-label="Lieu">
-        <select id="ev-remind" aria-label="Rappel">
-          <option value="60">Rappel 1 h avant</option>
-          <option value="1440" selected>Rappel la veille</option>
-          <option value="2880">Rappel 2 jours avant</option>
-          <option value="0">Pas de rappel</option>
-        </select>
+      <form id="ev-form">
+        <div class="ev-box">
+          <input type="text" id="ev-title" placeholder="Rendez-vous (ex. dentiste)" required aria-label="Intitulé" autocomplete="off">
+          <div class="ev-row"><span>Jour</span><input type="date" id="ev-date" required aria-label="Jour"></div>
+          <div class="ev-duo">
+            <input type="text" id="ev-place" placeholder="Lieu" aria-label="Lieu" autocomplete="off">
+            <div class="ev-row"><span>Horaire</span><input type="time" id="ev-time" aria-label="Horaire" data-empty="Choisir"></div>
+          </div>
+          <div class="ev-row"><span>Rappel</span><select id="ev-remind" aria-label="Rappel">
+            <option value="60">1 h avant</option>
+            <option value="1440" selected>La veille</option>
+            <option value="2880">2 jours avant</option>
+            <option value="0">Aucun</option>
+          </select></div>
+        </div>
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
       <div class="list" id="agenda-list"></div>
@@ -1891,7 +1903,7 @@ function pager(sel, size, head) {
   pagers.push(n => { const i = groups.findIndex(g => g.some(k => k.contains(n))); if (i >= 0 && i !== cur) { cur = i; paint(); } });
   new MutationObserver(paint).observe(list, { childList: true, attributes: true, attributeFilter: ["hidden"] }); paint();
 }
-pager("#news-list", 6); pager("#gml-news", 5); pager("#agenda-list", 8, ".ev-month"); pager("#keep-list", 7); pager("#kit-list", 4); pager("#bobo-list", 1);
+pager("#news-list", 6); pager("#gml-news", 5); pager("#keep-list", 7); pager("#kit-list", 4); pager("#bobo-list", 1);
 pager("#fav-grid", 6, ".fav-sec"); pager("#meal-grid", 6); pager("#todo-list", 7); pager("#admin-list", 5); pager("#papers-list", 6); pager("#dk-list", 6); pager("#dream-list", 8); pager("#outing-list", 6); pager("#loved-list", 6); pager("#film-list", 6); pager("#book-list", 6);
 /* Quand l'appli (ou la voix) amène à un endroit précis, on ouvre d'abord la bonne page */
 {
@@ -1988,7 +2000,6 @@ $("#wx-q").addEventListener("input", e => {
   }, 350);
 });
 renderPlaces(); loadFavTemps();
-let wxView = "day"; // toujours la météo du jour à l'ouverture
 async function loadWeather() {
   for (const b of $("#wx-places").children) if (b.dataset.place) b.setAttribute("aria-pressed", String(b.dataset.place === wxPlace));
   let p = placeOf(wxPlace) || placeList()[0];
@@ -2001,7 +2012,7 @@ async function loadWeather() {
     try { const pr = (await (await fetch(`https://photon.komoot.io/reverse?lat=${pos[0]}&lon=${pos[1]}&lang=fr`)).json()).features?.[0]?.properties || {}; name = pr.city || pr.town || pr.village || pr.county || name; store.set("hereCity", name); } catch {}
     p = { name: name || "ta position", lat: pos[0].toFixed(3), lon: pos[1].toFixed(3) };
   }
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
   try {
     const d = await getJSON(url);
     if (!d || !d.current) throw new Error("météo vide");
@@ -2021,36 +2032,20 @@ function renderWeather(d, p, stale) {
   const hourIdx = d.hourly.time.findIndex(t => new Date(t) >= new Date(Date.now() - 3600000));
   const hours = d.hourly.time.slice(hourIdx, hourIdx + 12).map((t, i) => {
     const j = hourIdx + i;
-    return `<div><span class="muted">${new Date(t).getHours()}h</span>${wxSvg(night(WMO(d.hourly.weather_code[j])[1], d.hourly.is_day?.[j]))}<strong>${Math.round(d.hourly.temperature_2m[j])}°</strong><span class="muted">${d.hourly.precipitation_probability[j] ?? 0}%</span></div>`;
+    return `<div><span class="muted">${new Date(t).getHours()}\u00a0h</span>${wxSvg(night(WMO(d.hourly.weather_code[j])[1], d.hourly.is_day?.[j]))}<strong>${Math.round(d.hourly.temperature_2m[j])}°</strong><span class="muted">${d.hourly.precipitation_probability[j] ?? 0}\u00a0%</span></div>`;
   }).join("");
-  // Deux vues : la météo du jour d'abord, puis les 5 prochains jours (demande de CéHa, 29/12) ; toucher un jour montre ses heures
+  // Aujourd'hui en détail, puis 6 petits pictos à partir de demain, alignés sous ceux des heures (demande de CéHa, 29/12)
   const today = d.daily.time.findIndex(t => t >= ymd(new Date())), T0 = today < 0 ? 0 : today;
-  const cap = t => t[0].toUpperCase() + t.slice(1);
-  const hoursOf = day => d.hourly.time.map((t, j) => [t, j]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= 7 && +t.slice(11, 13) % 2 === 1).map(([t, j]) =>
-    `<div><span class="muted">${+t.slice(11, 13)} h</span>${wxSvg(night(WMO(d.hourly.weather_code[j])[1], d.hourly.is_day?.[j]))}<strong>${Math.round(d.hourly.temperature_2m[j])}°</strong><span class="muted">${d.hourly.precipitation_probability[j] ?? 0} %</span></div>`).join("");
-  const rows = d.daily.time.map((t, i) => [t, i]).slice(T0 + 1, T0 + 6).map(([t, i]) => {
-    const [lab, pic] = WMO(d.daily.weather_code[i]), dt = new Date(t + "T12:00"), rain = d.daily.precipitation_probability_max[i] ?? 0;
-    return `<div class="wx-day"><button type="button" class="wx-db" aria-expanded="false"><span class="wx-dn"><strong>${i === T0 + 1 ? "Demain" : cap(dt.toLocaleDateString("fr-FR", { weekday: "long" }))}</strong><span class="small muted">${dt.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></span>
-      ${wxSvg(pic)}<span class="wx-dl"><span>${lab}</span><span class="small muted">💧 ${rain} %</span></span>
-      <span class="wx-dt"><strong>${Math.round(d.daily.temperature_2m_max[i])}°</strong> <span class="muted">${Math.round(d.daily.temperature_2m_min[i])}°</span></span></button>
-      <div class="wx-hours" aria-label="Heure par heure" hidden>${hoursOf(t)}</div></div>`;
-  }).join("");
-  const minmax = `Max ${Math.round(d.daily.temperature_2m_max[T0])}° · Min ${Math.round(d.daily.temperature_2m_min[T0])}° · 💧 ${d.daily.precipitation_probability_max[T0] ?? 0} %`;
+  const days = d.daily.time.map((t, i) => [t, i]).slice(T0 + 1, T0 + 7).map(([t, i]) => { const [lab, pic] = WMO(d.daily.weather_code[i]), dt = new Date(t + "T12:00");
+    return `<div role="img" aria-label="${dt.toLocaleDateString("fr-FR", { weekday: "long" })} : ${lab}, ${Math.round(d.daily.temperature_2m_max[i])} degrés, minimum ${Math.round(d.daily.temperature_2m_min[i])}, pluie ${d.daily.precipitation_probability_max[i] ?? 0} %"><span class="wx-dname">${dt.toLocaleDateString("fr-FR", { weekday: "short" })}</span>${wxSvg(pic)}<strong>${Math.round(d.daily.temperature_2m_max[i])}°</strong><span class="muted">${Math.round(d.daily.temperature_2m_min[i])}°</span><span class="muted">${d.daily.precipitation_probability_max[i] ?? 0}\u00a0%</span></div>`; }).join("");
+  const minmax = `Max ${Math.round(d.daily.temperature_2m_max[T0])}° · Min ${Math.round(d.daily.temperature_2m_min[T0])}° · 💧 ${d.daily.precipitation_probability_max[T0] ?? 0}\u00a0%`;
   $("#wx-body").innerHTML = `
-    <div class="wx-view" role="group" aria-label="Choisir la période"><button type="button" data-wxv="day">☀️ Aujourd’hui</button><button type="button" data-wxv="week">📅 5 prochains jours</button></div>
     ${stale ? '<span class="pill warn">Hors ligne, dernières données</span>' : ""}
-    <div data-wxp="day"><div class="wx-now">${wxSvg(night(ic, c.is_day), "wx-icon")}<div class="wx-temp">${Math.round(c.temperature_2m)}°</div>
-      <div><strong>${label}</strong> à ${p.name}<br><span class="muted small">Ressenti ${Math.round(c.apparent_temperature)}° · Vent ${Math.round(c.wind_speed_10m)} km/h</span><br><span class="muted small">${minmax}</span></div></div>
-    <div class="wx-hours" aria-label="Heure par heure">${hours}</div></div>
-    <div data-wxp="week"><p class="small muted wx-hint">${p.name} · touche un jour pour voir ses heures</p>${rows}</div>
+    <div class="wx-now">${wxSvg(night(ic, c.is_day), "wx-icon")}<div class="wx-temp">${Math.round(c.temperature_2m)}°</div>
+      <div><strong>${label}</strong> à ${p.name}<br><span class="muted small">Ressenti ${Math.round(c.apparent_temperature)}° · Vent ${Math.round(c.wind_speed_10m)}\u00a0km/h</span><br><span class="muted small">${minmax}</span></div></div>
+    <div class="wx-hours" aria-label="Heure par heure">${hours}</div>
+    <div class="wx-days" aria-label="Les 6 prochains jours">${days}</div>
     <p class="small muted wx-src">Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`;
-  const setView = v => { wxView = v; $(".card[data-sec=wx]").dataset.mode = v; for (const x of $("#wx-body").querySelectorAll("[data-wxv]")) x.setAttribute("aria-pressed", String(x.dataset.wxv === v));
-    for (const x of $("#wx-body").querySelectorAll("[data-wxp]")) x.hidden = x.dataset.wxp !== v; };
-  for (const x of $("#wx-body").querySelectorAll("[data-wxv]")) x.onclick = () => setView(x.dataset.wxv);
-  // un seul jour ouvert à la fois : la page reste courte
-  const ds = [...$("#wx-body").querySelectorAll(".wx-db")];
-  for (const x of ds) x.onclick = () => { const open = x.getAttribute("aria-expanded") !== "true"; for (const y of ds) { const on = y === x && open; y.setAttribute("aria-expanded", String(on)); y.nextElementSibling.hidden = !on; } };
-  setView(wxView);
 }
 async function loadAir(p) {
   const box = $("#air-body"); box.innerHTML = "";
@@ -2193,24 +2188,35 @@ function vacChip(e) {
   return el("div", { class: "garde vac", style: `--cal:${CAL_COLOR[e.cal] || "#888"}` }, el("span", { class: "g-ico duo", text: vacIcon(e.title) }),
     el("span", { class: "g-txt" }, el("small", { text: on ? `En cours · reprise ${dShort(back)}` : `Du ${dShort(a)} au ${dShort(z)}` }), el("b", { text: vacName(e.title) })));
 }
-const MONTH_EMO = ["❄️", "💝", "🌱", "🌷", "🌸", "☀️", "🏖️", "🌻", "🍎", "🍂", "🍁", "🎄"];
-/* Liste lisible d'un coup d'œil : grand bandeau à chaque nouvelle année et à chaque nouveau mois, jour affiché une seule fois */
-function agendaList(list, withDelete) {
-  const out = [], seenWe = new Set(); let ym = "", y = "", day = "";
-  for (const e of list) {
-    const d = new Date(e.date + "T12:00");
-    if (String(d.getFullYear()) !== y) { if (y) out.push(el("div", { class: "ev-year", text: `🎆 ${d.getFullYear()}` })); y = String(d.getFullYear()); }
-    const k = e.date.slice(0, 7);
-    if (k !== ym) { ym = k; out.push(el("div", { class: "ev-month" }, el("span", { text: MONTH_EMO[d.getMonth()] }), d.toLocaleDateString("fr-FR", { month: "long" }), el("small", { text: d.getFullYear() }))); day = ""; }
-    if (isVac(e)) { const k = "v" + e.date + vacName(e.title); if (!seenWe.has(k)) { seenWe.add(k); out.push(vacChip(e)); } continue; }
-    if (isGarde(e)) { const k = gardeSat(e.date).toDateString(); if (!seenWe.has(k)) { seenWe.add(k); out.push(gardeChip(e)); } continue; }
-    out.push(evItem(e, withDelete, e.date === day)); day = e.date;
-  }
-  return out;
+/* Une page par semaine, du lundi au dimanche (demande de CéHa, 29/12) */
+let agWeek = 0; // 0 = cette semaine
+const weekMon = n => { const d = startOfDay(new Date()); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 7 * n); return d; };
+const goWeek = n => { agWeek = n; renderAgenda(); $("#agenda-list").scrollIntoView({ block: "nearest" }); };
+function weekOf(date) { return Math.round((new Date(date + "T12:00") - weekMon(0)) / (7 * DAY) - 0.5); }
+function agendaWeek() {
+  const mon = weekMon(agWeek), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; }), sun = days[6], now = ymd(new Date());
+  const m = d => d.toLocaleDateString("fr-FR", { month: "long" }), nb = d => d.getDate() === 1 ? "1er" : d.getDate();
+  const range = `${nb(mon)}${m(mon) !== m(sun) ? "\u00a0" + m(mon) : ""} – ${nb(sun)}\u00a0${m(sun)}${sun.getFullYear() !== new Date().getFullYear() ? " " + sun.getFullYear() : ""}`;
+  const title = agWeek === 0 ? "Cette semaine" : agWeek === 1 ? "Semaine prochaine" : agWeek === -1 ? "Semaine dernière" : "Semaine du " + nb(mon) + "\u00a0" + m(mon);
+  const arrow = (n, t, label) => el("button", { class: "btn wk-ar", type: "button", "aria-label": label, text: t, onclick: () => goWeek(agWeek + n) });
+  const seen = new Set(), vacs = events.filter(e => isVac(e) && e.date <= ymd(sun) && (e.end || e.date) >= ymd(mon)).filter(e => { const k = vacName(e.title); return !seen.has(k) && seen.add(k); });
+  const gardes = new Set();
+  return [
+    el("div", { class: "wk-head" }, arrow(-1, "⬅️", "Semaine précédente"), el("div", { "aria-live": "polite" }, el("b", { text: title }), el("span", { class: "small muted", text: range })), arrow(1, "➡️", "Semaine suivante")),
+    ...vacs.map(vacChip),
+    ...days.map(d => {
+      const k = ymd(d), l = events.filter(e => e.date === k && !isVac(e)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      const items = l.map(e => { if (isGarde(e)) { const g = gardeSat(e.date).toDateString(); return gardes.has(g) ? null : (gardes.add(g), gardeChip(e)); } const it = evItem(e, true, true); it.querySelector(":scope > .pill")?.remove(); if (!e.time) it.classList.add("noh"); return it; }).filter(Boolean);
+      return el("div", { class: "wk-day" + (k === now ? " today" : k < now ? " past" : "") },
+        el("div", { class: "wk-d" }, el("small", { text: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "") }), el("b", { text: d.getDate() })),
+        el("div", { class: "wk-e" }, ...(items.length ? items : [el("span", { class: "muted", text: k === now ? "Rien de prévu aujourd'hui" : "–" })])));
+    }),
+    el("div", { class: "pager" }, agWeek ? el("button", { class: "btn", type: "button", text: "Cette semaine", onclick: () => goWeek(0) }) : null, el("button", { class: "btn primary", type: "button", text: "Semaine suivante ➡️", onclick: () => goWeek(agWeek + 1) })),
+  ];
 }
 function renderAgenda() {
   const upcoming = events.filter(e => evDate(e) >= startOfDay(new Date()) || (isVac(e) && new Date((e.end || e.date) + "T23:59") >= startOfDay(new Date()))).sort((a, b) => evDate(a) - evDate(b));
-  $("#agenda-list").replaceChildren(...(upcoming.length ? agendaList(upcoming, true) : [el("p", { class: "muted", text: "Aucun rendez-vous à venir." })]));
+  $("#agenda-list").replaceChildren(...agendaWeek());
   const today = startOfDay(new Date()).getTime(), todays = upcoming.filter(e => !isGarde(e) && !isVac(e) && startOfDay(evDate(e)).getTime() === today);
   // Pastille du prochain week-end de garde (dans les 7 jours)
   const vac = upcoming.find(e => isVac(e) && new Date(e.date + "T00:00") - today < 7 * DAY);
@@ -2264,6 +2270,7 @@ $("#ev-form").addEventListener("submit", e => {
   e.preventDefault();
   events = events.filter(x => !x.sample);
   events.push({ id: uid(), title: $("#ev-title").value.trim(), date: $("#ev-date").value, time: $("#ev-time").value, place: $("#ev-place").value.trim(), remind: +$("#ev-remind").value });
+  agWeek = weekOf($("#ev-date").value); // on montre la semaine du rendez-vous ajouté
   e.target.reset(); $("#ev-remind").value = "1440";
   saveEvents();
 });
@@ -2891,15 +2898,18 @@ $("#ly-refresh").addEventListener("click", () => loadLyon(true));
 
 /* Toute date saisie affiche le jour de la semaine (ex. « mardi 8 décembre 2026 ») : elle en a besoin pour savoir si c'est un mercredi, etc. */
 const dateLabel = v => { if (!v) return "Choisir un jour"; const d = new Date(v + "T12:00"); if (isNaN(d)) return "Choisir un jour"; const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+const timeLabel = v => /^\d\d:\d\d/.test(v || "") ? `${+v.slice(0, 2)}\u00a0h${v.slice(3, 5) === "00" ? "" : "\u00a0" + v.slice(3, 5)}` : "";
 function wrapDateInput(inp) {
   if (inp.dataset.dw || !inp.parentNode) return; inp.dataset.dw = "1";
   const box = el("span", { class: "datebox" }), lbl = el("span", { class: "datelbl" });
   inp.replaceWith(box); box.append(lbl, inp);
-  const upd = () => { lbl.textContent = dateLabel(inp.value); }; inp._upd = upd; inp.addEventListener("input", upd); inp.addEventListener("change", upd); upd();
+  const upd = () => { lbl.textContent = inp.type === "time" ? timeLabel(inp.value) || inp.dataset.empty || "Horaire" : dateLabel(inp.value); }; inp._upd = upd; inp.addEventListener("input", upd); inp.addEventListener("change", upd); upd();
 }
 { const vd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   Object.defineProperty(HTMLInputElement.prototype, "value", { get() { return vd.get.call(this); }, set(v) { vd.set.call(this, v); if (this._upd) this._upd(); }, configurable: true }); }
-const wrapDates = () => document.querySelectorAll('input[type="date"]').forEach(wrapDateInput);
+// sur iPhone et iPad, une heure vide n'affiche rien : on écrit « Horaire » dessus. Sur ordinateur, la case normale affiche déjà --:--
+const wrapDates = () => document.querySelectorAll('input[type="date"]' + (matchMedia("(pointer: coarse)").matches ? ', input[type="time"]' : "")).forEach(wrapDateInput);
+document.addEventListener("reset", e => setTimeout(() => e.target.querySelectorAll?.("input").forEach(i => i._upd?.())));
 wrapDates(); new MutationObserver(wrapDates).observe(document.body, { childList: true, subtree: true });
 /* Principe (CéHa, 6/12) : quand on touche « Tous les horaires », « Ajouter »… une PAGE s'ouvre (bouton Retour), la carte ne s'allonge pas. S'applique à tous les volets de l'appli. */
 let shutDet = d => { if (d) d.open = false; }; // ferme un volet, qu'il soit déplié dans la carte ou ouvert en page

@@ -82,6 +82,11 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 - Chaque rubrique a de petites tuiles en haut et n'affiche qu'UNE page à la fois (Shopping : Courses d'abord, puis Pharmacie, Cartes, Envies…). Tout est décrit dans `PAGES` (script) : une nouvelle carte doit y être ajoutée.
 - Les longues listes se lisent avec « ⬅️ Avant / Après ➡️ » (fonction `pager`) ; l'agenda avance mois par mois. La liste de courses reste entière, pour cocher en magasin.
 
+## Météo et agenda (CéHa, 29/12)
+- Météo : une seule vue. Aujourd'hui en détail, 6 heures visibles (on glisse pour la suite), puis 6 petits pictos à partir de DEMAIN, alignés dessous. Pas de calendrier ni d'onglets.
+- Agenda : une page par semaine, du lundi au dimanche (`agendaWeek`), avec « Semaine suivante ». Après un ajout, on montre la semaine du rendez-vous.
+- Agenda : formulaire groupé comme Apple : objet, jour, lieu à gauche et horaire à droite, rappel. Une heure vide affiche toujours un mot (« Choisir », « Horaire »).
+
 ## Une seule validation (CéHa, 29/12)
 - Ajout rapide (courses, pharmacie, envies, à faire) : on écrit, on valide UNE fois. « Ajouter » marche au 1er appui, clavier ouvert, et le ✓ du clavier ajoute aussi.
 
