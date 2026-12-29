@@ -3076,7 +3076,10 @@ async function lgRides(kind, D, back, when, arr) {
     return out.filter(Boolean);
   }
   const P = kind === "ter" ? PL.tar.pos : PL.prl.pos, a = back ? D : P, b = back ? P : D;
-  if (kind === "pr") return ((await lgPlan(a, b, when, arr, 5, "&transitModes=" + LG.tcl)).itineraries || []).map(i => i.legs).filter(l => l.some(lgRide));
+  if (kind === "pr") { // seulement les lignes TCL connues de Porte de Lyon (pas les cars scolaires, dont le sens et les jours sont mal renseignés)
+    const L = ((await lgPlan(a, b, when, arr, 12, "&transitModes=" + LG.tcl)).itineraries || []).map(i => i.legs);
+    return L.filter(l => { const x = l.filter(lgRide); return x.length && /^(61|89|103|110)E?$/.test(rn(back ? x[x.length - 1] : x[0])); });
+  }
   const rail = j => (j.itineraries || []).map(i => i.legs).filter(l => l.some(x => isRail(x.mode)));
   const r = rail(await lgPlan(a, b, when, arr, 5, "&transitModes=RAIL,SUBWAY,TRAM,FUNICULAR"));
   return r.length ? r : rail(await lgPlan(a, b, when, arr, 8));
