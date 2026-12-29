@@ -3001,10 +3001,10 @@ function lgOnce(key, ms, fn) {
   const p = fn(); lgMem.set(key, { at: Date.now(), p }); p.catch(() => lgMem.delete(key)); return p;
 }
 const lgLL = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
-/* pas plus de 3 demandes à la fois, et deux nouveaux essais : le service refuse les rafales */
+/* pas plus de 4 demandes à la fois, et deux nouveaux essais : le service refuse les rafales */
 let lgBusy = 0; const lgWait = [];
 async function lgFetch(u) {
-  if (lgBusy >= 3) await new Promise(ok => lgWait.push(ok)); else lgBusy++;
+  if (lgBusy >= 4) await new Promise(ok => lgWait.push(ok)); else lgBusy++;
   try { for (let i = 0; ; i++) try { return await getJSON(u, 20000); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 900 * (i + 1))); } }
   finally { const n = lgWait.shift(); if (n) n(); else lgBusy--; }
 }
@@ -3193,8 +3193,8 @@ function lgRun() {
   g.when = when; g.res = {}; g.last = {};
   const q = { D: g.D, home: lgHome(), back: !!g.dir, when, arr: g.arr && !!t, dayStart: +d0, dayEnd: +d0 + 27 * 36e5 };
   lgPaint();
-  for (const [k] of LG_MODES) lgMode(k, q).then(list => ({ list }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.res[k] = r; lgPaint(); });
-  if (!g.dir) for (const k of ["pr", "ter", "bus"]) lgLast(k, q).then(v => ({ v }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.last[k] = r; lgPaint(); });
+  const all = LG_MODES.map(([k]) => lgMode(k, q).then(list => ({ list }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.res[k] = r; lgPaint(); }));
+  if (!g.dir) Promise.all(all).then(() => { if (lyG !== g || g.id !== id) return; for (const k of ["pr", "ter", "bus"]) lgLast(k, q).then(v => ({ v }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.last[k] = r; lgPaint(); }); }); // les retours se cherchent après, pour afficher les trajets plus vite
 }
 function lgClose() { $("#lg-page")?.remove(); lyG = null; if (!document.querySelector(".sheet, #trip-page")) document.body.style.overflow = ""; }
 function lgHead() {
