@@ -277,9 +277,15 @@ form.inline > input { flex: 1 1 140px; }
 input.num { width: 7.5em; flex: 0 1 auto !important; }
 .seg { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 999px; }
 .seg .btn { border: 0; background: transparent; }
-#ly-tabs .btn { font-size: .85rem; padding-left: 8px; padding-right: 8px; line-height: 1.25; }
-#ly-tabs .btn[data-m="exp"] { white-space: nowrap; }
-#ly-sum { display: grid; gap: 8px; margin: 10px 0; }
+.ly-tt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .ly-tt .btn { padding: 10px 4px; line-height: 1.25; }
+.lg-when { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; } .lg-when .seg { flex: 1 1 200px; } .lg-when .seg .btn { flex: 1; } .lg-when .datebox { flex: 0 1 130px; }
+.lg-dir { display: flex; margin-bottom: 8px; } .lg-dir .btn, .lg-when .seg .btn { flex: 1; justify-content: center; text-align: center; }
+.lg-card { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--mc); border-radius: 16px; padding: 12px 14px; margin: 10px 0; cursor: pointer; }
+.lg-card.first { box-shadow: 0 0 0 2px var(--mc); } .lg-card.off { cursor: default; opacity: .8; }
+.lg-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; } .lg-tag { background: #ffc23d; color: #3a2a00; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 800; } .lg-tag.coin { background: #d9f2df; color: #14532d; }
+.lg-name { font-weight: 800; font-size: 1.08rem; } .lg-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; } .lg-line .h { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; white-space: nowrap; } .lg-line .d { font-weight: 800; white-space: nowrap; } .lg-line .p { font-weight: 800; white-space: nowrap; margin-left: auto; }
+.lg-card .rc-chain { margin: 8px 0 6px; } .lg-back { font-size: .9rem; font-weight: 700; margin-top: 4px; } .lg-back.bad { color: #d33; } .lg-more { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: .88rem; font-weight: 700; } .lg-more .btn { padding: 5px 10px; font-size: .88rem; }
+.lg-info { border-radius: 14px; padding: 10px 12px; background: var(--surface-2); font-size: .92rem; } .lg-info.bad { border: 2px solid #d33; } .lg-info a { display: block; margin-top: 4px; }
 .ly-next { cursor: pointer; font: inherit; }
 .ly-next-card { display: grid; gap: 4px; background: var(--surface); border-radius: 14px; padding: 14px; margin: 12px 0; }
 .ly-times { display: grid; gap: 2px; }
@@ -1152,22 +1158,11 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
         <form class="inline" id="ta-form"><input type="text" id="ta-stop" placeholder="Nom de l'arrêt (ex. Arquillère), vide = ma position" aria-label="Nom de l'arrêt"><button class="btn" type="submit">Chercher</button></form></details>
     </article>
     <article class="card" data-sec="lyon">
-      <div class="card-head"><h2>🏙️ Mon trajet à Lyon</h2><button class="btn loc-btn" id="ly-refresh" type="button" hidden>🔄 Actualiser</button></div>
-      <div id="ly-sum" class="ly-sum"></div>
-      <div class="seg" role="group" id="ly-tabs"><button class="btn" type="button" data-m="bus" aria-pressed="true">🚌 Ligne 216</button><button class="btn" type="button" data-m="exp" aria-pressed="false">🚍 Express et bus<br>89EX · 110EX · 89 · 110</button><button class="btn" type="button" data-m="ter" aria-pressed="false">🚆 Train TER</button></div>
-      <div class="tabs" id="ly-days"><button class="btn" type="button" data-d="0" aria-pressed="true">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
-      <div class="go-row"><span class="go-ic">📅</span><input type="date" id="ly-date" aria-label="Choisir un jour"></div>
-      <p class="small muted" id="ly-note"></p>
-      <div id="ly-body"></div>
-      <div id="ly-alert"></div>
-      <div class="label" style="margin-top:16px">🚇 Ma destination à Lyon</div>
-      <p class="small muted">1️⃣ Je choisis ma station d'arrivée à Lyon<br>2️⃣ J'appuie sur ma destination</p>
-      <div class="tabs" id="ly-st"></div>
-      <div class="go-row"><span class="go-ic">⏰</span><input type="time" id="ly-at" aria-label="Heure d'arrivée à Lyon"></div>
-      <div class="grid2" id="ly-dest"></div>
-      <p class="small muted" id="ly-hop-msg"></p>
-      <div id="ly-hop"></div>
-      <div class="grid2" style="margin-top:10px"><a class="linkbox" href="https://www.tcl.fr/perturbations-et-travaux" target="_blank" rel="noopener"><i class="emo">⚠️</i><strong>Grève TCL</strong><span>Perturbations</span></a><a class="linkbox" href="https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic" target="_blank" rel="noopener"><i class="emo">🚆</i><strong>Grève TER</strong><span>Infos trafic</span></a></div>
+      <h2>🏙️ Aller à Lyon</h2>
+      <p class="muted" style="margin:2px 0 10px">Touche ton arrivée : je compare la voiture, le bus et le train depuis Tarare.</p>
+      <div id="ly-body"><div class="grid2" id="ly-dest"></div></div>
+      <div class="label" style="margin-top:18px">🕐 Tous les horaires</div>
+      <div class="ly-tt" id="ly-tt"></div>
     </article>
     <article class="card" data-sec="traf">
       <h2>🚦 Info trafic</h2>
@@ -2731,7 +2726,7 @@ const LYON = {
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => true, hok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hd(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => true, hok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hd(t)) }] },
 };
-const lyCache = {}; let lyMode = (() => { try { const v = sessionStorage.getItem("mq:lyMode"); return LYON[v] ? v : "bus"; } catch { return "bus"; } })(), lyDay = 0, lyPrimaryDir = 0;
+const lyCache = {}; let lyMode = (() => { return "bus"; })(), lyDay = 0, lyPrimaryDir = 0;
 const lyDate = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + lyDay); return d; };
 const tOf = t => new Date(t.place?.departure || t.place?.scheduledDeparture);
 const lyDur = m => durFr(m);
@@ -2792,7 +2787,7 @@ function lyLeg(t, col, ter) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, dur = lyDurOf(t), mins = Math.round((d - Date.now()) / 60000);
   return el("div", { class: "gab-leg", style: `--ln:${off ? "#d33" : col};margin-top:6px;cursor:pointer`, onclick: () => lyLegPage(t, col, ter) },
     el("span", { class: "t" }, el("b", { text: hm(d) }), el("small", { text: t._arr ? "→ " + hm(t._arr.at) : "" })),
-    el("span", { class: "ln", style: "white-space:nowrap", text: ter ? "🚆 Train TER" : "🚌 " + lyName(t) }),
+    el("span", { class: "ln", style: "white-space:nowrap;text-align:center" }, ter ? "🚆 " + rideName(t) : "🚌 " + lyName(t), ...(ter && trainNo(t) ? [el("br"), "n°\u00a0" + trainNo(t)] : [])),
     el("span", { class: "w" }, el("b", { text: t._stop || "" }),
       el("small", { text: (dayWord(d) ? dayWord(d) + " · " : "") + "vers " + (hd(t) || "?") + (mins > -2 && mins < 180 ? ` · dans ${durFr(Math.max(0, mins))}` : "") }),
       dur ? el("small", { style: "font-weight:700", text: `🕒 ${lyDur(dur)}` }) : null,
@@ -2800,8 +2795,8 @@ function lyLeg(t, col, ter) {
       off ? el("small", { style: "color:#d33;font-weight:700", text: "❌ supprimé" }) : late >= 2 ? el("small", { style: "color:#c27c0e;font-weight:700", text: `⏱️ +${late} min` }) : null));
 }
 function lyLegPage(t, col, ter) {
-  const d = tOf(t), dur = lyDurOf(t) || 0, e = t._arr ? t._arr.at : new Date(+d + dur * 60000), line = ter ? "TER" : (t.routeShortName || "Bus");
-  const steps = [{ k: "move", emo: ter ? "🚆" : "🚌", t0: d, t1: e, mins: Math.max(1, dur), color: col, badge: ter ? "Train TER" : line, title: `${ter ? "Train" : "Bus"} ${line}${hd(t) ? " vers " + hd(t) : ""}`, sub: `Monte à ${t._stop || "l'arrêt"}\n${dur ? lyDur(dur) : ""}${t._arr && ter ? "\nDescends à " + t._arr.name : ""}`, from: t._stop },
+  const d = tOf(t), dur = lyDurOf(t) || 0, e = t._arr ? t._arr.at : new Date(+d + dur * 60000), line = ter ? rideFull(t) : "Bus " + (t.routeShortName || "");
+  const steps = [{ k: "move", emo: ter ? "🚆" : "🚌", t0: d, t1: e, mins: Math.max(1, dur), color: col, badge: line.trim(), title: `${line.trim()}${hd(t) ? " vers " + hd(t) : ""}`, sub: `Monte à ${t._stop || "l'arrêt"}\n${dur ? lyDur(dur) : ""}${t._arr && ter ? "\nDescends à " + t._arr.name : ""}`, from: t._stop },
     { k: "end", emo: "📍", t0: e, t1: e, mins: 0, color: "#d32f2f", title: "Arrivée", sub: t._arr?.name || "" }];
   openTripPage({ steps, start: d, end: e, dur: Math.max(1, dur) * 60, warns: (t.cancelled || t.place?.cancelled) ? ["Ce départ est supprimé"] : [], acts: [] });
 }
@@ -2819,6 +2814,12 @@ function lyGroup(label, rows, col, ter, star) {
     rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
 null);
 }
+/* choisir une autre date : renvoie le nombre de jours à partir d'aujourd'hui */
+function lyDateInput(day, pick) {
+  const i = el("input", { type: "date", "aria-label": "Choisir un jour", value: trDateISO(day), min: trDateISO(new Date()) });
+  i.addEventListener("change", () => { if (!i.value) return; const t = new Date(); t.setHours(0, 0, 0, 0); pick(Math.max(0, Math.round((new Date(i.value + "T00:00") - t) / 864e5))); });
+  return i;
+}
 function closeLySchedule() { $("#ly-schedule-page")?.remove(); if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; }
 function openLySchedule(dir) {
   const m = lyMode, day = lyDate(), cache = lyCache[m + day.toISOString()], data = cache?.res?.[dir], d = LYON[m].dirs[dir];
@@ -2828,6 +2829,7 @@ function openLySchedule(dir) {
   const page = el("div", { id: "ly-schedule-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": `Horaires ${modeName}, ${dir === 0 ? "aller" : "retour"}` },
     el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeLySchedule }), el("div", { class: "tp-title" }, el("b", { text: `${modeName} · ${dir === 0 ? "Aller" : "Retour"}` }), el("small", { text: `${dayLabelShort(day)} · ${d.fr} → ${d.tn}` }))),
     el("div", { class: "tabs", role: "group", "aria-label": "Choisir la journée" }, ...[[0, "Aujourd'hui"], [1, "Demain"], [2, "Après-demain"]].map(([n, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(lyDay === n), text: label, onclick: () => lyPick(dir, () => { lyDay = n; }) }))),
+    el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "📅" }), lyDateInput(day, n => lyPick(dir, () => { lyDay = n; }))),
     el("div", { class: "seg", role: "group", "aria-label": "Choisir le transport" }, ...[["bus", "🚌 216"], ["exp", "🚍 89EX · 110EX"], ["ter", "🚆 Train TER"]].map(([mode, label]) => el("button", { class: "btn", type: "button", "aria-pressed": String(m === mode), text: label, onclick: () => lyPick(dir, () => { lyMode = mode; }) }))),
     el("button", { class: "btn", type: "button", style: "width:100%;margin:8px 0", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) }));
   const rows = [...data.rows].sort((a, b) => tOf(a) - tOf(b)), next = rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
@@ -2837,7 +2839,7 @@ function openLySchedule(dir) {
     page.append(el("div", { class: "ly-next-card", style: `border-left:7px solid ${color}` },
       el("span", { class: "small muted", text: "PROCHAIN DÉPART" }),
       el("strong", { style: `font-size:2rem;color:${color}`, text: `${dayWord(depart) ? dayWord(depart) + " " : ""}${hm(depart)}` }),
-      el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${lyName(next)}` }),
+      el("b", { text: m === "ter" ? "🚆 " + rideFull(next) : `🚌 Ligne ${lyName(next)}` }),
       el("span", { text: `${next._stop || d.fr} → ${hd(next) || d.tn}` }),
       next._arr ? el("b", { text: `🕒 ${lyDur(lyDurOf(next))} · arrivée ${hm(next._arr.at)}${m === "ter" ? ` (${next._arr.name})` : ""}` }) : null,
       p.track ? el("span", { class: "small", text: `Voie ${p.track}` }) : null));
@@ -2874,37 +2876,10 @@ async function lyPick(dir, apply) {
   if (lyCache[key]) openLySchedule(dir); else wait("😕 Les horaires ne répondent pas pour l'instant. Ferme et réessaie dans un moment.");
 }
 async function loadLyon(force) {
-  const body = $("#ly-body"); if (!body) return;
-  const m = lyMode, day = lyDate(), key = m + day.toISOString(); $("#ly-note").textContent = LYON[m].note; try { sessionStorage.setItem("mq:lyMode", m); sessionStorage.setItem("mq:lyDay", String(lyDay)); } catch {}
-  document.querySelectorAll("#ly-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
-  document.querySelectorAll("#ly-days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === lyDay)));
-  { const pd = n => String(n).padStart(2, "0"); $("#ly-date").value = `${day.getFullYear()}-${pd(day.getMonth() + 1)}-${pd(day.getDate())}`; }
-  if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) {
-    if (!lyCache[key]) { $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: `⏳ Je cherche le prochain départ ${m === "ter" ? "du TER" : ""}…` })); body.replaceChildren(el("p", { class: "small muted", text: "⏳ Je cherche les horaires…" })); }
-    try { await lyFetch(m, day, key); }
-    catch { if (key === lyMode + lyDate().toISOString() && !lyCache[key]) { $("#ly-sum").replaceChildren(el("p", { class: "small muted", text: "😕 Les horaires ne répondent pas pour l'instant." }), el("button", { class: "btn", type: "button", text: "🔄 Réessayer", onclick: () => loadLyon(true) })); body.replaceChildren(); } return; }
-  }
-  if (key !== lyMode + lyDate().toISOString() || !lyCache[key]) return;
-  const res = lyCache[key].res;
-  body.replaceChildren(el("p", { class: "small muted", text: "Ouvre la carte du prochain départ pour afficher la grille complète des horaires. Tu peux aussi préparer le trajet dans l'autre sens." }));
-  const all = res.flatMap(r => r.rows), bad = all.filter(t => t.cancelled || t.place?.cancelled || Math.round((tOf(t) - new Date(t.place?.scheduledDeparture)) / 60000) >= 10).length;
-  $("#ly-alert").replaceChildren(...(bad ? [el("div", { class: "pill warn", style: "margin-top:10px", text: `⚠️ ${bad} départ${bad > 1 ? "s" : ""} supprimé${bad > 1 ? "s" : ""} ou très en retard` })] : []));
-  const dir = lyPrimaryDir, d = LYON[m].dirs[dir], rows = [...res[dir].rows].sort((a, b) => tOf(a) - tOf(b)), r = rows.find(t => lyDay !== 0 || tOf(t) > Date.now() - 60000);
-  const col = r ? (LY_COL[m === "ter" ? "TER" : m === "bus" ? "216" : rn(r)] || "#1e6fb8") : "#8b9298";
-  const title = dir === 0 ? "Prochain départ vers Lyon" : "Prochain retour vers Tarare";
-  const mins = r ? Math.round((tOf(r) - Date.now()) / 60000) : -1;
-  const next = el("button", { class: "linkbox ly-next", type: "button", style: `border-left:7px solid ${col};width:100%;text-align:left;color:inherit`, onclick: () => openLySchedule(dir) },
-    el("strong", { text: `${dir === 0 ? "➡️" : "⬅️"} ${title}` }),
-    el("b", { style: `display:block;font-size:2rem;line-height:1.1;color:${col}`, text: r ? (dayWord(tOf(r)) ? dayWord(tOf(r)) + " " : "") + hm(tOf(r)) : m === "ter" ? "Aucun TER trouvé" : lyDay === 0 ? "Plus de départ aujourd'hui" : "Aucun départ" }),
-    r ? el("span", { style: `font-weight:800;color:${col}`, text: `${m === "ter" ? "🚆 Train TER" : "🚌 " + lyName(r)} · ${d.fr} → ${d.tn}` }) : el("span", { text: `${d.fr} → ${d.tn}` }),
-    r && lyDay === 0 && mins >= 0 && mins < 180 ? el("small", { style: "display:block;font-weight:700", text: `Dans ${durFr(mins)} · touche pour tous les horaires` }) : el("small", { style: "display:block;font-weight:700", text: "Touche pour afficher tous les horaires" }));
-  const reverse = el("button", { class: "btn", type: "button", style: "width:100%;margin-top:8px", text: dir === 0 ? "🔁 Prévoir mon retour" : "↩️ Voir l'aller", onclick: () => openLySchedule(1 - dir) });
-  $("#ly-sum").replaceChildren(next, reverse);
+  const m = lyMode, day = lyDate(), key = m + day.toISOString();
+  if (force || !lyCache[key] || Date.now() - lyCache[key].at > 120000) try { await lyFetch(m, day, key); } catch {}
 }
-document.querySelectorAll("#ly-tabs button").forEach(b => b.addEventListener("click", () => { lyMode = b.dataset.m; lySt = LY_DEF[lyMode]; paintLyHop(); loadLyon(); if (lyDestSel) lyGo(lyDestSel); }));
-document.querySelectorAll("#ly-days button").forEach(b => b.addEventListener("click", () => { lyDay = +b.dataset.d; loadLyon(); }));
-$("#ly-date").addEventListener("change", e => { if (!e.target.value) return; const t = new Date(); t.setHours(0, 0, 0, 0); lyDay = Math.round((new Date(e.target.value + "T00:00") - t) / 864e5); if (lyDay < 0) lyDay = 0; loadLyon(); });
-$("#ly-refresh").addEventListener("click", () => loadLyon(true));
+
 
 /* Toute date saisie affiche le jour de la semaine (ex. « mardi 8 décembre 2026 ») : elle en a besoin pour savoir si c'est un mercredi, etc. */
 const dateLabel = v => { if (!v) return "Choisir un jour"; const d = new Date(v + "T12:00"); if (isNaN(d)) return "Choisir un jour"; const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
@@ -2992,45 +2967,226 @@ $("#geo-btn").addEventListener("click", () => relocateAll());
 $("#ta-refresh").addEventListener("click", () => loadTarare(true));
 $("#ta-loc").addEventListener("click", () => { taPick = ""; store.set("taPick", ""); loadTarare(true); });
 /* les horaires passés disparaissent tout seuls : mise à jour chaque minute et au retour dans l'appli */
-setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); if (lyDay === 0) loadLyon(); } }, 60000);
+setInterval(() => { if (!document.hidden && !$("#view-move").hidden) { if (taCache) loadTarare(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#view-move").hidden) { if (Date.now() - (taCache?.at || 0) > 60000) loadTarare(true); else loadTarare(); } });
 $("#ta-form").addEventListener("submit", e => { e.preventDefault(); taPick = $("#ta-stop").value.trim(); store.set("taPick", taPick); shutDet([...document.querySelectorAll("#view-move details")].find(d => /pas le bon arrêt/.test(d.textContent))); loadTarare(true); });
 
-/* Après l'arrivée à Lyon : métro / tram / bus vers mes lieux (calculé en direct, Transitous) */
-const LY_ST = { gdl: ["Gorge de Loup", [45.7667, 4.8040]], vai: ["Gare de Vaise", [45.7803, 4.8043]], pd: ["Part-Dieu", [45.7605, 4.8590]], per: ["Perrache", [45.7491, 4.8265]] };
-const LY_DEST = [["bel", "🗽", "Bellecour", [45.7578, 4.8320]], ["vl", "🏰", "Vieux-Lyon", [45.7600, 4.8270]], ["gui", "🏙️", "Guillotière", [45.7553, 4.8420]], ["ens", "🎓", "ENS Lyon (44 av. Debourg)", [45.7300, 4.8320]], ["mos", "🕌", "Grande Mosquée (Mermoz-Pinel / Laennec)", [45.7398, 4.8765]]];
-let lySt = "gdl", lyDestSel = null;
-const LY_DEF = { bus: "gdl", exp: "vai", ter: "pd" };
+/* ---------- 🏙️ Aller à Lyon (CéHa, 29/12) : une touche sur l'arrivée, l'appli compare tout, porte à porte ----------
+   Horaires : Transitous (données officielles TCL et SNCF). Voiture : OSRM (sans les bouchons). Essence : prix officiels du jour.
+   Rien n'est deviné : si une information manque, la carte le dit. */
+const LG = { conso: 5.5, toll: 1.8, lyon: 2.1, all: 3.7, ter: 12.8, park: 5,
+  tcl: "BUS,COACH,SUBWAY,TRAM,FUNICULAR" };
+const LG_MODES = [["car", "🚗 Voiture", "#f26b1d"], ["pr", "🚗🚍 Parc relais + bus", "#e30613"], ["ter", "🚆 Train TER", "#0e7fc0"], ["bus", "🚌 Bus 216", "#e0508f"]];
+let lyG = null;
+const lgHome = () => { const f = favFind("maison"); return f && f.pos && distKm(f.pos, TARARE) < 25 ? { pos: f.pos, name: "Maison", ok: true } : { pos: TARARE, name: "Tarare centre" }; };
 function paintLyHop() {
-  const st = $("#ly-st"); if (!st) return;
-  st.replaceChildren(...Object.entries(LY_ST).map(([k, v]) => el("button", { class: "btn", type: "button", "aria-pressed": String(k === lySt), text: "📍 " + v[0], onclick: () => { lySt = k; paintLyHop(); if (lyDestSel) lyGo(lyDestSel); } })));
-  $("#ly-dest").replaceChildren(...lyDests().map(d => el("div", { style: "position:relative;display:grid" },
-    el("button", { class: "linkbox", type: "button", style: lyDestSel === d[0] ? "outline:3px solid #0e7fc0" : "", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] })),
-    el("button", { type: "button", "aria-label": "Retirer " + d[2], text: "✕", style: "position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:24px;height:24px;font-size:.8rem;cursor:pointer", onclick: () => { favs = favs.filter(f => f.name !== d[0]); if (lyDestSel === d[0]) lyDestSel = null; favSave(); } }))),
-    el("button", { class: "linkbox", type: "button", onclick: () => { $("#fav-box").querySelector("summary").click(); $("#voice-card").scrollIntoView({ block: "start" }); $("#fav-name").focus(); } }, el("i", { class: "emo", text: "➕" }), el("strong", { text: "Ajouter un lieu" })));
+  const box = $("#ly-dest"); if (!box) return;
+  box.replaceChildren(...lyDests().map(d => el("div", { style: "position:relative;display:grid" },
+    el("button", { class: "linkbox", type: "button", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] })),
+    el("button", { type: "button", "aria-label": "Retirer " + d[2], text: "✕", style: "position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:24px;height:24px;font-size:.8rem;cursor:pointer", onclick: () => { favs = favs.filter(f => f.name !== d[0]); favSave(); } }))),
+    el("button", { class: "linkbox", type: "button", onclick: () => { openPage("move", "go"); $("#fav-box").open = true; $("#fav-box").scrollIntoView({ block: "start" }); $("#fav-name").focus(); } }, el("i", { class: "emo", text: "➕" }), el("strong", { text: "Ajouter un lieu" })));
+  $("#ly-tt").replaceChildren(...[["bus", "🚌", "216"], ["exp", "🚍", "110EX · 89EX"], ["ter", "🚆", "Train TER"]].map(([m, e, t]) => el("button", { class: "btn", type: "button", onclick: () => lyPick(0, () => { lyMode = m; lyDay = 0; }) }, e, el("br"), t)));
 }
-async function lyGo(id) {
-  lyDestSel = id; paintLyHop();
-  const d = lyDests().find(x => x[0] === id), a = LY_ST[lySt]; if (!d) return; const _u = 0, msg = $("#ly-hop-msg"), box = $("#ly-hop");
-  const day = lyDate(), t = $("#ly-at").value, when = new Date(day);
-  if (t) { const [h, m] = t.split(":"); when.setHours(+h, +m); } else if (lyDay === 0) when.setTime(Date.now()); else when.setHours(8, 0);
-  const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
-  msg.textContent = `⏳ ${a[0]} ➜ ${d[2]}…`; box.replaceChildren();
-  try {
-    const j = await getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${ll(a[1])}&toPlace=${ll(d[3])}&time=${when.toISOString()}`, 15000);
-    const its = (j.itineraries || []).filter(it => it.legs?.some(l => l.mode !== "WALK")).slice(0, 3);
-    if (!its.length) { msg.textContent = "😕 Je ne trouve pas de métro ou tram pour l'instant."; box.replaceChildren(el("a", { class: "btn", href: `https://www.google.com/maps/dir/?api=1&origin=${ll(a[1])}&destination=${ll(d[3])}&travelmode=transit`, target: "_blank", rel: "noopener", text: "🗺️ Voir sur Maps" })); return; }
-    const cc = lyCache[lyMode + lyDate().toISOString()], nm = cc && cc.res[0].rows.find(t => lyDurOf(t) && tOf(t) > Date.now() - 60000), mainMin = nm ? lyDurOf(nm) : 0;
-    msg.textContent = `✅ ${a[0]} ➜ ${d[2]} · ${lyDayLabel(day)}` + (mainMin > 0 && its[0] ? ` · ⏱️ porte à porte ≈ ${mainMin + Math.round(its[0].duration / 60)} min (${mainMin} + ${Math.round(its[0].duration / 60)})` : "");
-    box.replaceChildren(...its.map((it, i) => {
-      const warns = [];
-      it.legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideName(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(x.headerText || "Perturbation sur la ligne")); });
-      return routeCard({ it, B: d[2], start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, warns: [...new Set(warns)], best: i === 0, color: warns.length ? "#d33" : "#0e7fc0",
-        plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = a[0]; sg.endName = d[2]; return sg; } });
-    }));
-  } catch { msg.textContent = "😕 Le calcul ne répond pas pour l'instant."; }
+/* --- lectures --- */
+const lgMem = new Map();
+function lgOnce(key, ms, fn) {
+  const c = lgMem.get(key); if (c && Date.now() - c.at < ms) return c.p;
+  const p = fn(); lgMem.set(key, { at: Date.now(), p }); p.catch(() => lgMem.delete(key)); return p;
 }
-$("#ly-at").addEventListener("change", () => { if (lyDestSel) lyGo(lyDestSel); });
+const lgLL = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
+const lgPlan = (a, b, when, arr, n, more = "") => {
+  const u = `https://api.transitous.org/api/v1/plan?fromPlace=${lgLL(a)}&toPlace=${lgLL(b)}&time=${new Date(Math.floor(+when / 60000) * 60000).toISOString()}${arr ? "&arriveBy=true" : ""}&numItineraries=${n}${more}`;
+  return lgOnce(u, 60000, () => getJSON(u, 20000));
+};
+const lgCar = (a, b) => lgOnce("car" + lgLL(a) + lgLL(b), 36e5, async () => {
+  const r = (await getJSON(`https://router.project-osrm.org/route/v1/driving/${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=full&geometries=geojson&steps=true`, 15000)).routes[0];
+  const a89 = r.legs.flatMap(l => l.steps || []).filter(x => /A\s?89/.test(x.ref || "")).reduce((t, x) => t + x.distance, 0) > 8000;
+  return { ms: Math.ceil(r.duration / 60) * 60000, km: r.distance / 1000, a89, pts: r.geometry.coordinates.map(c => [c[1], c[0]]) };
+});
+const lgWalk = (a, b) => lgOnce("walk" + lgLL(a) + lgLL(b), 864e5, async () => { const d = (await lgPlan(a, b, Date.now(), false, 1, "&maxDirectTime=2400")).direct || []; const w = d.find(i => i.legs.every(l => l.mode === "WALK")); return w ? Math.round(w.duration / 60) : 0; });
+/* prix moyen de l'essence autour de Tarare, relevé officiel (ministère de l'Économie) */
+const lgFuel = () => lgOnce("fuel", 6 * 36e5, async () => {
+  const w = encodeURIComponent(`within_distance(geom, geom'POINT(${TARARE[1]} ${TARARE[0]})', 12km)`);
+  const rows = (await getJSON(`https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?where=${w}&limit=100`, 12000)).results || [];
+  for (const [k, n] of [["sp95", "SP95"], ["sp98", "SP98"], ["e10", "SP95-E10"]]) { const v = rows.map(r => Number(r[k + "_prix"])).filter(x => x > 0); if (v.length) return { eur: v.reduce((a, b) => a + b, 0) / v.length, name: n, nb: v.length }; }
+  throw new Error("vide");
+});
+/* grèves annoncées ou en cours : titres de presse des 7 derniers jours */
+const lgStrike = () => lgOnce("greve", 15 * 60000, async () => {
+  const seen = new Set();
+  return (await fetchFeed(gnews('(grève OR préavis OR "mouvement social") (TCL OR SNCF OR TER) (Lyon OR Rhône OR "Auvergne-Rhône-Alpes" OR nationale) when:7d')))
+    .map(i => ({ ...i, title: splitSource(i).title, src: splitSource(i).src }))
+    .filter(i => i.title && STRIKE_RE.test(i.title) && /\btcl\b|sncf|\bter\b|cheminot|sytral|m[ée]tro|transports|trains?\b/i.test(i.title) && !/ratp|[îi]le-de-france|parisien|\bparis\b|marseille|toulouse|bordeaux|nantes|lille|nice|strasbourg/i.test(i.title) && !seen.has(i.title) && seen.add(i.title)).slice(0, 3);
+});
+/* --- calcul d'un mode --- */
+const lgT = x => +new Date(x), lgRide = l => l.mode !== "WALK" && l.mode !== "CAR";
+const lgTrim = legs => { const a = legs.findIndex(lgRide); let b = legs.length; while (b && !lgRide(legs[b - 1])) b--; return a < 0 ? [] : legs.slice(a, b); };
+/* trajet à pied ou en TCL entre deux points ; le plus tôt arrivé (aller) ou le plus tard parti (avant un car) */
+async function lgLink(a, b, when, arr) {
+  if (distKm(a, b) < 0.12) return [];
+  const j = await lgPlan(a, b, when, arr, 3, "&transitModes=" + LG.tcl);
+  const c = [...(j.itineraries || []), ...(j.direct || [])].map(i => i.legs).filter(l => l.length && (arr ? lgT(l.at(-1).endTime) <= +when : lgT(l[0].startTime) >= +when - 60000));
+  // un trajet « à pied » n'a pas d'heure propre : on le cale sur l'heure voulue
+  const best = c.sort((x, y) => arr ? lgT(y[0].startTime) - lgT(x[0].startTime) : lgT(x.at(-1).endTime) - lgT(y.at(-1).endTime))[0];
+  if (!best) throw new Error("lien"); return best;
+}
+const lgBus = (a, b, when, arr, n) => lgPlan(a, b, when, arr, n, "&transitModes=BUS,COACH&maxTransfers=0").then(j => (j.itineraries || []).map(i => lgTrim(i.legs)).filter(l => l.length === 1 && rn(l[0]) === "216"));
+const LG_GDL = [45.76658, 4.80506], LG_GARE = [45.89017, 4.43955];
+/* renvoie [{ legs, start, end }] de gare/parc relais → arrivée (ou l'inverse), sans la voiture */
+async function lgRides(kind, D, back, when, arr) {
+  if (kind === "bus") {
+    let list;
+    if (!back) {
+      list = await lgBus(PL.tar.pos, LG_GDL, when, arr, 4);
+      const out = await Promise.all(list.map(async l => { try { return [...l, ...await lgLink(LG_GDL, D, lgT(l[0].endTime), false)]; } catch { return null; } }));
+      if (list.length && !out.some(Boolean)) throw new Error("lien");
+      return out.filter(Boolean);
+    }
+    const t0 = arr ? when : (await lgLink(D, LG_GDL, when, false)).at(-1)?.endTime || when;
+    list = await lgBus(LG_GDL, PL.tar.pos, t0, arr, 3);
+    const out = await Promise.all(list.map(async l => { try { return [...await lgLink(D, LG_GDL, lgT(l[0].startTime) - 180000, true), ...l]; } catch { return null; } }));
+    if (list.length && !out.some(Boolean)) throw new Error("lien");
+    return out.filter(Boolean);
+  }
+  const P = kind === "ter" ? PL.tar.pos : PL.prl.pos, a = back ? D : P, b = back ? P : D;
+  if (kind === "pr") return ((await lgPlan(a, b, when, arr, 5, "&transitModes=" + LG.tcl)).itineraries || []).map(i => i.legs).filter(l => l.some(lgRide));
+  const rail = j => (j.itineraries || []).map(i => i.legs).filter(l => l.some(x => isRail(x.mode)));
+  const r = rail(await lgPlan(a, b, when, arr, 5, "&transitModes=RAIL,SUBWAY,TRAM,FUNICULAR"));
+  return r.length ? r : rail(await lgPlan(a, b, when, arr, 8));
+}
+function lgCost(kind, legs, car, fuel, day) {
+  const L = [], add = (t, v) => L.push([t, v]); let bad = false;
+  if (car) { if (fuel) add(`⛽ Essence : ${num2(car.km, 0)} km × ${num2(LG.conso, 1)} L aux 100 × ${num2(fuel.eur, 2)} €/L`, car.km * LG.conso / 100 * fuel.eur); else { bad = true; add("⛽ Essence : prix du jour indisponible", null); }
+    if (car.a89) add("🛣️ Péage A89", LG.toll); }
+  if (legs.some(l => isRail(l.mode))) { if (legs.some(l => isRail(l.mode) && !isTER(l))) { bad = true; add("🎟️ Train : ce n'est pas un TER, je ne connais pas son prix", null); } else add(`🎟️ Train TER, −30 % famille nombreuse (prix estimé)`, LG.ter * (day >= "2027" ? 1.03 : 1) * .7); }
+  const tcl = legs.filter(l => lgRide(l) && !isRail(l.mode)), zone = kind === "bus", dur = zone ? 120 : 60; let n = 0, t = 0;
+  for (const l of tcl) { if (!/tcl|sytral/i.test(l.agencyName || "TCL")) { bad = true; add(`🎟️ ${l.agencyName} : je ne connais pas le prix`, null); continue; } const x = lgT(l.startTime); if (!n || x - t > dur * 60000) { n++; t = x; } }
+  if (n) add(`🎟️ TCL ${zone ? "toutes zones" : "Lyon"} : ${n} ticket${n > 1 ? "s" : ""} (${zone ? "2 h" : "1 h"} chacun)`.replace(" chacun", n > 1 ? " chacun" : ""), n * (zone ? LG.all : LG.lyon));
+  return { lines: L, eur: bad ? null : L.reduce((a, x) => a + x[1], 0) };
+}
+async function lgMode(kind, q) {
+  const { D, home, back, when, arr, dayEnd } = q, P = kind === "car" ? D.pos : kind === "pr" ? PL.prl.pos : PL.tar.pos, pn = kind === "car" ? D.name : kind === "pr" ? "Parc relais Porte de Lyon" : "Gare de Tarare";
+  const [car, fuel, walk] = await Promise.all([lgCar(back ? P : home.pos, back ? home.pos : P), lgFuel().catch(() => null), kind === "ter" || kind === "bus" ? lgWalk(home.pos, P).catch(() => 0) : 0]);
+  const park = back ? 0 : LG.park * 60000, day = trDateISO(new Date(when));
+  const carStep = t0 => ({ k: "car", emo: "🚗", t0: new Date(t0), t1: new Date(t0 + car.ms), mins: car.ms / 60000, color: "#f26b1d", title: `Voiture · ${durFr(car.ms / 60000)}`, sub: `${back ? `De ${pn} à ${home.name}` : `Jusqu'à ${pn}`}\n${num2(car.km, 0)} km, sans compter les bouchons${kind === "pr" && !back ? "\n🅿️ Parc relais gratuit, ouvert jour et nuit" : ""}${walk ? `\n🚶 À pied : ${walk} min` : ""}`, park: !back && kind !== "pr" ? { pos: P } : null });
+  const parkStep = t0 => ({ k: "wait", emo: "🅿️", t0: new Date(t0), t1: new Date(t0 + park), mins: LG.park, color: "#c9a227", title: `Se garer · ${LG.park} min`, sub: "Marge que je prévois pour toi" });
+  const endStep = (t, n) => ({ k: "end", emo: "📍", t0: new Date(t), t1: new Date(t), mins: 0, color: "#d32f2f", title: "Arrivée", sub: n });
+  const mk = legs => {
+    const c = lgCost(kind, legs, car, fuel, day), rides = legs.filter(lgRide); let start, end, steps;
+    if (!legs.length) { start = arr ? +when - car.ms - park : +when; end = start + car.ms + park; steps = [carStep(start), ...(park ? [parkStep(start + car.ms)] : []), endStep(end, back ? home.name : D.name)]; }
+    else {
+      const a = lgT(legs[0].startTime), b = lgT(legs.at(-1).endTime), mid = stepsFromIt({ legs, endTime: b }, back ? pn : D.name);
+      if (back) { start = a; end = b + car.ms; steps = [...mid.slice(0, -1), carStep(b), endStep(end, home.name)]; }
+      else { start = a - park - car.ms; end = b; steps = [carStep(start), parkStep(start + car.ms), ...mid]; }
+    }
+    const warns = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(`${isRail(l.mode) ? rideFull(l) : l.routeShortName || ""} : ${x.headerText || "perturbation signalée"}`)); });
+    return { kind, legs, rides, start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], off: legs.some(l => l.cancelled),
+      plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(x => x.pts).map(x => ({ pts: x.pts, color: MAP_COL(x.l.mode), walk: x.l.mode === "WALK", from: x.l.from && x.l.from.name })); const cs = { pts: car.pts, color: "#f26b1d", walk: false, from: back ? pn : home.name }; const all = back ? [...sg, cs] : [cs, ...sg]; all.startName = back ? D.name : home.name; all.endName = back ? home.name : D.name; return all; } };
+  };
+  if (kind === "car") return [mk([])];
+  const t = arr ? (back ? +when - car.ms : +when) : (back ? +when : +when + car.ms + park);
+  const seen = new Set();
+  return (await lgRides(kind, D.pos, back, t, arr)).map(mk)
+    .filter(o => (arr ? +o.end <= +when + 60000 : +o.start >= +when - 90000) && +o.start < dayEnd && +o.start >= q.dayStart && !seen.has(+o.start + "-" + +o.end) && seen.add(+o.start + "-" + +o.end))
+    .sort((a, b) => a.off - b.off || (arr ? b.start - a.start || a.end - b.end : a.end - b.end || b.start - a.start));
+}
+/* dernier retour possible le même jour, pour ne jamais rester coincée à Lyon */
+async function lgLast(kind, q) {
+  const lim = q.dayStart + 26.5 * 36e5;
+  if (kind === "bus") { const l = await lgBus(LG_GDL, PL.tar.pos, lim, true, 2), t = l.map(x => lgT(x[0].startTime)).filter(x => x >= q.dayStart); return t.length ? { t: Math.max(...t), at: "Gorge de Loup" } : null; }
+  const l = (await lgRides(kind, q.D.pos, true, lim, true)).filter(x => !x.some(y => y.cancelled) && lgT(x[0].startTime) >= q.dayStart);
+  return l.length ? { t: Math.max(...l.map(x => lgT(x[0].startTime))), at: q.D.name } : null;
+}
+/* --- écran --- */
+const lgDay = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const lgTime = g => g.t[g.dir] || (g.dir ? (g.day === 0 && new Date().getHours() >= 17 ? "" : "17:00") : g.day === 0 ? "" : "08:00"); // "" = maintenant
+const lgName = o => { const r = o.rides, x = r.filter(l => !(isRail(l.mode) || (o.kind === "bus" && rn(l) === "216"))).map(l => /SUBWAY|METRO/.test(l.mode) ? "métro " + l.routeShortName : /TRAM/.test(l.mode) ? "tram " + String(l.routeShortName).replace(/^T(?=\d)/, "T") : /FUNI/.test(l.mode) ? "funiculaire" : "bus " + l.routeShortName);
+  const tr = r.filter(l => isRail(l.mode)).map(rideFull);
+  return o.kind === "car" ? "🚗 Voiture" : o.kind === "pr" ? "🚗 Parc relais + " + x.join(" + ") : o.kind === "ter" ? "🚆 " + [...tr, ...x].join(" + ") : "🚌 Bus 216" + (x.length ? " + " + x.join(" + ") : ""); };
+const lgEur = v => v == null ? "prix ?" : "≈\u00a0" + euro(v);
+function lgOpen(o) {
+  const g = lyG, d = g.D.pos, back = !!g.dir;
+  const to = back ? lgHome().pos : o.kind === "car" ? d : o.kind === "pr" ? PL.prl.pos : PL.tar.pos;
+  openTripPage({ steps: o.steps, start: o.start, end: o.end, dur: o.min * 60, warns: o.warns, plan: o.plan,
+    extra: [el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: `💶 ${o.cost.eur == null ? "Total inconnu" : "Total : " + lgEur(o.cost.eur)}` }), ...o.cost.lines.map(([t, v]) => el("div", { text: t + (v == null ? "" : " = " + euro(v)) })), o.kind === "car" && !back ? el("div", { text: "🅿️ Stationnement à Lyon non compris" }) : null)],
+    acts: [[`https://waze.com/ul?ll=${lgLL(to)}&navigate=yes`, back ? "🚙 Waze jusqu'à la maison" : o.kind === "car" ? "🚙 Y aller avec Waze" : "🚙 Waze jusqu'au parking"], ...(o.kind === "ter" ? [["https://www.sncf-connect.com/", "🎟️ Billet SNCF Connect"]] : [])] });
+}
+function lgCard(kind, r, tags) {
+  const [, name, col] = LG_MODES.find(m => m[0] === kind), g = lyG;
+  if (!r) return el("div", { class: "lg-card off", style: "--mc:" + col }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: "⏳ Je cherche…" }));
+  if (r.err) return el("div", { class: "lg-card", style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => lgRun() }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: "😕 Le calcul ne répond pas pour l'instant. Touche pour réessayer." }));
+  const o = r.list[0];
+  if (!o) return el("div", { class: "lg-card off", style: "--mc:" + col }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: `Aucun départ trouvé ${lgTime(g) ? (g.arr ? "pour arriver à " : "après ") + timeLabel(lgTime(g)) : "d'ici ce soir"}.` }), lgBack(kind));
+  const move = o.steps.filter(x => x.k !== "end"), tot = move.reduce((a, x) => a + Math.max(x.mins, 3), 0);
+  return el("div", { class: "lg-card" + (tags.includes("fast") ? " first" : ""), style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => lgOpen(o), onkeydown: e => { if (e.key === "Enter") lgOpen(o); } },
+    tags.length ? el("div", { class: "lg-tags" }, tags.includes("fast") ? el("span", { class: "lg-tag", text: "⭐ Le plus rapide" }) : null, tags.includes("cheap") ? el("span", { class: "lg-tag coin", text: "🪙 Le moins cher" }) : null) : null,
+    el("div", { class: "lg-name", text: lgName(o) }),
+    el("div", { class: "lg-line" }, el("span", { class: "h", text: `${hm(o.start)} → ${hm(o.end)}` }), el("span", { class: "d", text: o.min < 60 ? o.min + "\u00a0min" : durFr(o.min) }), el("span", { class: "p", text: lgEur(o.cost.eur) })),
+    el("div", { class: "rc-chain" }, ...move.map(x => el("div", { class: "rc-seg" + (x.k === "wait" ? " wait" : ""), style: `flex:${Math.max(x.mins, 3) / tot * 100};background:${x.color}` }, el("span", { text: x.emo }), x.k === "move" ? el("b", { text: x.badge.replace("Train ", "") }) : x.k !== "wait" ? el("b", { text: x.mins >= 60 ? durFr(x.mins) : x.mins + (x.mins >= 10 ? "\u00a0min" : "") }) : null))),
+    kind === "car" && !g.dir ? el("div", { class: "small muted", text: "Sans les bouchons, stationnement à Lyon non compris" }) : null,
+    ...o.warns.slice(0, 2).map(w => el("div", { class: "warn", text: "⚠️ " + w })),
+    lgBack(kind, o),
+    r.list.length > 1 ? el("div", { class: "lg-more" }, el("span", { class: "muted", text: g.arr ? "Plus tôt :" : "Ensuite :" }), ...r.list.slice(1, 4).map(x => el("button", { class: "btn", type: "button", text: `${hm(x.start)} → ${hm(x.end)}`, onclick: e => { e.stopPropagation(); lgOpen(x); } }))) : null);
+}
+function lgBack(kind, o) {
+  const g = lyG; if (g.dir || kind === "car" || !g.last[kind]) return null;
+  const n = { bus: "la 216", ter: "le train TER", pr: "le bus" }, L = g.last[kind], ok = x => x && x.v && (!o || x.v.t > +o.end + 600000);
+  if (L.err) return el("div", { class: "lg-back", text: "↩️ Dernier retour : je n'ai pas pu vérifier" });
+  if (ok(L)) return el("div", { class: "lg-back", text: `↩️ Dernier retour : ${hm(new Date(L.v.t))}${kind === "bus" ? " à Gorge de Loup" : ""}` });
+  const alt = kind === "bus" ? "ter" : kind === "ter" ? "bus" : "";
+  return el("div", { class: "lg-back bad", text: `⚠️ Pas de retour avec ${n[kind]} ce jour-là` + (alt && ok(g.last[alt]) ? ` : prends ${n[alt]} (dernier à ${hm(new Date(g.last[alt].v.t))}${alt === "bus" ? " à Gorge de Loup" : ""})` : "") });
+}
+function lgPaint() {
+  const g = lyG, box = $("#lg-res"); if (!box || !g) return;
+  const done = LG_MODES.every(m => g.res[m[0]]), W = +g.when, ok = LG_MODES.map(m => g.res[m[0]]?.list?.[0]).filter(o => o && !o.off);
+  // le plus rapide : parmi ceux qui partent (ou arrivent) à moins d'une heure de l'heure voulue
+  const near = ok.filter(o => (g.arr ? W - o.end : o.start - W) < 36e5), fast = done && (near.length ? near : ok).reduce((a, b) => !a || b.min < a.min ? b : a, null), priced = ok.filter(o => o.cost.eur != null), cheap = done && priced.reduce((a, b) => !a || b.cost.eur < a.cost.eur ? b : a, null);
+  const rank = k => { const o = g.res[k]?.list?.[0]; return !o ? 1e9 : o === fast ? -1 : o.off ? 1e8 : o.min + (near.includes(o) ? 0 : 1e4); };
+  const order = LG_MODES.map(m => m[0]); if (done) order.sort((a, b) => rank(a) - rank(b));
+  box.replaceChildren(...order.map(k => { const o = g.res[k]?.list?.[0]; return lgCard(k, g.res[k], done && o ? [o === fast && "fast", o === cheap && "cheap"].filter(Boolean) : []); }));
+}
+function lgRun() {
+  const g = lyG, id = g.id = {}, t = lgTime(g), d0 = lgDay(g.day), when = new Date(d0); if (t) when.setHours(+t.slice(0, 2), +t.slice(3, 5)); else when.setTime(Date.now());
+  g.when = when; g.res = {}; g.last = {};
+  const q = { D: g.D, home: lgHome(), back: !!g.dir, when, arr: g.arr && !!t, dayStart: +d0, dayEnd: +d0 + 27 * 36e5 };
+  lgPaint();
+  for (const [k] of LG_MODES) lgMode(k, q).then(list => ({ list }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.res[k] = r; lgPaint(); });
+  if (!g.dir) for (const k of ["pr", "ter", "bus"]) lgLast(k, q).then(v => ({ v }), () => ({ err: true })).then(r => { if (lyG !== g || g.id !== id) return; g.last[k] = r; lgPaint(); });
+}
+function lgClose() { $("#lg-page")?.remove(); lyG = null; if (!document.querySelector(".sheet, #trip-page")) document.body.style.overflow = ""; }
+function lgHead() {
+  const g = lyG, page = $("#lg-page"), set = f => () => { f(); lgHead(); lgRun(); }, home = lgHome(), t = lgTime(g), d = lgDay(g.day);
+  const time = el("input", { type: "time", "aria-label": "Heure", value: t, "data-empty": "Maintenant" }); time.addEventListener("change", set(() => { g.t[g.dir] = time.value; }));
+  const seg = (cls, items) => el("div", { class: "seg " + cls, role: "group" }, ...items.map(([l, on, f]) => el("button", { class: "btn", type: "button", "aria-pressed": String(on), text: l, onclick: set(f) })));
+  const top = el("div", { id: "lg-top" },
+    seg("lg-dir", [["➡️ Aller", !g.dir, () => { g.dir = 0; }], ["⬅️ Retour", !!g.dir, () => { g.dir = 1; }]]),
+    el("div", { class: "tabs", role: "group", "aria-label": "Jour" }, ...["Aujourd'hui", "Demain", "Après-demain"].map((l, n) => el("button", { class: "btn", type: "button", "aria-pressed": String(g.day === n), text: l, onclick: set(() => { g.day = n; }) }))),
+    el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "📅" }), lyDateInput(d, n => { g.day = n; lgHead(); lgRun(); })),
+    el("div", { class: "lg-when" }, seg("", [["Partir à", !g.arr, () => { g.arr = false; }], ["Arriver à", g.arr, () => { g.arr = true; if (!lgTime(g)) { const x = new Date(Date.now() + 2 * 36e5); g.t[g.dir] = pad(x.getHours()) + ":00"; } }]]), time));
+  $("#lg-top").replaceWith(top);
+  page.querySelector(".tp-title").replaceChildren(el("b", { text: g.D.name }), el("small", { text: g.dir ? `${g.D.name} → ${home.name}` : `Départ : ${home.name}` }));
+}
+function lyGo(id) {
+  const d = lyDests().find(x => x[0] === id); if (!d) return; lgClose();
+  lyG = { D: { name: d[2], pos: d[3] }, dir: 0, day: 0, arr: false, t: ["", ""], res: {}, last: {} };
+  const strike = el("div", { class: "lg-info", text: "⏳ Je vérifie les grèves…" });
+  const page = el("div", { id: "lg-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Trajet vers " + d[2], "data-sec": "lyon" },
+    el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: lgClose }), el("div", { class: "tp-title" })),
+    el("div", { id: "lg-top" }), strike,
+    lgHome().ok ? null : el("p", { class: "small", text: "🏠 Je pars du centre de Tarare : ajoute « Maison » dans tes lieux préférés pour partir de chez toi." }),
+    el("div", { id: "lg-res" }),
+    el("details", { style: "margin-top:12px" }, el("summary", { class: "small", text: "💶 Comment je calcule" }), el("div", { class: "small" },
+      ...["Horaires : données officielles TCL et SNCF, lues en direct. Une grève annoncée peut les changer : revérifie la veille.",
+        "Voiture : temps de route sans les bouchons, avec 5 min pour te garer.",
+        `C-HR : ${num2(LG.conso, 1)} L aux 100 km (tu m'as dit 5 à 6), au prix moyen officiel du SP95 autour de Tarare. Péage : 1,80 €.`,
+        "TCL : ticket à 2,10 € dans Lyon et à Porte de Lyon, 3,70 € toutes zones avec la 216 (guide TCL 2026).",
+        "TER : 12,80 € plein tarif relevé sur le site SNCF, +3 % en 2027, moins 30 % avec ta carte famille nombreuse. C'est une estimation : le prix exact est sur SNCF Connect."].map(x => el("p", { text: x })))),
+    el("div", { class: "grid2", style: "margin:12px 0 24px" }, el("a", { class: "btn", href: "https://www.tcl.fr/perturbations-et-travaux", target: "_blank", rel: "noopener", text: "⚠️ Perturbations TCL" }), el("a", { class: "btn", href: "https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic", target: "_blank", rel: "noopener", text: "🚆 Info trafic TER" })));
+  document.body.append(page); document.body.style.overflow = "hidden"; lgHead(); lgRun();
+  lgStrike().then(l => { strike.classList.toggle("bad", !!l.length); strike.replaceChildren(...(l.length ? [el("b", { text: "⚠️ Grève : à vérifier avant de partir" }), ...l.map(i => el("a", { href: i.link, target: "_blank", rel: "noopener", text: `${new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${i.title}` }))] : ["✅ Aucune grève TCL ou SNCF repérée dans la presse ces 7 derniers jours"])); },
+    () => { strike.textContent = "😕 Je n'ai pas pu vérifier les grèves. Regarde les liens en bas de page."; });
+}
+
 
 
 /* ---------- mes applis + autour de moi ---------- */
@@ -3083,7 +3239,7 @@ async function refreshMove(force) {
   if (!force && moveAt && Date.now() - moveAt < 300000 && (!me || (movePos && distKm(me, movePos) < 1))) return;
   movePos = me; moveAt = Date.now();
   if (me) { const tar = distKm(me, PL.tar.pos), lyon = distKm(me, PL.gdl.pos); if (Math.min(tar, lyon) < 25) lyPrimaryDir = lyon < tar ? 1 : 0; }
-  loadFuel(); loadStops(); loadDepartures(); lyDay = 0; loadLyon(true); loadTarare(true);
+  loadFuel(); loadStops(); loadDepartures(); loadTarare(true);
   if (me) { renderAround(me); $("#around-msg").textContent = "📍 Les boutons montrent ce qui est près de toi."; alertsHere(true); }
 }
 /* ---------- voyage ---------- */
@@ -3532,7 +3688,7 @@ async function findTrains() {
     const chain = moving.map(l => LEG_EMO(l.mode)).filter((e, i, a) => e !== a[i - 1]).join(" ➜ ");
     const cat = modes.includes("CAR") ? "car" : modes.some(isRail) ? "rail" : "bus";
     const warns = [];
-    it.legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideName(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 2).forEach(a => warns.push(a.headerText || a.descriptionText || "Perturbation sur la ligne")); });
+    it.legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideFull(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 2).forEach(a => warns.push(a.headerText || a.descriptionText || "Perturbation sur la ligne")); });
     const legs = it.legs.filter(l => l.mode !== "WALK" || l.duration > 300).map(l => el("span", { class: "leg" }, LEG_EMO(l.mode) + " " +
       (l.mode === "WALK" ? Math.round(l.duration / 60) + " min" : l.mode === "CAR" ? "voiture " + fmtDur(l.duration) : rideTag(l) + " " + hm(new Date(l.startTime)))));
     const ag = moving.map(l => l.agencyName || "").join(" ");
@@ -3627,7 +3783,7 @@ async function loadDepartures() {
         const late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, day = dayWord(d);
         return el("div", { class: "route", style: `--mc:${off ? "#d33" : "#0e7fc0"};padding:8px 12px;margin-top:6px` },
           el("div", { class: "top" }, el("span", { class: "hours", text: (day ? day + " " : "") + hm(d) }),
-            el("span", { style: "font-weight:700", text: `🚆 ${rideName(t)}` }),
+            el("span", { style: "font-weight:700", text: `🚆 ${rideFull(t)}` }),
             (dest => dest ? el("span", { class: "muted", text: "➜ " + dest }) : null)(t.headsign || t.tripTo?.name || t.routeLongName || ""),
             p.track ? el("span", { class: "leg", text: "voie " + p.track }) : null,
             off ? el("span", { class: "pill warn", text: "❌ supprimé" }) : late >= 2 ? el("span", { class: "pill soon", text: `⏱️ +${late} min` }) : t.realTime ? el("span", { class: "pill", text: "✅ à l'heure" }) : null));
@@ -3681,14 +3837,16 @@ function drawPlan(segs) {
 /* Code couleur unique (CéHa, 12/12) : ROSE = bus de Tarare, ROUGE = TCL (bus, métro, tram), BLEU = SNCF / TER. Un petit point donne la couleur de la ligne (couleurs de la source, sinon métro B bleu, D vert). */
 const NET = { tarare: "#e0508f", tcl: "#e30613", sncf: "#0e7fc0" };
 const legStops = l => [l.from?.name, l.to?.name, l.headsign, ...(l.intermediateStops || []).map(x => x.name)].filter(Boolean).join(" ");
-const netOf = l => /WALK/.test(l.mode) ? "" : /CAR/.test(l.mode) ? "" : isRail(l.mode) ? "sncf" : (/SUBWAY|METRO|TRAM/.test(l.mode) || /tcl|sytral/i.test(l.agencyName || "") || /^(110|89)(\s?E(X|xp)?)?$/i.test(String(l.routeShortName || "").trim())) ? "tcl" : /tarare/i.test(legStops(l)) || String(l.routeShortName) === "216" ? "tarare" : "";
+const netOf = l => /WALK/.test(l.mode) ? "" : /CAR/.test(l.mode) ? "" : isRail(l.mode) ? "sncf" : String(l.routeShortName) === "216" ? "tarare" : (/SUBWAY|METRO|TRAM/.test(l.mode) || /tcl|sytral/i.test(l.agencyName || "") || /^(110|89)(\s?E(X|xp)?)?$/i.test(String(l.routeShortName || "").trim())) ? "tcl" : /tarare/i.test(legStops(l)) || String(l.routeShortName) === "216" ? "tarare" : "";
 const lineDot = l => { if (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) return "#" + l.routeColor; if (/SUBWAY|METRO/.test(l.mode)) { const n = String(l.routeShortName || "").trim().toUpperCase(); return n === "B" ? "#0072bc" : n === "D" ? "#00a650" : ""; } return ""; };
 const stepColor = l => NET[netOf(l)] || MAP_COL(l.mode);
 const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram" : isRail(m) ? "Train" : /COACH/.test(m) ? "Car" : "Bus";
-/* CéHa, 29/12 : un TER s'appelle « Train TER » partout (jamais « Train » tout court ni un numéro seul) */
+/* CéHa, 29/12 : le type ET le numéro du train partout (« Train TER 886607 »), pour ne jamais se demander si c'est un TGV */
+const trainNo = l => (/\d{3,}/.exec(l.tripShortName || "") || /\d{3,}/.exec(l.routeShortName || "") || [""])[0].replace(/^8(?=\d{5}$)/, "");
 const isTER = l => isRail(l.mode) && (/\bTER\b/i.test([l.routeShortName, l.displayName, l.routeLongName, l.agencyName].join(" ")) || (+l.routeType === 106 && /sncf/i.test(l.agencyName || "")));
 const rideName = l => { if (isTER(l)) return "Train TER"; if (!isRail(l.mode)) return modeWord(l.mode); const k = String(l.routeShortName || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
-const rideTag = l => isRail(l.mode) ? rideName(l) : String(l.routeShortName || l.agencyName || modeWord(l.mode)).trim();
+const rideFull = l => rideName(l) + (isRail(l.mode) && trainNo(l) ? "\u00a0" + trainNo(l) : "");
+const rideTag = l => isRail(l.mode) ? rideFull(l) : String(l.routeShortName || l.agencyName || modeWord(l.mode)).trim();
 const badName = n => !n || /^(?:start|end|origin|destination|place|départ|arrivée)$/i.test(String(n).trim());
 function stepsFromIt(it, B) {
   const L = (it.legs || []).filter(l => l.mode !== "WALK" || l.duration >= 60), out = [];
@@ -3704,8 +3862,8 @@ function stepsFromIt(it, B) {
         park: toTransit && l.to && l.to.lat != null ? { pos: [l.to.lat, l.to.lon], station: st, spos: nb.from && nb.from.lat != null ? [nb.from.lat, nb.from.lon] : null } : null });
     } else {
       const line = String(l.routeShortName || l.tripShortName || "").trim(), n = (l.intermediateStops || []).length + 1, col = stepColor(l);
-      out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, dot: lineDot(l), badge: isRail(l.mode) ? rideName(l) : line || modeWord(l.mode), title: `${rideName(l)}${hd(l) ? " vers " + hd(l) : ""}`,
-        sub: `${isRail(l.mode) && /\d{3,}/.test(l.tripShortName || line) ? "Train n°\u00a0" + /\d{3,}/.exec(l.tripShortName || line)[0] + "\n" : ""}Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""} à ${hm(t0)}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"} à ${hm(t1)}${l.to?.track ? " · voie " + l.to.track : ""}`, from: l.from?.name, to: l.to?.name });
+      out.push({ k: "move", emo: LEG_EMO(l.mode), t0, t1, mins, color: col, dot: lineDot(l), badge: isRail(l.mode) ? rideFull(l) : line || modeWord(l.mode), title: `${rideFull(l)}${hd(l) ? " vers " + hd(l) : ""}`,
+        sub: `Monte à ${l.from?.name || "?"}${l.from?.track ? " · voie " + l.from.track : ""} à ${hm(t0)}\n${n} arrêt${n > 1 ? "s" : ""} · ${mins} min\nDescends à ${l.to?.name || "?"} à ${hm(t1)}${l.to?.track ? " · voie " + l.to.track : ""}`, from: l.from?.name, to: l.to?.name });
     }
     const nx = L[i + 1];
     if (nx && nx.mode !== "WALK" && nx.mode !== "CAR") { const w = Math.round((new Date(nx.startTime) - t1) / 60000); if (w >= 3) out.push({ k: "wait", emo: "⏱️", t0: t1, t1: new Date(nx.startTime), mins: w, color: "#c9a227", title: `Attente · ${durFr(w)}`, sub: `À ${(!badName(l.to?.name) ? l.to.name : nx.from?.name) || "l'arrêt"}` }); }
@@ -3730,7 +3888,7 @@ async function parkingNear(pos) {
   return parkCache[key] = { park: P, streets: [...streets].slice(0, 6) };
 }
 let tripTick = null;
-function closeTripPage() { clearInterval(tripTick); const o = $("#trip-page"); if (o) o.remove(); document.body.style.overflow = ""; }
+function closeTripPage() { clearInterval(tripTick); const o = $("#trip-page"); if (o) o.remove(); if (!document.querySelector(".sheet")) document.body.style.overflow = ""; }
 function openTripPage(c) {
   closeTripPage();
   const steps = c.steps || [], first = steps[0]?.t0 || c.start, last = steps[steps.length - 1]?.t1 || c.end;
@@ -3744,7 +3902,7 @@ function openTripPage(c) {
   const planBox = el("div", { class: "plan" });
   const page = el("div", { id: "trip-page", role: "dialog" },
     el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: closeTripPage }), el("div", { class: "tp-title" }, el("b", { text: `${hm(c.start)} → ${hm(c.end)}` }), el("small", { text: lyDayLabel(new Date(c.start)) + " · " + fmtDur(c.dur) }))),
-    bar, ...warns, list,
+    bar, ...warns, list, ...(c.extra || []),
     c.plan ? el("button", { class: "btn", type: "button", style: "margin:10px 0", text: "🗺️ Voir le plan", onclick: e => { if (!planBox.firstChild) planBox.replaceChildren(drawPlan(typeof c.plan === "function" ? c.plan() : c.plan)); e.target.hidden = true; } }) : null, planBox,
     c.cost != null ? el("p", { class: "small muted", text: "💶 Prix estimé par l'appli (pas un tarif officiel). Les tarifs exacts se lisent sur le site de la compagnie." }) : null,
     (c.acts || []).length ? el("div", { class: "acts", style: "margin:10px 0 30px" }, ...c.acts.map(([href, t]) => el("a", { class: "btn", href, target: "_blank", rel: "noopener", text: t }))) : null);
@@ -3752,7 +3910,7 @@ function openTripPage(c) {
   const rows = [...list.children];
   steps.forEach((st, k) => { if (!st.park) return; const box = rows[k].querySelector(".tp-box"), note = el("small", { text: "🅿️ Je cherche où te garer…" }); box.append(note);
     parkingNear(st.park.pos).then(r => { const lines = [];
-      if (r.park.length) { lines.push("🅿️ Parkings près de la station :"); r.park.forEach(p => lines.push(`• ${p.nm} (${Math.round(p.km * 1000)} m${p.fee ? ", " + p.fee : ""})`)); }
+      if (r.park.length) { lines.push("🅿️ Parkings tout près :"); r.park.forEach(p => lines.push(`• ${p.nm} (${Math.round(p.km * 1000)} m${p.fee ? ", " + p.fee : ""})`)); }
       if (r.streets.length) lines.push("🛣️ Rues autour : " + r.streets.join(", "));
       if (!lines.length) lines.push("🅿️ Je ne trouve pas de stationnement précis : le stationnement n'est pas garanti.");
       else lines.push("ℹ️ Données OpenStreetMap : places non garanties");
@@ -3818,7 +3976,7 @@ async function findTrip() {
         el("span", { class: "leg" }, LEG_EMO(l.mode) + " " + (l.mode === "WALK" ? Math.round(l.duration / 60) + " min" : rideTag(l) + (l.from?.departure || l.startTime ? " " + hm(new Date(l.startTime)) : ""))));
       const warns = [];
       it.legs.forEach(l => {
-        if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideName(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`);
+        if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideFull(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`);
         (l.alerts || []).slice(0, 2).forEach(a => warns.push(a.headerText || a.descriptionText || "Perturbation sur la ligne"));
       });
       const first = it.legs.find(l => l.mode !== "WALK");
@@ -6615,8 +6773,8 @@ function runTalk(raw) {
   // 😬 j'ai raté mon train / bus : le prochain départ, tout de suite
   if (/rat[ée]|manqu[ée]|loup[ée]|\bprochain(?:e)? (?:train|ter|bus|car|express|navette|d[ée]part)/.test(low) && !/arriv/.test(low)) {
     const mode = /express|110|89/.test(low) ? "exp" : /train|ter\b|sncf/.test(low) ? "ter" : /216|car\b|bus|navette/.test(low) ? "bus" : lyMode;
-    closeTalk(); show("move"); lyMode = mode; lyDay = 0;
-    setTimeout(() => { loadLyon(true); $('[data-sec="lyon"]')?.scrollIntoView({ block: "start" }); }, 300);
+    closeTalk(); show("move", "lyon");
+    setTimeout(() => lyPick(lyPrimaryDir, () => { lyMode = mode; lyDay = 0; }), 300);
     return;
   }
   // ⭐ lieux préférés à la voix
