@@ -3001,9 +3001,16 @@ function lgOnce(key, ms, fn) {
   const p = fn(); lgMem.set(key, { at: Date.now(), p }); p.catch(() => lgMem.delete(key)); return p;
 }
 const lgLL = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
+/* pas plus de 3 demandes à la fois, et deux nouveaux essais : le service refuse les rafales */
+let lgBusy = 0; const lgWait = [];
+async function lgFetch(u) {
+  if (lgBusy >= 3) await new Promise(ok => lgWait.push(ok)); else lgBusy++;
+  try { for (let i = 0; ; i++) try { return await getJSON(u, 20000); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 900 * (i + 1))); } }
+  finally { const n = lgWait.shift(); if (n) n(); else lgBusy--; }
+}
 const lgPlan = (a, b, when, arr, n, more = "") => {
   const u = `https://api.transitous.org/api/v1/plan?fromPlace=${lgLL(a)}&toPlace=${lgLL(b)}&time=${new Date(Math.floor(+when / 60000) * 60000).toISOString()}${arr ? "&arriveBy=true" : ""}&numItineraries=${n}${more}`;
-  return lgOnce(u, 60000, () => getJSON(u, 20000));
+  return lgOnce(u, 60000, () => lgFetch(u));
 };
 const lgCar = (a, b) => lgOnce("car" + lgLL(a) + lgLL(b), 36e5, async () => {
   const r = (await getJSON(`https://router.project-osrm.org/route/v1/driving/${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=full&geometries=geojson&steps=true`, 15000)).routes[0];
@@ -3025,6 +3032,9 @@ const lgStrike = () => lgOnce("greve", 15 * 60000, async () => {
     .map(i => ({ ...i, title: splitSource(i).title, src: splitSource(i).src }))
     .filter(i => i.title && STRIKE_RE.test(i.title) && /\btcl\b|sncf|\bter\b|cheminot|sytral|m[ée]tro|transports|trains?\b/i.test(i.title) && !/ratp|[îi]le-de-france|parisien|\bparis\b|marseille|toulouse|bordeaux|nantes|lille|nice|strasbourg/i.test(i.title) && !seen.has(i.title) && seen.add(i.title)).slice(0, 3);
 });
+/* alertes officielles d'une ligne, seulement celles qui concernent l'heure du trajet */
+const lgAlerts = l => (l.alerts || []).filter(a => { const P = a.impactPeriod || []; return !P.length || P.some(p => (!p.start || +new Date(p.start) <= +new Date(l.endTime)) && (!p.end || +new Date(p.end) >= +new Date(l.startTime))); });
+const lgLine = l => isRail(l.mode) ? rideFull(l) : /SUBWAY|METRO/.test(l.mode) ? "Métro " + l.routeShortName : /TRAM/.test(l.mode) ? "Tram " + l.routeShortName : /FUNI/.test(l.mode) ? "Funiculaire" : "Bus " + (l.routeShortName || "");
 /* --- calcul d'un mode --- */
 const lgT = x => +new Date(x), lgRide = l => l.mode !== "WALK" && l.mode !== "CAR";
 const lgTrim = legs => { const a = legs.findIndex(lgRide); let b = legs.length; while (b && !lgRide(legs[b - 1])) b--; return a < 0 ? [] : legs.slice(a, b); };
@@ -3049,7 +3059,7 @@ async function lgRides(kind, D, back, when, arr) {
       if (list.length && !out.some(Boolean)) throw new Error("lien");
       return out.filter(Boolean);
     }
-    const t0 = arr ? when : (await lgLink(D, LG_GDL, when, false)).at(-1)?.endTime || when;
+    const t0 = arr ? +when : lgT((await lgLink(D, LG_GDL, when, false)).at(-1)?.endTime || when);
     list = await lgBus(LG_GDL, PL.tar.pos, t0, arr, 3);
     const out = await Promise.all(list.map(async l => { try { return [...await lgLink(D, LG_GDL, lgT(l[0].startTime) - 180000, true), ...l]; } catch { return null; } }));
     if (list.length && !out.some(Boolean)) throw new Error("lien");
@@ -3086,16 +3096,17 @@ async function lgMode(kind, q) {
       if (back) { start = a; end = b + car.ms; steps = [...mid.slice(0, -1), carStep(b), endStep(end, home.name)]; }
       else { start = a - park - car.ms; end = b; steps = [carStep(start), parkStep(start + car.ms), ...mid]; }
     }
-    const warns = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); (l.alerts || []).slice(0, 1).forEach(x => warns.push(`${isRail(l.mode) ? rideFull(l) : l.routeShortName || ""} : ${x.headerText || "perturbation signalée"}`)); });
-    return { kind, legs, rides, start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], off: legs.some(l => l.cancelled),
+    const warns = [], strikes = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); lgAlerts(l).slice(0, 2).forEach(x => { const n = lgLine(l); warns.push(`${n} : ${x.headerText || "perturbation signalée"}`); if (STRIKE_RE.test((x.headerText || "") + " " + (x.descriptionText || ""))) strikes.push([n, x]); }); });
+    return { kind, legs, rides, start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], strikes, off: legs.some(l => l.cancelled),
       plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(x => x.pts).map(x => ({ pts: x.pts, color: MAP_COL(x.l.mode), walk: x.l.mode === "WALK", from: x.l.from && x.l.from.name })); const cs = { pts: car.pts, color: "#f26b1d", walk: false, from: back ? pn : home.name }; const all = back ? [...sg, cs] : [cs, ...sg]; all.startName = back ? D.name : home.name; all.endName = back ? home.name : D.name; return all; } };
   };
   if (kind === "car") return [mk([])];
   const t = arr ? (back ? +when - car.ms : +when) : (back ? +when : +when + car.ms + park);
-  const seen = new Set();
+  const kept = [];
   return (await lgRides(kind, D.pos, back, t, arr)).map(mk)
-    .filter(o => (arr ? +o.end <= +when + 60000 : +o.start >= +when - 90000) && +o.start < dayEnd && +o.start >= q.dayStart && !seen.has(+o.start + "-" + +o.end) && seen.add(+o.start + "-" + +o.end))
-    .sort((a, b) => a.off - b.off || (arr ? b.start - a.start || a.end - b.end : a.end - b.end || b.start - a.start));
+    .filter(o => (arr ? +o.end <= +when + 60000 : +o.start >= +when - 90000) && +o.start < dayEnd && +o.start >= q.dayStart)
+    .sort((a, b) => a.off - b.off || (arr ? b.start - a.start || a.end - b.end : a.end - b.end || b.start - a.start))
+    .filter(o => !kept.some(k => +k.start === +o.start || +k.end === +o.end) && kept.push(o)); // un même car ou train ne s'affiche qu'une fois
 }
 /* dernier retour possible le même jour, pour ne jamais rester coincée à Lyon */
 async function lgLast(kind, q) {
@@ -3115,7 +3126,7 @@ function lgOpen(o) {
   const g = lyG, d = g.D.pos, back = !!g.dir;
   const to = back ? lgHome().pos : o.kind === "car" ? d : o.kind === "pr" ? PL.prl.pos : PL.tar.pos;
   openTripPage({ steps: o.steps, start: o.start, end: o.end, dur: o.min * 60, warns: o.warns, plan: o.plan,
-    extra: [el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: `💶 ${o.cost.eur == null ? "Total inconnu" : "Total : " + lgEur(o.cost.eur)}` }), ...o.cost.lines.map(([t, v]) => el("div", { text: t + (v == null ? "" : " = " + euro(v)) })), o.kind === "car" && !back ? el("div", { text: "🅿️ Stationnement à Lyon non compris" }) : null)],
+    extra: [...new Map(o.strikes.map(([n, x]) => [n, x])).entries()].filter(([, x]) => x.descriptionText).map(([n, x]) => el("div", { class: "lg-info bad", style: "margin:12px 0" }, el("b", { text: `⚠️ ${n} : ${x.headerText}` }), el("div", { text: String(x.descriptionText).replace(/\\n|\n+/g, " ").slice(0, 400) }))).concat([el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: `💶 ${o.cost.eur == null ? "Total inconnu" : "Total : " + lgEur(o.cost.eur)}` }), ...o.cost.lines.map(([t, v]) => el("div", { text: t + (v == null ? "" : " = " + euro(v)) })), o.kind === "car" && !back ? el("div", { text: "🅿️ Stationnement à Lyon non compris" }) : null)]),
     acts: [[`https://waze.com/ul?ll=${lgLL(to)}&navigate=yes`, back ? "🚙 Waze jusqu'à la maison" : o.kind === "car" ? "🚙 Y aller avec Waze" : "🚙 Waze jusqu'au parking"], ...(o.kind === "ter" ? [["https://www.sncf-connect.com/", "🎟️ Billet SNCF Connect"]] : [])] });
 }
 function lgCard(kind, r, tags) {
@@ -3123,14 +3134,14 @@ function lgCard(kind, r, tags) {
   if (!r) return el("div", { class: "lg-card off", style: "--mc:" + col }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: "⏳ Je cherche…" }));
   if (r.err) return el("div", { class: "lg-card", style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => lgRun() }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: "😕 Le calcul ne répond pas pour l'instant. Touche pour réessayer." }));
   const o = r.list[0];
-  if (!o) return el("div", { class: "lg-card off", style: "--mc:" + col }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: `Aucun départ trouvé ${lgTime(g) ? (g.arr ? "pour arriver à " : "après ") + timeLabel(lgTime(g)) : "d'ici ce soir"}.` }), lgBack(kind));
+  if (!o) return el("div", { class: "lg-card off", style: "--mc:" + col }, el("div", { class: "lg-name", text: name }), el("p", { class: "muted", style: "margin:4px 0 0", text: `Aucun départ trouvé ${lgTime(g) ? (g.arr ? "pour arriver à " : "après ") + timeLabel(lgTime(g)) : "d'ici ce soir"}.` }));
   const move = o.steps.filter(x => x.k !== "end"), tot = move.reduce((a, x) => a + Math.max(x.mins, 3), 0);
   return el("div", { class: "lg-card" + (tags.includes("fast") ? " first" : ""), style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => lgOpen(o), onkeydown: e => { if (e.key === "Enter") lgOpen(o); } },
-    tags.length ? el("div", { class: "lg-tags" }, tags.includes("fast") ? el("span", { class: "lg-tag", text: "⭐ Le plus rapide" }) : null, tags.includes("cheap") ? el("span", { class: "lg-tag coin", text: "🪙 Le moins cher" }) : null) : null,
+    tags.length ? el("div", { class: "lg-tags" }, tags.includes("fast") ? el("span", { class: "lg-tag", text: "⭐ Le plus rapide" }) : null, tags.includes("cheap") ? el("span", { class: "lg-tag coin", text: "🪙 Le moins cher" + (kind === "car" && !g.dir ? ", hors parking" : "") }) : null) : null,
     el("div", { class: "lg-name", text: lgName(o) }),
     el("div", { class: "lg-line" }, el("span", { class: "h", text: `${hm(o.start)} → ${hm(o.end)}` }), el("span", { class: "d", text: o.min < 60 ? o.min + "\u00a0min" : durFr(o.min) }), el("span", { class: "p", text: lgEur(o.cost.eur) })),
     el("div", { class: "rc-chain" }, ...move.map(x => el("div", { class: "rc-seg" + (x.k === "wait" ? " wait" : ""), style: `flex:${Math.max(x.mins, 3) / tot * 100};background:${x.color}` }, el("span", { text: x.emo }), x.k === "move" ? el("b", { text: x.badge.replace("Train ", "") }) : x.k !== "wait" ? el("b", { text: x.mins >= 60 ? durFr(x.mins) : x.mins + (x.mins >= 10 ? "\u00a0min" : "") }) : null))),
-    kind === "car" && !g.dir ? el("div", { class: "small muted", text: "Sans les bouchons, stationnement à Lyon non compris" }) : null,
+    kind === "car" && !g.dir ? el("div", { class: "small muted", text: "Sans les bouchons" }) : null,
     ...o.warns.slice(0, 2).map(w => el("div", { class: "warn", text: "⚠️ " + w })),
     lgBack(kind, o),
     r.list.length > 1 ? el("div", { class: "lg-more" }, el("span", { class: "muted", text: g.arr ? "Plus tôt :" : "Ensuite :" }), ...r.list.slice(1, 4).map(x => el("button", { class: "btn", type: "button", text: `${hm(x.start)} → ${hm(x.end)}`, onclick: e => { e.stopPropagation(); lgOpen(x); } }))) : null);
@@ -3151,6 +3162,18 @@ function lgPaint() {
   const rank = k => { const o = g.res[k]?.list?.[0]; return !o ? 1e9 : o === fast ? -1 : o.off ? 1e8 : o.min + (near.includes(o) ? 0 : 1e4); };
   const order = LG_MODES.map(m => m[0]); if (done) order.sort((a, b) => rank(a) - rank(b));
   box.replaceChildren(...order.map(k => { const o = g.res[k]?.list?.[0]; return lgCard(k, g.res[k], done && o ? [o === fast && "fast", o === cheap && "cheap"].filter(Boolean) : []); }));
+  lgStrikePaint(done);
+}
+/* une seule ligne « grève » : alertes officielles des lignes du trajet, puis la presse */
+function lgStrikePaint(done) {
+  const g = lyG, box = $("#lg-strike"); if (!box) return;
+  const m = new Map(); LG_MODES.forEach(([k]) => (g.res[k]?.list || []).slice(0, 4).forEach(o => o.strikes.forEach(([n, x]) => m.set(n + x.headerText, `${n} : ${x.headerText}`))));
+  const news = Array.isArray(g.news) ? g.news : [], bad = m.size || news.length;
+  box.classList.toggle("bad", !!bad);
+  box.replaceChildren(...(bad ? [el("b", { text: "⚠️ Grève annoncée : horaires à vérifier la veille" }), ...[...m.values()].slice(0, 4).map(t => el("div", { text: t })), ...news.map(i => el("a", { href: i.link, target: "_blank", rel: "noopener", text: `${new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${i.title}` }))]
+    : !done || g.news === undefined ? ["⏳ Je vérifie les grèves…"]
+    : Array.isArray(g.news) ? ["✅ Aucune grève repérée sur ces lignes ni dans la presse de la semaine"]
+    : LG_MODES.some(([k]) => k !== "car" && g.res[k]?.list?.length) ? ["✅ Aucune grève signalée sur ces lignes par le réseau (presse non vérifiée)"] : ["😕 Je n'ai pas pu vérifier les grèves. Regarde les liens en bas de page."]));
 }
 function lgRun() {
   const g = lyG, id = g.id = {}, t = lgTime(g), d0 = lgDay(g.day), when = new Date(d0); if (t) when.setHours(+t.slice(0, 2), +t.slice(3, 5)); else when.setTime(Date.now());
@@ -3176,7 +3199,7 @@ function lgHead() {
 function lyGo(id) {
   const d = lyDests().find(x => x[0] === id); if (!d) return; lgClose();
   lyG = { D: { name: d[2], pos: d[3] }, dir: 0, day: 0, arr: false, t: ["", ""], res: {}, last: {} };
-  const strike = el("div", { class: "lg-info", text: "⏳ Je vérifie les grèves…" });
+  const strike = el("div", { id: "lg-strike", class: "lg-info", text: "⏳ Je vérifie les grèves…" });
   const page = el("div", { id: "lg-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Trajet vers " + d[2], "data-sec": "lyon" },
     el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: lgClose }), el("div", { class: "tp-title" })),
     el("div", { id: "lg-top" }), strike,
@@ -3190,8 +3213,7 @@ function lyGo(id) {
         "TER : 12,80 € plein tarif relevé sur le site SNCF, +3 % en 2027, moins 30 % avec ta carte famille nombreuse. C'est une estimation : le prix exact est sur SNCF Connect."].map(x => el("p", { text: x })))),
     el("div", { class: "grid2", style: "margin:12px 0 24px" }, el("a", { class: "btn", href: "https://www.tcl.fr/perturbations-et-travaux", target: "_blank", rel: "noopener", text: "⚠️ Perturbations TCL" }), el("a", { class: "btn", href: "https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic", target: "_blank", rel: "noopener", text: "🚆 Info trafic TER" })));
   document.body.append(page); document.body.style.overflow = "hidden"; lgHead(); lgRun();
-  lgStrike().then(l => { strike.classList.toggle("bad", !!l.length); strike.replaceChildren(...(l.length ? [el("b", { text: "⚠️ Grève : à vérifier avant de partir" }), ...l.map(i => el("a", { href: i.link, target: "_blank", rel: "noopener", text: `${new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${i.title}` }))] : ["✅ Aucune grève TCL ou SNCF repérée dans la presse ces 7 derniers jours"])); },
-    () => { strike.textContent = "😕 Je n'ai pas pu vérifier les grèves. Regarde les liens en bas de page."; });
+  const g = lyG; lgStrike().catch(() => null).then(l => { g.news = l; if (lyG === g) lgStrikePaint(LG_MODES.every(m => g.res[m[0]])); });
 }
 
 
