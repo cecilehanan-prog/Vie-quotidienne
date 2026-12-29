@@ -616,6 +616,13 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .habits-top .shop-item.off .icon-btn.add { color: var(--sec); font-weight: 700; }
 .habits-top .emo.star { font-size: .95em; }
 #habit-manage { margin-top: 8px; }
+/* Mes lieux préférés (CéHa, 30/12) : le nom en gras se détache, l'adresse reste en normal */
+.fv-list { list-style: none; margin: 4px 0 14px; padding: 0; }
+.fv-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line, rgba(0,0,0,.12)); }
+.fv-list li:first-child { border-top: 0; }
+.fv-ic { flex: none; width: 1.6em; text-align: center; font-size: 1.15rem; }
+.fv-tx { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; line-height: 1.35; overflow-wrap: break-word; } .fv-tx strong { font-size: 1.05rem; font-weight: 800; }
+.fv-list .btn { flex: none; min-width: 44px; min-height: 44px; }
 /* Liste de courses (CéHa, 1/11) : « + » par rubrique, dictée, étoile pour les favoris */
 .shop-item { grid-template-columns: auto 1fr auto auto auto; gap: 4px 6px; }
 .shop-item:not(.shop-edit) .icon-btn { padding: 2px 3px; font-size: .85rem; line-height: 1; opacity: .75; }
@@ -1127,7 +1134,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
       <div class="row" style="align-items:center;gap:12px"><button class="gold-mic" type="button" id="voice-go" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><span>Appuie sur le micro et parle</span></div>
       <div id="fav-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"></div>
       <details id="fav-box" class="small"><summary>⭐ Mes lieux préférés : ajouter ou changer</summary>
-        <div id="fav-list"></div>
+        <ul id="fav-list" class="fv-list" role="list"></ul>
         <form class="inline" id="fav-form"><input type="text" id="fav-name" placeholder="Nom (ex. Maison, Grande Mosquée)" aria-label="Nom du lieu"><input type="text" id="fav-addr" placeholder="Adresse (vide = ce que j'ai écrit dans 🔴)" aria-label="Adresse"><button class="btn" type="submit">⭐ Garder</button></form>
         <div id="fav-sug" style="display:grid;gap:6px;margin:8px 0"></div>
         <p class="small" id="fav-msg" style="font-weight:700" aria-live="polite"></p>
@@ -3637,7 +3644,9 @@ function favPaint() {
   try { paintLyHop(); } catch {}
   const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
   chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: (/^(?:maison|domicile)$/i.test(f.name) ? "🏠 " : "⭐ ") + f.name, onclick: () => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = f.name; findTrains(); $("#tr-to").scrollIntoView({ block: "center" }); } })));
-  list.replaceChildren(...favs.map(f => el("div", { class: "row", style: "align-items:center;gap:8px;margin:4px 0" }, el("span", { style: "flex:1", text: f.name + " · " + (f.label || "") }),
+  // une petite image en guise de point, le nom en gras, l'adresse dessous en normal (CéHa, 30/12)
+  list.replaceChildren(...favs.map(f => el("li", {}, el("span", { class: "fv-ic", "aria-hidden": "true", text: /^(?:maison|domicile)$/i.test(f.name) ? "🏠" : lyIcon(f.name) }),
+    el("span", { class: "fv-tx" }, el("strong", { text: f.name }), f.label && noAccF(f.label) !== noAccF(f.name) ? el("span", { text: f.label.replace(/\b(\d{5}) /g, "$1\u00a0") }) : null),
     el("button", { class: "btn", type: "button", "aria-label": "Modifier", text: "✏️", onclick: () => { favOld = f; $("#fav-name").value = f.name; $("#fav-addr").value = f.label || ""; $("#fav-msg").textContent = "✏️ Change le nom ou l'adresse, puis touche ⭐ Garder."; $("#fav-addr").focus(); } }),
     el("button", { class: "btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { favs = favs.filter(x => x !== f); favSave(); warnBar(`« ${f.name} » est retiré de tes lieux préférés.`, true); } }))));
 }
