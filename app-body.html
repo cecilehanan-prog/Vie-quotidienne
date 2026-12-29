@@ -2832,7 +2832,7 @@ function openLySchedule(dir) {
       el("strong", { style: `font-size:2rem;color:${color}`, text: `${dayWord(depart) ? dayWord(depart) + " " : ""}${hm(depart)}` }),
       el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${lyName(next)}` }),
       el("span", { text: `${next._stop || d.fr} → ${hd(next) || d.tn}` }),
-      next._arr ? el("b", { text: `🕒 ${lyDur(lyDurOf(next))} · arrivée ${hm(next._arr.at)}${m === "ter" && dir === 0 ? " à " + next._arr.name : ""}` }) : null,
+      next._arr ? el("b", { text: `🕒 ${lyDur(lyDurOf(next))} · arrivée ${hm(next._arr.at)}${m === "ter" ? ` (${next._arr.name})` : ""}` }) : null,
       p.track ? el("span", { class: "small", text: `Voie ${p.track}` }) : null));
   } else page.append(el("p", { class: "small muted", text: lyDay === 0 ? "Plus de départ aujourd'hui." : "Aucun départ trouvé ce jour-là." }));
   const list = el("div", { class: "ly-times" });
