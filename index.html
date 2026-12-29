@@ -3667,7 +3667,7 @@ if (!store.get("favSeed2", false)) {
   store.set("favPlaces", favs); store.set("favSeed2", true);
 }
 // une seule image par lieu, la même partout (CéHa, 30/12) : maison, cartable pour le travail, mosquée…
-const lyIcon = n => /^(?:maison|domicile)$/i.test(n.trim()) ? "🏠" : /mosqu/i.test(n) ? "🕌" : /travail|boulot|bureau|cit[ée] scolaire|coll[èe]ge|lyc[ée]e/i.test(n) ? "🎒" : /mus[ée]e/i.test(n) ? "🏛️" : /centre commercial|shopping|galerie|confluence/i.test(n) ? "🛍️" : /gare|perrache|part-dieu/i.test(n) ? "🚉" : /ens|[ée]cole|univ/i.test(n) ? "🎓" : "⭐";
+const lyIcon = n => /^(?:maison|domicile)$/i.test(n.trim()) ? "🏠" : /mosqu/i.test(n) ? "🕌" : /travail|boulot|bureau|cit[ée] scolaire|coll[èe]ge|lyc[ée]e/i.test(n) ? "🎒" : /mus[ée]e/i.test(n) ? "🏛️" : /\bgare\b|perrache|part[ -]?dieu/i.test(n) && !/^centre commercial/i.test(n) ? "🚆" : /centre commercial|shopping|galerie|confluence/i.test(n) ? "🛍️" : /ens|[ée]cole|univ/i.test(n) ? "🎓" : "⭐";
 const lyDests = () => favs.filter(f => f.pos && distKm(f.pos, LYON_C) < 30).map(f => [f.name, lyIcon(f.name), f.name, f.pos]);
 const favSave = () => { store.set("favPlaces", favs); favPaint(); };
 function favFind(q) { const n = favNorm(q); if (!n) return null; const home = HOME_RX.test(n) || HOME_RX.test(noAccF(q)); return favs.find(f => favNorm(f.name) === n) || (n.length > 3 ? favs.find(f => favNorm(f.name).includes(n) || n.includes(favNorm(f.name))) : null) || (home ? favs.find(f => /^(?:maison|domicile)$/.test(favNorm(f.name))) : null) || null; }
