@@ -2294,6 +2294,7 @@ $("#ics-file").addEventListener("change", async ev => {
 });
 /* Google Agenda en direct : le robot « Relais Agenda » dépose les agendas chiffrés (branche agenda) ;
    chaque agenda se déchiffre avec la clé tirée de son propre lien privé, gardé seulement sur tes appareils et ton espace privé. */
+const AGENDA_DIRECT = "https://agenda-mon-quotidien.vercel.app/api/agenda"; // ne garde rien
 const AGENDA_URL = "https://raw.githubusercontent.com/cecilehanan-prog/Vie-quotidienne/agenda/agenda.enc";
 // Ordre et noms voulus par CéHa : Cé Perso, Cé Santé, Job, Gabriel, Jasmin, Maison (puis les fêtes)
 const CALS = [[/perso|cecilehanan/i, "Cé Perso"], [/^c[ée] sant/i, "Cé Santé"], [/aesh|cit[ée] scol/i, "Job AESH"], [/actual|job/i, "Job Actual Médical"],
@@ -2314,12 +2315,13 @@ async function syncAgenda(manual) {
   const links = icsLinks(), st = $("#gsync-state"), msg = $("#gsync-msg");
   if (!links.length) { st.textContent = "à brancher"; return; }
   try {
-    // 1) Netlify : une petite fonction lit les agendas à la demande (sans GitHub). 2) sinon l'ancien robot GitHub.
+    // 1) service direct (compte Vercel de CéHa) : lit Google à la demande. 2) sinon le robot GitHub.
     let pack = null, got = [];
     try {
-      const f = await fetch("/.netlify/functions/agenda", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ links }), cache: "no-store" });
+      const f = await fetch(AGENDA_DIRECT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ links }), cache: "no-store" });
       if (f.ok && /json/.test(f.headers.get("content-type") || "")) { const j = await f.json(); if (j && j.cals) { pack = { u: new Date().toISOString(), a: [], pub: j.pub || [] }; got = j.cals; } }
     } catch (e) { /* pas de fonction ici : on essaie l'ancien robot */ }
+    if (!got.length) pack = null; // rien de lu : on essaie le robot
     if (!pack) {
     const r = await fetch(AGENDA_URL + "?t=" + Date.now(), { cache: "no-store" });
     if (r.status === 404) { st.textContent = "en attente"; msg.textContent = "⏳ Le robot n'a pas encore tourné. Réessaie dans 10 minutes."; return; }
@@ -2697,11 +2699,10 @@ async function loadMyBus() {
 
 /* 06/12 : Mon trajet à Lyon : car 216, bus 110/89 (express et normaux), TER. Aller + retour, toute la journée, en direct (Transitous). */
 const PL = {
-  tar: { n: "Gare de Tarare", pos: [45.8953, 4.4336], q: ["Gare de Tarare", "Tarare"] },
+  tar: { n: "Gare de Tarare", pos: [45.88987, 4.43918], q: ["Tarare Gare"] },
   gdl: { n: "Gorge de Loup", pos: [45.7667, 4.8040], q: ["Gorge de Loup Lyon", "Gorge de Loup"] },
   vai: { n: "Gare de Vaise", pos: [45.7803, 4.8043], q: ["Gare de Vaise-G.Collomb", "Gare de Vaise", "Lyon Vaise"] },
-  dar: { n: "Dardilly / Limonest", q: ["Dardilly Les Maisons Neuves", "Dardilly", "Limonest"] },
-  prl: { n: "Porte de Lyon", nm: /porte de lyon/i, pos: [45.8141, 4.7598], q: ["Parc Relais Porte de Lyon", "Porte de Lyon Dardilly", "Porte de Lyon", "P+R Porte de Lyon", "Dardilly Porte de Lyon"], rad: 1.2, nb: 10 },
+  prl: { n: "Porte de Lyon", nm: /porte de lyon/i, pos: [45.82171, 4.76307], q: ["Porte de Lyon Dardilly"] },
   pd: { n: "Part-Dieu", pos: [45.7605, 4.8590], q: ["Lyon Part-Dieu"] },
   per: { n: "Perrache", pos: [45.7491, 4.8265], q: ["Lyon Perrache"] },
   jm: { n: "Jean Macé", pos: [45.7456, 4.8420], q: ["Lyon Jean Macé"] },
@@ -2716,9 +2717,9 @@ const LYON = {
   bus: { note: "Car 216 : Gare de Tarare ↔ Gorge de Loup, toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.gdl], fr: "Gare de Tarare", tn: "Gorge de Loup", ok: t => !isRail(t.mode) && (rn(t) === "216" || /gorge de loup|lyon/i.test(t.headsign || "")) && !/tarare/i.test(t.headsign || "") },
     { k: "r", from: [PL.gdl], to: [PL.tar], fr: "Gorge de Loup", tn: "Gare de Tarare", ok: t => !isRail(t.mode) && /tarare/i.test(t.headsign || "") }] },
-  exp: { note: "Lignes 89EX et 110EX, puis lignes régulières 89 et 110. Horaires consultés en direct selon les arrêts desservis.", order: ["89E", "110E", "110", "89"], dirs: [
-    { k: "a", from: [PL.dar, PL.prl], to: [PL.vai], fr: "Dardilly / Porte de Lyon", tn: "Gare de Vaise-G.Collomb", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
-    { k: "r", from: [PL.vai], to: [PL.dar, PL.prl], fr: "Gare de Vaise-G.Collomb", tn: "Dardilly / Porte de Lyon", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
+  exp: { note: "Lignes 89EX et 110EX, puis lignes régulières 89 et 110. Porte de Lyon ↔ Gare de Vaise, heures de départ et d’arrivée officielles.", order: ["89E", "110E", "110", "89"], dirs: [
+    { k: "a", from: [PL.prl], to: [PL.vai], fr: "Porte de Lyon", tn: "Gare de Vaise-G.Collomb", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => !TCL_OUT.test(hd(t)) },
+    { k: "r", from: [PL.vai], to: [PL.prl], fr: "Gare de Vaise-G.Collomb", tn: "Porte de Lyon", ok: t => /^(89|110)E?$/.test(rn(t)), hok: t => TCL_OUT.test(hd(t)) }] },
   ter: { note: "TER : toutes les gares de Lyon (le métro fait le reste), toute la journée choisie", dirs: [
     { k: "a", from: [PL.tar], to: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], fr: "Gare de Tarare", tn: "gare de Lyon", tfull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", rail: true, ok: t => true, hok: t => !/roanne|coteau|paray|clermont|vichy|saint-germain/i.test(hd(t)) },
     { k: "r", from: [PL.pd, PL.per, PL.vai, PL.gdl, PL.jm], to: [PL.tar], fr: "gare de Lyon", ffull: "gare de Lyon (Perrache, Part-Dieu, Vaise, Gorge de Loup…)", tn: "Gare de Tarare", rail: true, ok: t => true, hok: t => /roanne|tarare|clermont|vichy|paray|coteau/i.test(hd(t)) }] },
@@ -2734,71 +2735,73 @@ async function lyStops(pl) {
   for (const q of pl.q || []) { try { const g = await getJSON(`https://api.transitous.org/api/v1/geocode?text=${encodeURIComponent(q)}&type=STOP&language=fr`, 12000); (Array.isArray(g) ? g : []).slice(0, pl.nb ? 5 : 3).forEach(add); } catch {} }
   return out;
 }
-/* lit tous les passages de la journée à un arrêt (plusieurs pages) */
-async function lyDay_(stop, day, keep, span = 1) {
-  const end = new Date(+day + span * 864e5); const out = [], seen = new Set(); let from = new Date(Math.max(+day, day.getTime() === lyDate().getTime() && lyDay === 0 ? Date.now() - 120000 : 0));
+/* lit tous les passages de la journée à un arrêt (plusieurs pages). opt.arr : les arrivées ; opt.stops : avec tous les arrêts du trajet */
+async function lyDay_(stop, day, keep, span = 1, opt = {}) {
+  const end = new Date(+day + span * 864e5 + (opt.arr ? 72e5 : 0)); const out = [], seen = new Map(); let from = new Date(Math.max(+day, day.getTime() === lyDate().getTime() && lyDay === 0 ? Date.now() - 120000 : 0));
+  const more = (opt.mode ? "&mode=" + opt.mode : "") + (opt.stops ? "&fetchStops=true" : "") + (opt.arr ? "&arriveBy=true&direction=LATER" : "");
+  const at = t => new Date(opt.arr ? t.place?.scheduledArrival || t.place?.arrival || t.place?.scheduledDeparture : t.place?.scheduledDeparture || t.place?.departure || t.place?.scheduledArrival);
   for (let page = 0; page < 40 && from < end; page++) {
-    const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=120&radius=200&time=${from.toISOString()}`, 15000);
+    const j = await getJSON(`https://api.transitous.org/api/v1/stoptimes?stopId=${encodeURIComponent(stop.id)}&n=120&radius=${opt.rad || 200}&time=${from.toISOString()}${more}`, 15000);
     const all = j.stopTimes || []; if (!all.length) break;
-    all.filter(keep).forEach(t => { const p = t.place || {}, k = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(k)) { seen.add(k); out.push(Object.assign(t, { _stop: stop.name })); } });
-    const last = new Date(Math.max(...all.map(t => new Date(t.place?.scheduledDeparture || t.place?.departure || t.place?.scheduledArrival))));
+    all.filter(keep).forEach(t => { const p = t.place || {}, k = t.tripId || `${p.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; t._stop = stop.name; t._km = opt.pos && p.lat != null ? distKm(opt.pos, [p.lat, p.lon]) : 0;
+      if (!seen.has(k)) { seen.set(k, out.length); out.push(t); } else if (t._km < out[seen.get(k)]._km) out[seen.get(k)] = t; }); // un même bus passe à plusieurs arrêts voisins : on garde le plus près du lieu
+    const last = new Date(Math.max(...all.map(at)));
     if (!(last > from)) break; from = new Date(last.getTime() + 60000);
   }
   return out;
 }
-async function lyScan(pls, day, keep, firstOnly, span) {
-  const rows = []; let pos = null, name = "";
-  for (const pl of pls) {
-    let hit = false;
-    for (const st of await lyStops(pl)) {
-      if (pl.nm && !pl.nm.test(st.name || "")) continue;
-      if (hit && (firstOnly || !pl.pos || !st.lat || distKm(pl.pos, [st.lat, st.lon]) > (pl.rad || 0.35))) continue;
-      try { const r = await lyDay_(st, day, keep, span); if (r.length) { rows.push(...r); name = name || st.name; pos = pos || (st.lat ? [st.lat, st.lon] : null); hit = true; } } catch {}
-    }
+/* premier arrêt du lieu où la ligne passe vraiment */
+async function lyScan(pls, day, keep, span, opt) {
+  const rows = [];
+  for (const pl of pls) for (const st of await lyStops(pl)) {
+    if (pl.nm && !pl.nm.test(st.name || "")) continue;
+    if (pl.pos && st.lat && distKm(pl.pos, [st.lat, st.lon]) > 0.35) continue;
+    const r = await lyDay_(st, day, keep, span, opt); if (r.length) { rows.push(...r); break; }
   }
-  return { rows, name, pos };
+  return rows;
 }
+/* CéHa, 29/12 : JAMAIS de durée devinée. On lit l'heure d'arrivée officielle de CHAQUE bus ou train, arrêt par arrêt,
+   depuis la petite gare (Tarare, Porte de Lyon) : ses départs pour l'aller, ses arrivées pour le retour. */
 async function lyDir(d, day) {
-  const span = 1.125, end = new Date(+day + span * 864e5);
-  const dep = await lyScan(d.from, day, t => (d.rail ? isRail(t.mode) : true) && d.ok(t), false, span);
-  const arrR = await lyScan(d.to, day, t => (d.rail ? isRail(t.mode) : true), false, span);
-  const arr = new Map();
-  arrR.rows.forEach(t => { if (t.tripId) { const a = t.place?.arrival || t.place?.scheduledArrival || t.place?.departure; const cur = arr.get(t.tripId); if (a && (!cur || new Date(a) > cur.at)) arr.set(t.tripId, { at: new Date(a), name: t._stop }); } });
-  const seen = new Set(), rows = [];
-  dep.rows.forEach(t => { const key = t.tripId || `${t.place?.scheduledDeparture}|${t.routeShortName}|${t.headsign}`; if (!seen.has(key)) { seen.add(key); const ar = arr.get(t.tripId); t._arr = ar && ar.at > tOf(t) ? ar : null; if (d.hok && !d.hok(t) && !t._arr) return; rows.push(t); } });
-  rows.sort((x, y) => tOf(x) - tOf(y)); rows.splice(0, rows.length, ...lyDedupe(rows));
-  const groups = {}; rows.forEach(t => { (groups[rn(t) || "?"] = groups[rn(t) || "?"] || []).push(t); });
-  for (const g of Object.values(groups)) {
-    const known = g.filter(t => t._arr).map(t => (t._arr.at - tOf(t)) / 60000).sort((a, b) => a - b);
-    let typ = known.length ? known[Math.floor(known.length / 2)] : 0;
-    if (!typ && dep.pos && arrR.pos) { try { const j = await getJSON(`https://api.transitous.org/api/v1/plan?fromPlace=${dep.pos[0].toFixed(5)},${dep.pos[1].toFixed(5)}&toPlace=${arrR.pos[0].toFixed(5)},${arrR.pos[1].toFixed(5)}&time=${new Date(Math.max(day, Date.now())).toISOString()}`, 15000); const it = (j.itineraries || []).find(i => i.legs?.some(l => l.mode !== "WALK")); if (it) typ = Math.round(it.duration / 60); } catch {} }
-    if (typ) g.forEach(t => { if (!t._arr) { t._dur = Math.round(typ); t._est = true; } });
-  }
-  return { rows: rows.filter(t => tOf(t) >= day && tOf(t) < end), stopName: dep.name };
+  const span = 1.125, end = new Date(+day + span * 864e5), back = d.k === "r", home = (back ? d.to : d.from)[0], far = back ? d.from : d.to;
+  const keep = t => isRail(t.mode) === !!d.rail && d.ok(t), mode = d.rail ? "RAIL" : "BUS,COACH";
+  const at = p => far.some(pl => p.lat != null && distKm(pl.pos, [p.lat, p.lon]) <= 0.35) && p[back ? "pickupType" : "dropoffType"] !== "NOT_ALLOWED";
+  let rows = await lyScan([home], day, keep, span, { mode, rad: 350, pos: home.pos, stops: true, arr: back });
+  if (rows.some(t => t.nextStops || t.previousStops)) rows = rows.filter(t => {
+    const hit = ((back ? t.previousStops : t.nextStops) || []).filter(at), f = hit[0]; if (!f) return false;
+    const h = t.place; t._all = hit.map(p => [p.name, new Date(back ? p.departure || p.scheduledDeparture : p.arrival || p.scheduledArrival)]);
+    if (back) { t.place = f; t._stop = f.name; } else t._stop = home.n;
+    t._arr = { at: new Date(back ? h.arrival || h.scheduledArrival : f.arrival || f.scheduledArrival), name: back ? home.n : f.name };
+    return t._arr.at > tOf(t);
+  });
+  else rows = (await lyScan(d.from, day, keep, span, { mode })).filter(t => !d.hok || d.hok(t)); // secours : départs seuls, sans durée
+  rows.sort((x, y) => tOf(x) - tOf(y));
+  return { rows: lyDedupe(rows).filter(t => tOf(t) >= day && tOf(t) < end && (lyDay !== 0 || tOf(t) > Date.now() - 120000)) };
 }
 const lyDedupe = rows => { const seen = new Set(); return rows.filter(t => { const k = `${rn(t)}|${tOf(t).getTime()}|${noAcc(t.headsign)}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
-const lyDurOf = t => t._arr ? Math.round((t._arr.at - tOf(t)) / 60000) : t._dur || 0;
+const lyDurOf = t => t._arr ? Math.round((t._arr.at - tOf(t)) / 60000) : 0;
 /* grosse carte d'horaire, comme pour Gabriel */
 function lyLeg(t, col, ter) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, dur = lyDurOf(t), mins = Math.round((d - Date.now()) / 60000);
   return el("div", { class: "gab-leg", style: `--ln:${off ? "#d33" : col};margin-top:6px;cursor:pointer`, onclick: () => lyLegPage(t, col, ter) },
-    el("span", { class: "t" }, el("b", { text: hm(d) }), el("small", { text: t._arr ? "→ " + hm(t._arr.at) : dur ? "→ ≈ " + hm(new Date(+d + dur * 60000)) : "" })),
+    el("span", { class: "t" }, el("b", { text: hm(d) }), el("small", { text: t._arr ? "→ " + hm(t._arr.at) : "" })),
     el("span", { class: "ln", style: "white-space:nowrap", text: ter ? "🚆 TER" : "🚌 " + lyName(t) }),
     el("span", { class: "w" }, el("b", { text: t._stop || "" }),
-      el("small", { text: (dayWord(d) ? dayWord(d) + " · " : "") + "vers " + (t.headsign || "?") + (mins > -2 && mins < 180 ? ` · dans ${durFr(Math.max(0, mins))}` : "") }),
-      dur ? el("small", { style: "font-weight:700", text: `🕒 ${t._est ? "≈ " : ""}${lyDur(dur)}${t._arr && ter ? " · arrivée " + String(t._arr.name || "") : ""}` }) : null,
+      el("small", { text: (dayWord(d) ? dayWord(d) + " · " : "") + "vers " + (hd(t) || "?") + (mins > -2 && mins < 180 ? ` · dans ${durFr(Math.max(0, mins))}` : "") }),
+      dur ? el("small", { style: "font-weight:700", text: `🕒 ${lyDur(dur)}` }) : null,
+      ter && t._all ? el("small", { text: "🚉 " + t._all.map(([n, q]) => `${n} ${hm(q)}`).join(" · ") }) : null,
       off ? el("small", { style: "color:#d33;font-weight:700", text: "❌ supprimé" }) : late >= 2 ? el("small", { style: "color:#c27c0e;font-weight:700", text: `⏱️ +${late} min` }) : null));
 }
 function lyLegPage(t, col, ter) {
   const d = tOf(t), dur = lyDurOf(t) || 0, e = t._arr ? t._arr.at : new Date(+d + dur * 60000), line = ter ? "TER" : (t.routeShortName || "Bus");
-  const steps = [{ k: "move", emo: ter ? "🚆" : "🚌", t0: d, t1: e, mins: Math.max(1, dur), color: col, badge: line, title: `${ter ? "Train" : "Bus"} ${line}${t.headsign ? " vers " + t.headsign : ""}`, sub: `Monte à ${t._stop || "l'arrêt"}\n${dur ? (t._est ? "≈ " : "") + lyDur(dur) : ""}${t._arr && ter ? "\nDescends à " + t._arr.name : ""}`, from: t._stop },
+  const steps = [{ k: "move", emo: ter ? "🚆" : "🚌", t0: d, t1: e, mins: Math.max(1, dur), color: col, badge: line, title: `${ter ? "Train" : "Bus"} ${line}${t.headsign ? " vers " + t.headsign : ""}`, sub: `Monte à ${t._stop || "l'arrêt"}\n${dur ? lyDur(dur) : ""}${t._arr && ter ? "\nDescends à " + t._arr.name : ""}`, from: t._stop },
     { k: "end", emo: "📍", t0: e, t1: e, mins: 0, color: "#d32f2f", title: "Arrivée", sub: t._arr?.name || "" }];
   openTripPage({ steps, start: d, end: e, dur: Math.max(1, dur) * 60, warns: (t.cancelled || t.place?.cancelled) ? ["Ce départ est supprimé"] : [], acts: [] });
 }
 function lyChip(t, next) {
   const p = t.place || {}, d = tOf(t), s = new Date(p.scheduledDeparture || p.departure), late = Math.round((d - s) / 60000), off = t.cancelled || p.cancelled, past = d < Date.now() - 60000, dur = lyDurOf(t);
   return el("span", { class: "pill" + (off ? " warn" : late >= 2 ? " soon" : ""), style: `margin:3px;font-size:.95rem;padding:5px 9px;display:inline-flex;flex-direction:column;align-items:center;${past ? "opacity:.35;" : ""}${next ? "outline:3px solid #0e7fc0;font-weight:800;" : ""}${off ? "text-decoration:line-through;" : ""}` },
-    el("span", { text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") }), dur ? el("small", { style: "font-weight:600", text: (t._est ? "≈ " : "") + "🕒 " + lyDur(dur) }) : null);
+    el("span", { text: (dayWord(d) ? dayWord(d) + " " : "") + hm(d) + (t._arr ? " ➜ " + hm(t._arr.at) : "") + (off ? " ❌" : late >= 2 ? ` ⏱️+${late}` : "") }), dur ? el("small", { style: "font-weight:600", text: "🕒 " + lyDur(dur) }) : null);
 }
 function lyGroup(label, rows, col, ter, star) {
   if (lyDay === 0) rows = rows.filter(t => tOf(t) > Date.now() - 60000);
@@ -2807,7 +2810,7 @@ function lyGroup(label, rows, col, ter, star) {
     el("div", { style: "font-weight:800", text: (star ? "⭐ " : "") + label + (rows.length ? ` · ${rows.length} départs` : "") }),
     rows.length ? (nx.length ? el("div", {}, ...nx.map(t => lyLeg(t, col, ter))) : el("p", { class: "small muted", text: "Plus de départ pour l'instant." })) : el("p", { class: "small muted", text: "😕 Aucun départ trouvé ce jour-là." }),
     rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
-    rows.some(t => t._est) ? el("div", { class: "small muted", text: "≈ durée estimée (les horaires officiels ne donnent pas l'arrivée)" }) : null);
+null);
 }
 function closeLySchedule() { $("#ly-schedule-page")?.remove(); if (!$("#trip-page") && !document.querySelector(".sheet")) document.body.style.overflow = ""; }
 function openLySchedule(dir) {
@@ -2828,7 +2831,8 @@ function openLySchedule(dir) {
       el("span", { class: "small muted", text: "PROCHAIN DÉPART" }),
       el("strong", { style: `font-size:2rem;color:${color}`, text: `${dayWord(depart) ? dayWord(depart) + " " : ""}${hm(depart)}` }),
       el("b", { text: m === "ter" ? "🚆 Train TER" : `🚌 Ligne ${lyName(next)}` }),
-      el("span", { text: `${next._stop || d.fr} → ${next.headsign || d.tn}` }),
+      el("span", { text: `${next._stop || d.fr} → ${hd(next) || d.tn}` }),
+      next._arr ? el("b", { text: `🕒 ${lyDur(lyDurOf(next))} · arrivée ${hm(next._arr.at)}${m === "ter" && dir === 0 ? " à " + next._arr.name : ""}` }) : null,
       p.track ? el("span", { class: "small", text: `Voie ${p.track}` }) : null));
   } else page.append(el("p", { class: "small muted", text: lyDay === 0 ? "Plus de départ aujourd'hui." : "Aucun départ trouvé ce jour-là." }));
   const list = el("div", { class: "ly-times" });

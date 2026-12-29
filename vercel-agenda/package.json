@@ -1,0 +1,6 @@
+{
+  "name": "agenda-mon-quotidien",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "postinstall": "node installe.js" }
+}
