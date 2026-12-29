@@ -1971,8 +1971,8 @@ function renderPlaces() {
 async function loadFavTemps() {
   if (!wxFavs.length) return;
   try {
-    const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${wxFavs.map(f => f.lat).join(",")}&longitude=${wxFavs.map(f => f.lon).join(",")}&current=temperature_2m`);
-    (Array.isArray(j) ? j : [j]).forEach((r, i) => { if (wxFavs[i]) wxTemps[wxFavs[i].k] = Math.round(r.current.temperature_2m); });
+    const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${wxFavs.map(f => f.lat).join(",")}&longitude=${wxFavs.map(f => f.lon).join(",")}&current=temperature_2m&models=meteofrance_seamless`);
+    (Array.isArray(j) ? j : [j]).forEach((r, i) => { if (wxFavs[i] && r.current?.temperature_2m != null) wxTemps[wxFavs[i].k] = Math.round(r.current.temperature_2m); });
     renderPlaces();
   } catch {}
 }
@@ -2015,8 +2015,10 @@ async function loadWeather() {
   }
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
   try {
-    const d = await getJSON(url);
+    // Météo-France d'abord (demande de CéHa, 29/12) : modèles AROME + ARPEGE. Ils s'arrêtent vers 4 jours et ne donnent pas le risque de pluie en % : le reste vient de la prévision générale
+    const [d, mf] = await Promise.all([getJSON(url), getJSON(url.replace("forecast_days=7", "forecast_days=5") + "&models=meteofrance_seamless").catch(() => null)]);
     if (!d || !d.current) throw new Error("météo vide");
+    withMeteoFrance(d, mf);
     store.set("wx:" + wxPlace, d);
     renderWeather(d, p, false);
   } catch {
@@ -2025,6 +2027,18 @@ async function loadWeather() {
     else body.innerHTML = `<p class="muted">Météo indisponible pour l'instant (pas de connexion). <a href="https://meteofrance.com/" target="_blank" rel="noopener">Ouvrir Météo-France</a></p>`;
   }
   loadAir(p);
+}
+/* Remplace, dans la prévision générale, tout ce que Météo-France fournit. d.mfTo = dernier jour complet de Météo-France */
+function withMeteoFrance(d, mf) {
+  if (!mf || !mf.hourly || !mf.daily || !d.hourly || !d.daily) return d;
+  const put = (to, from, keys, i, j) => { for (const k of keys) if (from[k] && from[k][j] != null) to[k][i] = from[k][j]; };
+  const H = ["temperature_2m", "weather_code"], full = {};
+  mf.hourly.time.forEach((t, j) => { const ok = H.every(k => mf.hourly[k]?.[j] != null), day = t.slice(0, 10); full[day] = (full[day] ?? true) && ok;
+    const i = d.hourly.time.indexOf(t); if (ok && i >= 0) put(d.hourly, mf.hourly, H, i, j); });
+  const D = ["weather_code", "temperature_2m_max", "temperature_2m_min"];
+  mf.daily.time.forEach((t, j) => { const i = d.daily.time.indexOf(t); if (i >= 0 && full[t] && D.every(k => mf.daily[k]?.[j] != null)) { put(d.daily, mf.daily, D, i, j); d.mfTo = t; } });
+  if (d.current && mf.current?.temperature_2m != null && mf.current.weather_code != null) for (const k of ["temperature_2m", "apparent_temperature", "weather_code", "wind_speed_10m", "is_day"]) if (mf.current[k] != null) d.current[k] = mf.current[k];
+  return d;
 }
 function renderWeather(d, p, stale) {
   if (!d || !d.current || !d.hourly || !d.daily) throw new Error("météo incomplète");
@@ -2046,7 +2060,7 @@ function renderWeather(d, p, stale) {
       <div><strong>${label}</strong> à ${p.name}<br><span class="muted small">Ressenti ${Math.round(c.apparent_temperature)}° · Vent ${Math.round(c.wind_speed_10m)}\u00a0km/h</span><br><span class="muted small">${minmax}</span></div></div>
     <div class="wx-hours" aria-label="Heure par heure">${hours}</div>
     <div class="wx-days" aria-label="Les 6 prochains jours">${days}</div>
-    <p class="small muted wx-src">Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`;
+    <p class="small muted wx-src">${d.mfTo ? `Source : <a href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a> jusqu’à ${new Date(d.mfTo + "T12:00").toLocaleDateString("fr-FR", { weekday: "long" })}, via <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>` : `Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>`}</p>`;
 }
 async function loadAir(p) {
   const box = $("#air-body"); box.innerHTML = "";
