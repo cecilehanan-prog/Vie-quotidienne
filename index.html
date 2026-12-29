@@ -3015,8 +3015,8 @@ async function lgFetch(u) {
   try { for (let i = 0; ; i++) try { return await getJSON(u, 20000); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 900 * (i + 1))); } }
   finally { const n = lgWait.shift(); if (n) n(); else lgBusy--; }
 }
-const lgPlan = (a, b, when, arr, n, more = "") => {
-  const u = `https://api.transitous.org/api/v1/plan?fromPlace=${lgLL(a)}&toPlace=${lgLL(b)}&time=${new Date(Math.floor(+when / 60000) * 60000).toISOString()}${arr ? "&arriveBy=true" : ""}&numItineraries=${n}${more}`;
+const lgPlan = (a, b, when, arr, n, more = "", v = 1) => {
+  const u = `https://api.transitous.org/api/v${v}/plan?fromPlace=${lgLL(a)}&toPlace=${lgLL(b)}&time=${new Date(Math.floor(+when / 60000) * 60000).toISOString()}${arr ? "&arriveBy=true" : ""}&numItineraries=${n}${more}`;
   return lgOnce(u, 60000, () => lgFetch(u));
 };
 const lgCar = (a, b) => lgOnce("car" + lgLL(a) + lgLL(b), 36e5, async () => {
@@ -3064,7 +3064,7 @@ async function lgLink(a, b, when, arr) {
   const best = c.sort((x, y) => arr ? lgT(y[0].startTime) - lgT(x[0].startTime) : lgT(x.at(-1).endTime) - lgT(y.at(-1).endTime))[0];
   if (!best) throw new Error("lien"); return best;
 }
-const lgBus = (a, b, when, arr, n) => lgPlan(a, b, when, arr, n, "&transitModes=BUS,COACH&maxTransfers=0").then(j => (j.itineraries || []).map(i => lgTrim(i.legs)).filter(l => l.length === 1 && rn(l[0]) === "216"));
+const lgBus = (a, b, when, arr, n) => lgPlan(a, b, when, arr, n, "&transitModes=BUS,COACH&maxTransfers=0&detailedLegs=true", 5).then(j => (j.itineraries || []).map(i => lgTrim(i.legs)).filter(l => l.length === 1 && rn(l[0]) === "216"));
 const LG_GDL = [45.76658, 4.80506], LG_GARE = [45.89017, 4.43955];
 /* renvoie [{ legs, start, end }] de gare/parc relais → arrivée (ou l'inverse), sans la voiture */
 async function lgRides(kind, D, back, when, arr) {
