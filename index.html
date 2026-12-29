@@ -2508,7 +2508,7 @@ async function fuelBrands(me, rows) {
   for (const r of rows) if (fuelBrandMem[r.id]) r.brand = fuelBrandMem[r.id];
   const q = `[out:json][timeout:15];nwr(around:15000,${me[0]},${me[1]})[amenity=fuel];out center 150;`, u = "?data=" + encodeURIComponent(q);
   try {
-    const els = (await Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(h => getJSON(h + u, 15000)))).elements || [];
+    const els = (await Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(h => getJSON(h + u, 15000)))).elements || [];
     const osm = els.map(e => { const t = e.tags || {}; return { brand: cleanBrand(t.brand || t.name || t.operator), pos: [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon] }; }).filter(x => x.brand && x.pos[0] != null);
     for (const r of rows) {
       const m = osm.map(o => [o, distKm(r.pos, o.pos)]).sort((a, b) => a[1] - b[1])[0];
@@ -2546,7 +2546,7 @@ async function loadFuel() {
   try {
     const q = `[out:json][timeout:10];nwr(around:6000,${me[0]},${me[1]})[amenity=fuel];out center 40;`;
     const u = "?data=" + encodeURIComponent(q);
-    const els = (await Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"].map(h => getJSON(h + u, 12000)))).elements || [];
+    const els = (await Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter"].map(h => getJSON(h + u, 12000)))).elements || [];
     const st = els.map(e => { const t = e.tags || {}, pos = [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon]; return { name: t.brand || t.name || "Station", pos, km: distKm(me, pos) }; })
       .filter(x => x.pos[0] != null).sort((a, b) => a.km - b.km).slice(0, 5);
     if (!st.length) throw 0;
@@ -3521,7 +3521,7 @@ async function nearStations(me) {
   const ph = "https://photon.komoot.io";
   const city = getJSON(`${ph}/reverse?lat=${me[0]}&lon=${me[1]}&lang=fr`, 8000).then(j => { const p = j.features?.[0]?.properties || {}; return p.city || p.town || p.village || ""; }).catch(() => "");
   const srcs = [
-    Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(u => fromOverpass(u).then(l => l.length ? l : Promise.reject()))),
+    Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(u => fromOverpass(u).then(l => l.length ? l : Promise.reject()))),
     getJSON(`${ph}/reverse?lat=${me[0]}&lon=${me[1]}&osm_tag=railway:station&osm_tag=railway:halt&radius=40&limit=15&lang=fr`, 10000).then(photonList),
     getJSON(`${ph}/api/?q=gare&lat=${me[0]}&lon=${me[1]}&zoom=12&location_bias_scale=0.1&osm_tag=railway:station&osm_tag=railway:halt&limit=20&lang=fr`, 10000).then(photonList),
     city.then(c => c ? getJSON(`${ph}/api/?q=${encodeURIComponent("gare " + c)}&lat=${me[0]}&lon=${me[1]}&osm_tag=railway:station&osm_tag=railway:halt&limit=5&lang=fr`, 10000).then(photonList) : [])];
@@ -3658,7 +3658,7 @@ const parkCache = {};
 async function parkingNear(pos) {
   const key = pos.map(v => v.toFixed(3)).join(); if (parkCache[key]) return parkCache[key];
   const q = `[out:json][timeout:15];(nwr(around:450,${pos[0]},${pos[1]})[amenity=parking];way(around:350,${pos[0]},${pos[1]})[highway~"^(residential|tertiary|unclassified|secondary|living_street|primary)$"][name];);out tags center 60;`;
-  const urls = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  const urls = ["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
   const o = await Promise.any(urls.map(u => getJSON(u + "?data=" + encodeURIComponent(q), 15000)));
   const park = [], streets = new Set();
   for (const x of o.elements || []) { const t = x.tags || {};
@@ -5155,7 +5155,7 @@ async function btPhoton(me, km, cat, q) {
 }
 async function btAsk(q) {
   const u = "?data=" + encodeURIComponent(`[out:json][timeout:15];${q}out tags center;`);
-  return Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(async h => { const j = await getJSON(h + u, 17000); if (!j.elements || (j.remark && !j.elements.length)) throw 0; return j.elements; }));
+  return Promise.any(["https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter"].map(async h => { const j = await getJSON(h + u, 17000); if (!j.elements || (j.remark && !j.elements.length)) throw 0; return j.elements; }));
 }
 function btFrom(e) {
   const t = e.tags || {}, pos = [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon], web = t.website || t["contact:website"] || t["contact:facebook"] || "", name = t.name || t.brand;

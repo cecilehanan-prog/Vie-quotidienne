@@ -84,7 +84,7 @@ Import photo (v2) : « 📷 Photographier ma recette » → vignettes + compteur
 
 ## Boutiques (CéHa, 26/12)
 - Shopping → Boutiques : UNE seule page, avec les types en boutons (`BT_CATS`), une recherche par nom et par ville, et « Mes favoris » (clé synchronisée `boutiques`).
-- Données OpenStreetMap (Overpass). Horaires lus par `btHours` ; s'ils sont absents ou illisibles, c'est écrit, avec un lien Google et une note personnelle possible. Jamais d'horaire inventé.
+- Données OpenStreetMap (Overpass, serveur français overpass.openstreetmap.fr en plus des autres ; kumi = private.coffee). Horaires lus par `btHours` ; s'ils sont absents ou illisibles, c'est écrit, avec un lien Google et une note personnelle possible. Jamais d'horaire inventé.
 
 ## Règle de fiabilité (CéHa, 6/12)
 - Tout ce que l'appli affiche vient de sources réelles (TCL, TER/SNCF, Transitous, OpenStreetMap, sites des compagnies). Rien d'inventé.
