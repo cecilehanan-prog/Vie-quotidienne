@@ -4463,7 +4463,7 @@ const RAPPL = { 0: "pl", 1: "pl", 2: "pl", 3: "pl", 5: "fo", 6: "pl ro", 7: "pl"
 const applOf = k => typeof k === "number" ? (RAPPL[k] || "").split(" ").filter(Boolean) : (((myRecipes.find(x => "m:" + x.id === k) || {}).a) || []);
 const catOf = k => { const c = recipeCategories[k] || (typeof k === "number" ? (RCAT[k] || "plat") : ((myRecipes.find(x => "m:" + x.id === k) || {}).c || "plat")); return c === "fete" ? "anniv" : c; };
 /* « Fête » est devenue Anniversaire, Fêtes de fin d'année et Halloween (CéHa, 30/12). Une recette d'occasion reste aussi dans sa rubrique (la bûche : Desserts ET Fêtes de fin d'année). */
-const OCCASION = { 56: "anniv", 55: "noel", 57: "noel", "m:seed-rainbow-cake-v1": "anniv", "m:seed-arc-en-ciel-v1": "anniv", "m:seed-buche-choco-poires-v1": "noel", "m:seed-buche-chocolat-marrons-v1": "noel", "m:seed-cougnou-v1": "noel",
+const OCCASION = { 56: "anniv", 55: "noel", 57: "noel", "m:seed-rainbow-cake-v1": "anniv", "m:seed-arc-en-ciel-v1": "anniv", "m:seed-buche-choco-poires-v1": "noel", "m:seed-buche-chocolat-marrons-v1": "noel", "m:seed-cougnou-v1": "noel", "m:seed-cramique-v1": "noel",
   "m:seed-galette-rois-frangipane-v1": "noel", "m:seed-pain-epices-alsacien-v1": "noel", "m:seed-truffes-chocolat-v1": "noel", "m:seed-oeufs-fantomes-v1": "halloween", "m:seed-mini-pizzas-momies-v1": "halloween", "m:seed-cheesecake-potiron-v1": "halloween" };
 const inCat = (k, c) => catOf(k) === c || OCCASION[k] === c;
 const seasonOf = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || m <= 2 ? "hiv" : m <= 5 ? "pri" : m <= 8 ? "ete" : "aut"; };
