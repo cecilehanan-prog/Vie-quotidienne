@@ -874,13 +874,11 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
 .ly-tt button { box-shadow: none; justify-content: flex-start; }
 .rec-t, .recipe-body h4 { font-family: var(--title); font-weight: 600; } .rec-t { font-size: 2.1rem; } .recipe-body h4 { font-size: 1.6rem; }
 #talk-fab { background: var(--bg); box-shadow: 0 2px 10px rgba(0,0,0,.16), 0 0 0 1px var(--line); width: 52px; height: 52px; } #talk-fab svg { width: 32px; height: 32px; }
-/* VERSION B (à l'essai) : pastilles rondes de couleur, filet doré. Choix gardé sur l'appareil (localStorage « look »). */
-:root[data-look=b] .tile svg, :root[data-look=b] .tile[data-sec] svg { box-sizing: border-box; color: #fff; background: var(--disc); border-radius: 50%; padding: 15px; width: 66px; height: 66px; margin: 4px 0 3px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--under); }
-:root[data-look=b] .subtile i { width: 54px; height: 54px; border-radius: 50%; margin-top: 4px; background: var(--disc); color: #fff; box-shadow: 0 0 0 1px var(--line); } :root[data-look=b] .subtile svg { width: 28px; height: 28px; }
-:root[data-look=b] .subtile[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--under); }
-.look-bar { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 10px; font-size: .9rem; color: var(--muted); } .look-bar button { border: 0; background: none; color: var(--fg); font: inherit; min-height: 44px; padding: 6px 12px; cursor: pointer; } .look-bar button[aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--under); }
+/* Pastilles rondes de couleur, filet doré (version B, choisie par CéHa le 30/12) */
+:root .tile svg, :root .tile[data-sec] svg { box-sizing: border-box; color: #fff; background: var(--disc); border-radius: 50%; padding: 15px; width: 66px; height: 66px; margin: 4px 0 3px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--under); }
+:root .subtile i { width: 54px; height: 54px; border-radius: 50%; margin-top: 4px; background: var(--disc); color: #fff; box-shadow: 0 0 0 1px var(--line); } :root .subtile svg { width: 28px; height: 28px; }
+:root .subtile[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--under); }
 </style>
-<script>{ let l = "b"; try { l = localStorage.getItem("look") || "b"; } catch {} document.documentElement.dataset.look = l; }</script>
 <div class="wrap">
   <header class="top">
     <h1 id="greet">Bonjour</h1>
@@ -891,7 +889,6 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
   <section class="view" id="view-home">
     <div class="sky-anim" id="sky-anim" aria-hidden="true"></div>
     <figure class="quote" id="daily-quote"></figure>
-    <div class="look-bar" role="group" aria-label="Style de l’appli"><span>Style :</span><button type="button" data-lk="a">A · fin</button><button type="button" data-lk="b">B · pastilles</button></div>
     <div class="geo-bar" id="geo-bar"><button class="btn loc-btn" type="button" id="geo-btn">📍 Me localiser</button><span class="small" id="geo-info">Appuie une fois : toute l'appli utilise ta position.</span></div>
     <div id="near-banner" hidden></div>
     <div id="store-banner-home" hidden></div>
@@ -1807,10 +1804,6 @@ async function autoTripHere(force) {
   const p = await hereOnce(); if (p) { tripHere = p; f.value = "📍 Ma position"; }
 }
 /* Les pastilles des flèches prennent la couleur de la tuile où je me trouve : la petite tuile choisie, sinon celle de la rubrique (CéHa, 30/12) ; flèche foncée sur les couleurs claires */
-// Style A ou B, à l'essai : bascule sur l'accueil
-const lookSet = l => { document.documentElement.dataset.look = l; try { localStorage.setItem("look", l); } catch {} lookShow(); };
-const lookShow = () => document.querySelectorAll("[data-lk]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lk === document.documentElement.dataset.look)));
-document.querySelectorAll("[data-lk]").forEach(b => b.addEventListener("click", () => lookSet(b.dataset.lk))); lookShow();
 function navColor(id) {
   const b = document.querySelector(`#view-${id} .subtile[aria-pressed="true"]`) || document.querySelector(`.tile[data-goto="${id}"]`) || document.querySelector(`#tabbar [data-view="${id}"]`), root = document.documentElement.style, c = b && getComputedStyle(b).getPropertyValue("--sec").trim();
   if (!c) { root.removeProperty("--nav"); root.removeProperty("--on-nav"); return; }
