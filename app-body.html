@@ -3124,7 +3124,7 @@ function lgSay(l) {
     cut = hit.length > 0;
     warns.push(cut ? `${n} en grève, arrêté ${lgCutTxt(hit)}` : C.length ? `${n} en grève : pas de coupure annoncée à cette heure` : `${n} : ${S[0].headerText}`);
   }
-  A.filter(a => !lgIsStrike(a)).slice(0, 1).forEach(a => warns.push(`${n} : ${a.headerText || "perturbation signalée"}`));
+  A.filter(a => !lgIsStrike(a)).slice(0, 1).forEach(a => { const h = a.headerText || "perturbation signalée"; warns.push(noAccF(h).startsWith(noAccF(n)) ? h : `${n} : ${h}`); });
   return { warns, cut, strikes: S.map(a => [n, a]) };
 }
 const lgStrikeLine = (n, x) => { const C = lgCuts(x); return C.length ? `${n} : arrêté ${lgCutTxt(C)}` : `${n} : ${(lgTxt(x).split(/\.\s/)[0] || x.headerText).slice(0, 180)}`; };
@@ -3875,7 +3875,7 @@ const wgFare = (l) => { const ty = [l.displayName, l.routeShortName, l.agencyNam
   }).catch(() => null); };
 /* addition : seulement des prix connus ; tout le reste est écrit « prix inconnu » */
 async function wgCost(o) {
-  const L = [], unk = []; let min = 0, max = 0, fam = "", toll = false; const add = (t, a, b = a) => { L.push([t, a, b]); min += a; max += b; };
+  const L = [], unk = [], town = []; let min = 0, max = 0, fam = "", toll = false; const add = (t, a, b = a) => { L.push([t, a, b]); min += a; max += b; };
   if (o.car) { const f = await lgFuel().catch(() => null); if (f) add(`Essence : ${num2(o.car.km, 0)} km × ${num2(LG.conso, 1)} L aux 100 × ${num2(f.eur, 2)} €/L`, o.car.km * LG.conso / 100 * f.eur); else unk.push("Essence : prix du jour indisponible"); toll = o.car.mw; if (o.car.ferry) unk.push("Bateau (ferry)"); }
   if (o.legs.some(l => l.mode === "CAR") && !o.car) unk.push("Essence jusqu’au parking");
   let t0 = 0, n = 0;
@@ -3886,12 +3886,13 @@ async function wgCost(o) {
       if (isTER(l)) { const T = x => /^tarare/i.test(x || ""), Y = x => /^lyon (?:part|perr|vaise|gorge|st|saint|jean)/i.test(x || ""); if (T(l.from.name) && Y(l.to.name) || Y(l.from.name) && T(l.to.name)) { fam = "rail"; add(`${nm}, −30 % famille nombreuse (estimé)`, LG.ter * (trDateISO(new Date(l.startTime)) >= "2027" ? 1.03 : 1) * FAM.rail); } else unk.push(nm); continue; }
       const f = await wgFare(l); if (f) add(nm, f.min, f.max); else unk.push(nm); continue;
     }
+    if (l.duration < 2400 && (/SUBWAY|METRO|TRAM|BUS|SUBURB|FUNI/.test(l.mode) || isRER(l))) town.push(/SUBWAY|METRO/.test(l.mode) ? "métro" : /TRAM/.test(l.mode) ? "tram" : isRER(l) ? "RER" : /SUBURB/.test(l.mode) ? "train de ville" : "bus");
     unk.push(`${lgLine(l).trim()}${l.agencyName ? " (" + l.agencyName + ")" : ""}`);
   }
   if (n) { fam = fam || "tcl"; add(`TCL : ${n} voyage${n > 1 ? "s" : ""} de ton carnet`, n * FAM.all); }
-  return { L, unk, min, max, fam, toll, ok: !unk.length && !toll };
+  const near = town.length > 0 && town.length === unk.length && max > 5; return { L, unk, min, max, fam, toll, near, town: [...new Set(town)].join(", "), ok: (!unk.length || near) && !toll };
 }
-const wgPrice = c => !c ? "…" : c.unk.length ? "prix ?" : c.max === 0 ? "gratuit" : (c.max - c.min > 1 ? `${Math.round(c.min)} à ${Math.round(c.max)}\u00a0€` : "≈\u00a0" + euro(c.min)) + (c.toll ? " + péages" : "");
+const wgPrice = c => !c ? "…" : c.unk.length ? (c.near ? wgPrice({ ...c, unk: [] }) + " + " + c.town : "prix ?") : c.max === 0 ? "gratuit" : (c.max - c.min > 1 ? `${Math.round(c.min)} à ${Math.round(c.max)}\u00a0€` : "≈\u00a0" + euro(c.min)) + (c.toll ? " + péages" : "");
 /* --- un trajet, prêt à afficher --- */
 const wgRides = legs => legs.filter(lgRide);
 const wgEmo = l => isRail(l.mode) ? "🚆" : LEG_EMO(l.mode);
@@ -3910,6 +3911,7 @@ function wgMake(kind, legs, x) { // x = { car, first, home, A, B, start, end }
     else { start = a; end = b; steps = stepsFromIt({ legs, endTime: b }, B.name); } }
   const warns = car && car.ferry ? ["Une partie se fait en bateau : horaires et prix à vérifier"] : [], strikes = []; let off = legs.some(l => l.cancelled);
   legs.forEach(l => { if (l.cancelled) warns.push(`${lgLine(l)} supprimé`); const r = lgSay(l); warns.push(...r.warns); strikes.push(...r.strikes); if (r.cut) off = true; });
+  rides.forEach((l, i) => { const p = rides[i - 1]; if (!p || !(isRail(l.mode) && !isRER(l) && !/SUBURB/.test(l.mode))) return; const gap = Math.round((lgT(l.startTime) - lgT(p.endTime)) / 60000); if (gap < 12 && l.from) warns.unshift(`Correspondance courte : ${gap}\u00a0min à ${l.from.name}`); });
   const carMin = car ? car.ms / 60000 : legs.filter(l => l.mode === "CAR").reduce((t, l) => t + l.duration / 60, 0), min = Math.round((end - start) / 60000);
   return { kind, legs, rides, car: car || null, start: new Date(start), end: new Date(end), min, steps, warns: [...new Set(warns)], strikes, off, chg: Math.max(0, rides.length - 1), walk: Math.round(legs.filter(l => l.mode === "WALK").reduce((t, l) => t + (lgT(l.endTime) - lgT(l.startTime)) / 60000, 0)), zen: zenScore(legs, carMin, kind === "car", min),
     plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(y => y.pts).map(y => ({ pts: y.pts, color: MAP_COL(y.l.mode), walk: y.l.mode === "WALK", from: y.l.from && y.l.from.name })), all = car ? (x.first || kind === "car" ? [{ pts: car.pts, color: "#f26b1d", walk: false, from: A.name }, ...sg] : [...sg, { pts: car.pts, color: "#f26b1d", walk: false, from: pn }]) : sg; all.startName = A.here ? "Toi" : A.name; all.endName = B.here ? "Toi" : B.name; return all; } };
@@ -3957,7 +3959,7 @@ function wgBest(g) {
 }
 const wgDur = m => m < 60 ? m + "\u00a0min" : durFr(m), wgDay = (g, d) => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - lgDay(g.day)) / 864e5); return n > 0 ? ` +${n}\u00a0j` : n < 0 ? ` ${n}\u00a0j` : ""; };
 function wgCard(o, tags) {
-  const g = wG, col = o.kind === "car" || o.kind === "mix" ? "#f26b1d" : o.kind === "walk" ? "#7d8a89" : MAP_COL(o.rides[0].mode), all = o.steps.filter(x => x.k !== "end"), big = all.filter(x => x.k === "move" || x.k === "car" || x.mins >= 15), move = all.length > 7 && big.length ? big : all, tot = move.reduce((a, x) => a + Math.max(x.mins, 3), 0), rest = g.pool.some(x => !x.cost || !x.cost.ok);
+  const g = wG, col = o.kind === "car" || o.kind === "mix" ? "#f26b1d" : o.kind === "walk" ? "#7d8a89" : MAP_COL(o.rides[0].mode), all = o.steps.filter(x => x.k !== "end"), big = all.filter(x => x.k === "move" || x.k === "car" || x.mins >= 15), move = all.length > 7 && big.length ? big : all, tot = move.reduce((a, x) => a + Math.max(x.mins, 3), 0), rest = g.pool.some(x => !x.cost || !x.cost.ok || x.cost.near);
   const bits = [o.kind === "car" ? `${num2(o.car.km, 0)}\u00a0km, sans les bouchons` : o.kind === "walk" ? "" : (o.chg ? `${o.chg} changement${o.chg > 1 ? "s" : ""}` : "Direct") + (o.walk ? ` · ${o.walk}\u00a0min à pied` : "")].filter(Boolean);
   return el("div", { class: "lg-card" + (tags[0] === (g.crit || "fast") ? " first" : ""), style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => wgOpen(o), onkeydown: e => { if (e.key === "Enter") wgOpen(o); } },
     tags.length ? el("div", { class: "lg-tags" }, ...tags.map(k => el("span", { class: "lg-tag" + (k === "zen" || k === "walk" ? " zen" : k === "cheap" ? " coin" : ""), text: WG_TAG[k] + (k === "cheap" && rest ? " (prix connus)" : k === "fast" && g.air ? " (hors avion)" : "") }))) : null,
@@ -3994,7 +3996,7 @@ function wgPaint() {
   box.replaceChildren(...out);
 }
 function wgOpen(o) {
-  const g = wG, c = o.cost, tick = new Map(); o.rides.forEach(l => { const u = /sncf/i.test(l.agencyName || "") ? "https://www.sncf-connect.com/" : l.agencyFareUrl || l.agencyUrl; if (/^https?:\/\//.test(u || "") && !tick.has(u)) tick.set(u, /sncf/i.test(l.agencyName || "") ? "Billet SNCF Connect" : "Site de " + (l.agencyName || "la compagnie")); });
+  const g = wG, c = o.cost, tick = new Map(); o.rides.forEach(l => { const u = /sncf/i.test(l.agencyName || "") ? "https://www.sncf-connect.com/" : l.agencyUrl || l.agencyFareUrl; if (/^https?:\/\//.test(u || "") && !tick.has(u)) tick.set(u, /sncf/i.test(l.agencyName || "") ? "Billet SNCF Connect" : "Site de " + (l.agencyName || "la compagnie")); });
   const cw = o.kind === "car" ? g.B.pos : o.car && o.steps[0].k === "car" ? PL.tar.pos : (o.legs.find(l => l.mode === "CAR") || {}).to; const wp = Array.isArray(cw) ? cw : cw && cw.lat != null ? [cw.lat, cw.lon] : null;
   const price = el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: !c ? "Prix : je cherche encore" : c.unk.length ? (c.max ? `Prix connu : ${wgPrice({ ...c, unk: [] })}, le reste est à vérifier` : "Prix : je ne le connais pas") : "Total : " + wgPrice(c) }), c && c.L.length ? famBadge(c.fam) : null, ...(c ? [...c.L.map(([t, a, b]) => el("div", { text: `${t} = ${b - a > 1 ? euro(a) + " à " + euro(b) : euro(a)}` })), ...c.unk.map(t => el("div", { text: `${t} : prix inconnu` })), c.toll ? el("div", { text: "Péages non comptés" }) : null, o.kind === "car" ? el("div", { text: "Stationnement non compté" }) : null] : []));
   openTripPage({ steps: o.steps, start: o.start, end: o.end, dur: o.min * 60, warns: o.warns, plan: o.plan, extra: [...lgStrikeBox(o.strikes), price],
@@ -4122,8 +4124,9 @@ const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram
 /* CéHa, 29/12 : le type ET le numéro du train partout (« Train TER 886607 »), pour ne jamais se demander si c'est un TGV */
 const trainNo = l => (/\d{3,}/.exec(l.tripShortName || "") || /\d{3,}/.exec(l.routeShortName || "") || [""])[0].replace(/^8(?=\d{5}$)/, "");
 const isTER = l => isRail(l.mode) && (/\bTER\b/i.test([l.routeShortName, l.displayName, l.routeLongName, l.agencyName].join(" ")) || (+l.routeType === 106 && /sncf/i.test(l.agencyName || "")));
-const rideName = l => { if (isTER(l)) return "Train TER"; if (!isRail(l.mode)) return modeWord(l.mode); if (/eurostar/i.test(l.agencyName || "")) return "Eurostar"; const k = String(/->/.test(l.routeShortName || "") ? "" : l.routeShortName || (/sncf/i.test(l.agencyName || "") ? l.displayName : "") || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
-const rideFull = l => rideName(l) + (isRail(l.mode) && trainNo(l) ? "\u00a0" + trainNo(l) : "");
+const isRER = l => isRail(l.mode) && /^rer$/i.test(String(l.agencyName || "").trim()) && !!l.routeShortName;
+const rideName = l => { if (isTER(l)) return "Train TER"; if (isRER(l)) return "RER " + l.routeShortName; if (!isRail(l.mode)) return modeWord(l.mode); if (/eurostar/i.test(l.agencyName || "")) return "Eurostar"; const k = String(/->/.test(l.routeShortName || "") ? "" : l.routeShortName || (/sncf/i.test(l.agencyName || "") ? l.displayName : "") || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
+const rideFull = l => rideName(l) + (isRail(l.mode) && !isRER(l) && trainNo(l) ? "\u00a0" + trainNo(l) : "");
 const rideTag = l => isRail(l.mode) ? rideFull(l) : String(l.routeShortName || l.agencyName || modeWord(l.mode)).trim();
 const badName = n => !n || /^(?:start|end|origin|destination|place|départ|arrivée)$/i.test(String(n).trim());
 function stepsFromIt(it, B) {
