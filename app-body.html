@@ -3978,6 +3978,12 @@ function wgMake(kind, legs, x) { // x = { car, first, home, A, B, start, end }
 }
 /* --- aéroports : les plus proches du départ et de l'arrivée (OurAirports, domaine public) --- */
 const wgAirports = () => lgOnce("air", 864e5, () => getJSON("airports.json", 15000));
+/* le point d'un aéroport est au milieu des pistes : on prend l'arrêt ou la gare de l'aéroport, là où arrivent les gens */
+const wgTerminal = a => lgOnce("term" + a.code, 864e5, async () => {
+  const d = .022, e = d / Math.cos(a.pos[0] * Math.PI / 180), W = wgTok(a.name).filter(t => t.length > 3), L = (await getJSON(`https://api.transitous.org/api/v1/map/stops?min=${(a.pos[0] - d).toFixed(4)},${(a.pos[1] - e).toFixed(4)}&max=${(a.pos[0] + d).toFixed(4)},${(a.pos[1] + e).toFixed(4)}`, 6000)).filter(x => (x.modes || []).some(m => !/AIR/.test(m)));
+  const nm = L.filter(x => { const n = wgNorm(x.name); return /a[eé]rop|airport|aerop|flughaf|luchthav|havaliman|terminal|空港|机场|공항/i.test(x.name) || W.some(t => n.split(" ").includes(t)); }), best = nm.sort((x, y) => (y.importance || 0) - (x.importance || 0))[0];
+  return best ? [best.lat, best.lon] : a.pos;
+}).catch(() => a.pos);
 async function wgAir(A, B) {
   const all = await wgAirports(), near = (p, lim) => { const L = all.map(a => ({ code: a[0], name: a[1], pos: [a[2], a[3]], km: distKm(p, [a[2], a[3]]) })).filter(a => a.km < lim).sort((x, y) => x.km - y.km); return L.length ? L.filter(a => a.km < Math.max(60, L[0].km + 5)).slice(0, 4) : []; };
   const a = near(A.pos, 250), b = near(B.pos, 300); return a.length && b.length && a[0].code !== b[0].code ? { a, b } : null;
@@ -4031,13 +4037,13 @@ function wgCard(o, tags) {
     ...o.warns.slice(0, 2).map(w => el("div", { class: "warn", text: "⚠️ " + w })));
 }
 function wgAirCard(g) {
-  const { a, b } = g.air, day = trDateISO(g.when), A = a[0], B = b[0], pl = x => ({ name: `Aéroport ${x.name}`, addr: x.code, pos: x.pos }), nm = L => L.map(x => `${x.name} (${x.code})`).join(", ");
+  const { a, b } = g.air, day = trDateISO(g.when), A = a[0], B = b[0], pl = async x => ({ name: `Aéroport ${x.name}`, addr: x.code, pos: await wgTerminal(x) }), go = async (e, x, f) => { e.currentTarget.disabled = true; const p = await pl(x); if (wG === g) wgGo(f(p)); }, nm = L => L.map(x => `${x.name} (${x.code})`).join(", ");
   const btn = (t, f) => el("button", { class: "btn", type: "button", text: t, onclick: f });
   return el("div", { class: "lg-card off wg-air", style: "--mc:#3f6fd8" }, el("div", { class: "lg-name", text: "✈️ Avion" }),
     el("div", { text: `De ${nm(a)}` }), el("div", { text: `à ${nm(b)}` }),
     el("p", { class: "small muted", text: "Ce sont les grands aéroports les plus proches. Je ne connais ni les vols ni leurs prix : compare-les ici." }),
     el("a", { class: "btn primary", href: `https://www.kayak.fr/flights/${a.map(x => x.code).join(",")}-${b.map(x => x.code).join(",")}/${day}?sort=price_a`, target: "_blank", rel: "noopener", text: "Voir les vols et les prix" }),
-    el("div", { class: "grid2", style: "margin-top:8px" }, btn(`Aller à l’aéroport ${A.code}`, () => wgGo({ to: pl(A), from: g.A, day: g.day, t: g.t, arr: g.arr, car: g.car })), btn(`De ${B.code} à destination`, () => wgGo({ to: g.B, from: { ...pl(B), here: false }, day: g.day, t: g.t || "12:00", arr: false, car: false }))));
+    el("div", { class: "grid2", style: "margin-top:8px" }, btn(`Aller à l’aéroport ${A.code}`, e => go(e, A, p => ({ to: p, from: g.A, day: g.day, t: g.t, arr: g.arr, car: g.car }))), btn(`De ${B.code} à destination`, e => go(e, B, p => ({ to: g.B, from: p, day: g.day, t: g.t || "12:00", arr: false, car: false })))));
 }
 function wgPaint() {
   const g = wG, box = $("#wg-res"); if (!box || !g) return;
