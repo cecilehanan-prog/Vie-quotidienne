@@ -64,7 +64,7 @@ git push origin HEAD:gh-pages
 
 ```sh
 zip -r site-a-deposer.zip index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png \
-  icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png jsbarcode.min.js dhikr.json netlify.toml netlify/functions
+  icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png jsbarcode.min.js dhikr.json airports.json netlify.toml netlify/functions
 ```
 
 2. Le copier dans `/mnt/project-files/appli-vie-quotidienne/sauvegarde/site-a-deposer.zip`.
