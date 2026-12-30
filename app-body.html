@@ -7,12 +7,13 @@
 :root {
   --bg: #f3f4f8;
   --surface: #ffffff;
-  --surface-2: #e3eae8;
-  --fg: #1d2a2b;
-  --muted: #5a6b6c;
-  --line: #d3dcda;
-  --accent: #2f6b4f;      /* vert Beaujolais */
-  --accent-fg: #ffffff;
+  --surface-2: #f0ece5;
+  --fg: #22242a;
+  --muted: #5f626b;
+  --line: #ddd8cf;
+  --accent: #e6b84a;      /* doré (CéHa, 30/12 : jamais de vert sapin) */
+  --accent-fg: #2a1f00;
+  --link: #85560a;
   --sun: #c98a1b;         /* ocre */
   --warn: #b5541c;
   --ok: #2f7d4f;
@@ -27,15 +28,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121a1b; --surface: #1b2526; --surface-2: #243032; --fg: #e6eeec; --muted: #9db0ae;
-    --line: #2e3b3c; --accent: #7cc49e; --accent-fg: #0f1c16; --sun: #e3b155; --warn: #f0905a; --ok: #7cc49e;
+    --bg: #131316; --surface: #1e1e22; --surface-2: #2a2a30; --fg: #f1efea; --muted: #b3b0b5;
+    --line: #38383f; --accent: #e9c46a; --accent-fg: #2a1f00; --link: #f0cf7c; --sun: #e3b155; --warn: #f0905a; --ok: #7cc49e;
     --c-wx: #5aa9f5; --c-news: #b4bac4; --c-good: #ffc23d; --c-agenda: #ff6f8c; --c-house: #4cc778; --c-energy: #ffa53d; --c-chores: #2cc4ac; --c-car: #ff8a4a; --c-transit: #33c0de; --c-trip: #ee66c4; --c-admin: #7d8ef0; --c-papers: #d08a52; --on-sec: #10151a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121a1b; --surface: #1b2526; --surface-2: #243032; --fg: #e6eeec; --muted: #9db0ae;
-  --line: #2e3b3c; --accent: #7cc49e; --accent-fg: #0f1c16; --sun: #e3b155; --warn: #f0905a; --ok: #7cc49e;
+  --bg: #131316; --surface: #1e1e22; --surface-2: #2a2a30; --fg: #f1efea; --muted: #b3b0b5;
+  --line: #38383f; --accent: #e9c46a; --accent-fg: #2a1f00; --link: #f0cf7c; --sun: #e3b155; --warn: #f0905a; --ok: #7cc49e;
   --c-wx: #5aa9f5; --c-news: #b4bac4; --c-good: #ffc23d; --c-agenda: #ff6f8c; --c-house: #4cc778; --c-energy: #ffa53d; --c-chores: #2cc4ac; --c-car: #ff8a4a; --c-transit: #33c0de; --c-trip: #ee66c4; --c-admin: #7d8ef0; --c-papers: #d08a52; --on-sec: #10151a;
   color-scheme: dark;
 }
@@ -43,7 +44,7 @@
 html, body { background: var(--bg); color: var(--fg); }
 body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; margin: 0; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-a { color: var(--accent); }
+a { color: var(--link); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
@@ -270,7 +271,9 @@ form.inline > input { flex: 1 1 140px; }
 input.num { width: 7.5em; flex: 0 1 auto !important; }
 .seg { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 999px; }
 .seg .btn { border: 0; background: transparent; }
-.ly-tt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .ly-tt .btn { padding: 10px 4px; line-height: 1.25; }
+.ly-dest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 8px; margin: 14px 0 4px; } .ly-dest button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 4px 2px; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; } .ly-dest button span { font-size: 2.1rem; line-height: 1.1; min-height: 2.3rem; } .ly-dest button b { font-weight: 700; font-size: .93rem; line-height: 1.2; text-align: center; } .ly-dest button:active { transform: scale(.96); }
+.ly-tt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .ly-tt button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 10px 6px; border: 0; border-radius: 18px; background: var(--c); color: #fff; font: inherit; font-weight: 800; font-size: .98rem; line-height: 1.2; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.ly-tt button span { font-size: 1.65rem; line-height: 1; } .ly-tt button b { display: block; font: inherit; }
 .lg-when { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; } .lg-when .seg { flex: 1 1 200px; } .lg-when .seg .btn { flex: 1; } .lg-when .datebox { flex: 0 1 130px; }
 .lg-dir { display: flex; margin-bottom: 8px; } .lg-dir .btn, .lg-when .seg .btn { flex: 1; justify-content: center; text-align: center; }
 .lg-card { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--mc); border-radius: 16px; padding: 12px 14px; margin: 10px 0; cursor: pointer; }
@@ -278,14 +281,20 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 .lg-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; } .lg-tag { background: #ffc23d; color: #3a2a00; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 800; } .lg-tag.zen, .rc-star.rc-zen { background: #d5ecf7; color: #0b4a66; } .rc-star + .rc-zen { margin-left: 0; } .lg-tag.coin { background: #d9f2df; color: #14532d; }
 .lg-name { font-weight: 800; font-size: 1.08rem; } .lg-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; } .lg-line .h { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; white-space: nowrap; } .lg-line .d { font-weight: 800; white-space: nowrap; } .lg-line .p { font-weight: 800; white-space: nowrap; margin-left: auto; }
 .lg-card .rc-chain { margin: 8px 0 6px; } .lg-back { font-size: .9rem; font-weight: 700; margin-top: 4px; } .lg-back.bad { color: #d33; } .lg-more { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: .88rem; font-weight: 700; } .lg-more .btn { padding: 5px 10px; font-size: .88rem; }
+.sheet .lg-card, .sheet .lg-card.first, .sheet .lg-card.off { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; outline: 0; margin: 0; padding: 18px 0 16px; } .sheet #lg-res > .lg-card:first-child { border-top: 0; } #lg-strike:not(.bad) { background: none; padding: 2px 0; color: var(--muted); }
 .fam { display: flex; width: fit-content; width: -moz-fit-content; align-items: center; gap: 7px; margin: 6px 0; padding: 4px 11px 4px 9px; border-radius: 999px; background: #e7def7; color: #4b2a86; font-size: .82rem; font-weight: 800; line-height: 1.2; } .fam > span { display: flex; } .lg-line + .fam, .rc-sub + .fam { margin-left: auto; }
-.tk { margin: 16px 0; padding: 14px 16px; border-radius: 18px; background: #fdeef0; color: #3b1218; }
+.tk { --tk-bg: #fff8e4; --tk-fg: #3a2600; --tk-n: #8a5a00; --tk-off: #eadfc2; --tk-soft: #f3e4b6; margin: 26px 0 8px; color: var(--tk-fg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk { --tk-bg: #2b2416; --tk-fg: #fbeec6; --tk-n: #f3cf72; --tk-off: #4a4029; --tk-soft: #453a20; } }
+:root[data-theme="dark"] .tk { --tk-bg: #2b2416; --tk-fg: #fbeec6; --tk-n: #f3cf72; --tk-off: #4a4029; --tk-soft: #453a20; }
 .tk-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .tk-lk { border: 0; background: none; color: inherit; font: inherit; font-size: .88rem; text-decoration: underline; min-height: 44px; min-width: 44px; margin: -10px 0; cursor: pointer; }
-.tk-m { display: flex; align-items: center; gap: 14px; margin: 8px 0; } .tk-n { font-family: var(--font-display); font-size: 2.7rem; font-weight: 800; line-height: 1; color: #c10510; min-width: 1.1em; text-align: center; } .tk-t { font-weight: 700; }
-.tk-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; } .tk-dots i { width: 13px; height: 18px; border-radius: 4px; background: rgba(193,5,16,.18); } .tk-dots i.on { background: #e30613; }
-.tk-on, .tk-low, .tk-q { font-weight: 700; margin: 6px 0; } .tk-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .tk-a .btn { flex: 1 1 auto; min-height: 46px; }
-.tk.tk .btn { background: #fff; color: #3b1218; border-color: transparent; justify-content: center; text-align: center; } .tk.tk .btn.primary { background: #c10510; color: #fff; }
-.tk-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .tk-pick .btn { min-height: 46px; padding: 0; font-weight: 800; }
+.tk-m { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 10px; } .tk-n { font-family: var(--font-display); font-size: 2.7rem; font-weight: 800; line-height: 1; color: var(--tk-n); } .tk-t { font-weight: 700; }
+.tk-dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+.tk-dots i { position: relative; height: 34px; border-radius: 9px; border: 2px dashed var(--tk-off); }
+.tk-dots i.on, .tk-b, .tk-pick button { border: 0; background: linear-gradient(115deg, #d9a62e 0%, #f3d476 28%, #fff3c4 44%, #efc95f 58%, #d29a22 100%); color: #3a2600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 1px 3px rgba(80,50,0,.28); }
+.tk-dots i.on::after { content: "★"; position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: .95rem; color: #9a6a0a; }
+.tk-on, .tk-low, .tk-q { font-weight: 700; margin: 6px 0; } .tk-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tk-b { flex: 1 1 auto; min-height: 48px; padding: 8px 16px; border-radius: 999px; font: inherit; font-weight: 800; text-align: center; cursor: pointer; } .tk-b.soft { flex: 0 1 auto; background: var(--tk-soft); color: var(--tk-fg); box-shadow: none; font-weight: 700; }
+.tk-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .tk-pick button { min-height: 48px; padding: 0; border-radius: 12px; font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
 .wg-ask { display: flex; align-items: center; gap: 8px; } .wg-ask input { flex: 1; min-width: 0; font-size: 1.1rem; padding: 13px 14px; border-radius: 14px; } .wg-ask .btn { flex: none; margin: 0; padding: 13px 16px; font-weight: 900; border-radius: 14px; } .wg-ask .gold-mic { width: 48px; height: 48px; }
 .wg-sug:not(:empty) { display: grid; gap: 6px; margin: 8px 0; } .wg-sg { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 14px; padding: 10px 12px; font: inherit; cursor: pointer; } .wg-sg i { font-style: normal; font-size: 1.25rem; flex: none; } .wg-sg b, .wg-sg small { display: block; line-height: 1.3; } .wg-sg small { opacity: .75; }
 .wg-fr { display: flex; gap: 8px; margin-bottom: 8px; } .wg-fr .btn { margin: 0; } .wg-fr .btn:first-child { flex: 1; min-width: 0; text-align: left; display: block; } .wg-fr small { display: block; opacity: .75; font-weight: 600; } .wg-fr b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wg-fr .btn:last-child { font-size: 1.3rem; padding: 0 16px; }
@@ -574,6 +583,7 @@ nav.tabbar button[data-sec=meals] svg, nav.tabbar button[data-sec=bien] svg { fi
 nav.tabbar button[data-view=home], nav.tabbar button[data-view=home][aria-current="page"] { background: none; box-shadow: none; border: 0; outline: 0; }
 nav.tabbar button[data-view=home] svg, nav.tabbar button[data-view=home][aria-current="page"] svg { color: #b8860b; background: none; padding: 0; width: 26px; height: 26px; }
 nav.tabbar button[data-view=home] span, nav.tabbar button[data-view=home][aria-current="page"] span { color: #8a5a00; background: linear-gradient(120deg, #8a5a00, #b8860b 45%, #7a4e00 60%, #8a5a00); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabbar button[data-view=home] svg { color: #e9c46a !important; } :root:not([data-theme="light"]) nav.tabbar button[data-view=home] span { background-image: linear-gradient(120deg, #f6dc8c, #e9c46a) !important; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) nav.tabbar button[data-sec=news] { --sec: #b4bac4; } } :root[data-theme="dark"] nav.tabbar button[data-sec=news] { --sec: #b4bac4; }
 </style>
 
@@ -782,7 +792,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
 #bt-form { display: grid; gap: 8px; margin: 14px 0; } #bt-tabs { margin-top: 4px; }
 .bt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border-top: 1px solid var(--line); } .bt-row:first-child { border-top: 0; }
 .bt-row > .emo { font-size: 1.6rem; } .bt-open { background: none; border: 0; padding: 12px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; min-width: 0; }
-.toast.bt-undo { display: flex; gap: 10px; align-items: center; justify-content: space-between; text-align: left; z-index: 200; } .toast.bt-undo .btn { background: #fff; color: #14532d; flex: none; }
+.toast.bt-undo { display: flex; gap: 10px; align-items: center; justify-content: space-between; text-align: left; z-index: 200; } .toast.bt-undo .btn { background: #fff; color: #2a1f00; flex: none; }
 .bt-row.web { grid-template-columns: auto minmax(0, 1fr) auto auto; } a.bt-open { text-decoration: none; } .bt-st.web { color: #0b6e70; } @media (prefers-color-scheme: dark) { .bt-st.web { color: #5cc9cb; } } .bt-shop { display: block; text-align: center; margin-top: 14px; }
 .bt-star { background: none; border: 0; font-size: 1.6rem; line-height: 1; width: 44px; height: 44px; cursor: pointer; color: #b07a00; }
 .bt-st { font-weight: 700; } .bt-st.on { color: #1f8a4c; } .bt-st.soon { color: #b35c00; } .bt-st.off { color: var(--muted); }
@@ -815,6 +825,55 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
 .rec-t { font-size: 1.6rem; line-height: 1.15; margin: 12px 0 8px; } .rec-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .rec-meta .chip { cursor: default; }
 .recipe-body h4 { font-size: 1.25rem; margin: 22px 0 8px; } .recipe-body .fiche-ing { padding: 0; list-style: none; } .recipe-body .fiche-ing li { padding: 9px 0; margin: 0; border-top: 1px solid var(--line); } .recipe-body .fiche-ing li:first-child { border-top: 0; } .recipe-body .fiche-ing li.ingredient-section { margin: 8px 0 0; }
 .recipe-body .fiche-steps li { padding: 12px 10px; font-size: 1.05rem; line-height: 1.5; } .recipe-body .fiche-steps li.current { outline: 0; }
+</style>
+<style>
+/* ÉPURE (CéHa, 30/12, version A) : fond blanc ou noir, titres fins, un trait doré là où je suis, un trait de couleur par rubrique, plus de blocs dans des blocs.
+   Pour changer une couleur de rubrique : la liste --sec ci-dessous (jour, puis nuit). */
+:root { --title: "Cormorant Garamond", Georgia, serif; }
+:root, :root[data-view] { --bg: #fff; --surface: #fff; --surface-2: #f6f3ec; --fg: #171614; --muted: #615d56; --line: #ece6da; --accent: #171614; --accent-fg: #fff; --gold: #b98a1e; --under: #e6c566; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c0c0d; --surface: #0c0c0d; --surface-2: #1d1c1a; --fg: #fff; --muted: #b9b3a6; --line: #2b2823; --accent: #e6c566; --accent-fg: #1b1400; --gold: #e6c566; --link: #f0cf7c; --under: #e6c566; } :root:not([data-theme="light"])[data-view] { --bg: #0c0c0d; --surface: #0c0c0d; --surface-2: #1d1c1a; --fg: #fff; --muted: #b9b3a6; --line: #2b2823; --accent: #e6c566; --accent-fg: #1b1400; --gold: #e6c566; --link: #f0cf7c; --under: #e6c566; } }
+:root[data-theme="dark"] { --bg: #0c0c0d; --surface: #0c0c0d; --surface-2: #1d1c1a; --fg: #fff; --muted: #b9b3a6; --line: #2b2823; --accent: #e6c566; --accent-fg: #1b1400; --gold: #e6c566; --link: #f0cf7c; --under: #e6c566; } :root[data-theme="dark"][data-view] { --bg: #0c0c0d; --surface: #0c0c0d; --surface-2: #1d1c1a; --fg: #fff; --muted: #b9b3a6; --line: #2b2823; --accent: #e6c566; --accent-fg: #1b1400; --gold: #e6c566; --link: #f0cf7c; --under: #e6c566; }
+:root :is([data-sec=wx]) { --sec: #2f80c8 !important; --on-sec: #fff !important; } :root :is([data-sec=news]) { --sec: #6c675f !important; --on-sec: #fff !important; } :root :is([data-sec=good]) { --sec: #b8860b !important; --on-sec: #fff !important; } :root :is([data-sec=agenda]) { --sec: #c2415d !important; --on-sec: #fff !important; } :root :is([data-sec=rdv], [data-sec=doc]) { --sec: #b0507f !important; --on-sec: #fff !important; } :root :is([data-sec=culture]) { --sec: #7d55a6 !important; --on-sec: #fff !important; } :root :is([data-sec=shop], [data-sec=house], [data-sec=habits]) { --sec: #b8352f !important; --on-sec: #fff !important; } :root :is([data-sec=meals]) { --sec: #b9791f !important; --on-sec: #fff !important; } :root :is([data-sec=car]) { --sec: #c96224 !important; --on-sec: #fff !important; } :root :is([data-sec=lyon], [data-sec=transit], [data-sec=rail], [data-sec=metro], [data-sec=mybus], [data-sec=sync]) { --sec: #1b87a6 !important; --on-sec: #fff !important; } :root :is([data-sec=tarare]) { --sec: #c04a78 !important; --on-sec: #fff !important; } :root :is([data-sec=trip]) { --sec: #1d8791 !important; --on-sec: #fff !important; } :root :is([data-sec=guide]) { --sec: #6a58b8 !important; --on-sec: #fff !important; } :root :is([data-sec=auto], [data-sec=drive]) { --sec: #3558b4 !important; --on-sec: #fff !important; } :root :is([data-sec=near], [data-sec=loyal]) { --sec: #b8860b !important; --on-sec: #fff !important; } :root :is([data-sec=traf], [data-sec=admin], [data-sec=chores]) { --sec: #64748b !important; --on-sec: #fff !important; } :root :is([data-sec=gab]) { --sec: #c65a45 !important; --on-sec: #fff !important; } :root :is([data-sec=bien]) { --sec: #6d8f2d !important; --on-sec: #fff !important; } :root :is([data-sec=bienwarn], [data-sec=rappel]) { --sec: #b5761a !important; --on-sec: #fff !important; } :root :is([data-sec=ionic]) { --sec: #3f7fa8 !important; --on-sec: #fff !important; } :root :is([data-sec=cycle]) { --sec: #c2476f !important; --on-sec: #fff !important; } :root :is([data-sec=links]) { --sec: #4a67b0 !important; --on-sec: #fff !important; } :root :is([data-sec=keep]) { --sec: #7d55a6 !important; --on-sec: #fff !important; } :root :is([data-sec=papers]) { --sec: #9a6234 !important; --on-sec: #fff !important; } :root :is([data-sec=pray]) { --sec: #3a4d96 !important; --on-sec: #fff !important; } :root :is([data-sec=pharma], [data-sec=prices]) { --sec: #56913f !important; --on-sec: #fff !important; } :root :is([data-sec=shops]) { --sec: #1d8791 !important; --on-sec: #fff !important; } :root :is([data-sec=wish]) { --sec: #c94b82 !important; --on-sec: #fff !important; } :root :is([data-sec=tank]) { --sec: #c96224 !important; --on-sec: #fff !important; } :root :is([data-sec=energy]) { --sec: #1f8fb5 !important; --on-sec: #fff !important; } :root :is([data-sec=todo]) { --sec: #7a55b5 !important; --on-sec: #fff !important; } :root :is([data-sec=films]) { --sec: #2b2a28 !important; --on-sec: #fff !important; } :root :is([data-sec=books]) { --sec: #9b2b3f !important; --on-sec: #fff !important; } :root :is([data-sec=loved]) { --sec: #c9608a !important; --on-sec: #fff !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is([data-sec=wx]) { --sec: #6db4f2 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=news]) { --sec: #c9c3b6 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=good]) { --sec: #f0c648 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=agenda]) { --sec: #f07a93 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=rdv], [data-sec=doc]) { --sec: #e283b2 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=culture]) { --sec: #b48ade !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=shop], [data-sec=house], [data-sec=habits]) { --sec: #ee6a62 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=meals]) { --sec: #edb93f !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=car]) { --sec: #f3925a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=lyon], [data-sec=transit], [data-sec=rail], [data-sec=metro], [data-sec=mybus], [data-sec=sync]) { --sec: #4bbfe0 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=tarare]) { --sec: #ee86ae !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=trip]) { --sec: #4bc0ca !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=guide]) { --sec: #a597ee !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=auto], [data-sec=drive]) { --sec: #7c9af0 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=near], [data-sec=loyal]) { --sec: #f0c648 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=traf], [data-sec=admin], [data-sec=chores]) { --sec: #a3b1c6 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=gab]) { --sec: #f08c78 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=bien]) { --sec: #a4c95a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=bienwarn], [data-sec=rappel]) { --sec: #e9ae55 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=ionic]) { --sec: #7ab8de !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=cycle]) { --sec: #f07fa4 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=links]) { --sec: #8fa8f0 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=keep]) { --sec: #b48ade !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=papers]) { --sec: #d59c6a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=pray]) { --sec: #8b9be6 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=pharma], [data-sec=prices]) { --sec: #95cc7a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=shops]) { --sec: #4bc0ca !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=wish]) { --sec: #f08ab6 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=tank]) { --sec: #f3925a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=energy]) { --sec: #56c4e6 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=todo]) { --sec: #b494ec !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=films]) { --sec: #d8d3c8 !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=books]) { --sec: #e5798a !important; --on-sec: #16130c !important; } :root:not([data-theme="light"]) :is([data-sec=loved]) { --sec: #f4a7c3 !important; --on-sec: #16130c !important; } }
+:root[data-theme="dark"] :is([data-sec=wx]) { --sec: #6db4f2 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=news]) { --sec: #c9c3b6 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=good]) { --sec: #f0c648 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=agenda]) { --sec: #f07a93 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=rdv], [data-sec=doc]) { --sec: #e283b2 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=culture]) { --sec: #b48ade !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=shop], [data-sec=house], [data-sec=habits]) { --sec: #ee6a62 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=meals]) { --sec: #edb93f !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=car]) { --sec: #f3925a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=lyon], [data-sec=transit], [data-sec=rail], [data-sec=metro], [data-sec=mybus], [data-sec=sync]) { --sec: #4bbfe0 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=tarare]) { --sec: #ee86ae !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=trip]) { --sec: #4bc0ca !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=guide]) { --sec: #a597ee !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=auto], [data-sec=drive]) { --sec: #7c9af0 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=near], [data-sec=loyal]) { --sec: #f0c648 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=traf], [data-sec=admin], [data-sec=chores]) { --sec: #a3b1c6 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=gab]) { --sec: #f08c78 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=bien]) { --sec: #a4c95a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=bienwarn], [data-sec=rappel]) { --sec: #e9ae55 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=ionic]) { --sec: #7ab8de !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=cycle]) { --sec: #f07fa4 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=links]) { --sec: #8fa8f0 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=keep]) { --sec: #b48ade !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=papers]) { --sec: #d59c6a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=pray]) { --sec: #8b9be6 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=pharma], [data-sec=prices]) { --sec: #95cc7a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=shops]) { --sec: #4bc0ca !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=wish]) { --sec: #f08ab6 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=tank]) { --sec: #f3925a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=energy]) { --sec: #56c4e6 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=todo]) { --sec: #b494ec !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=films]) { --sec: #d8d3c8 !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=books]) { --sec: #e5798a !important; --on-sec: #16130c !important; } :root[data-theme="dark"] :is([data-sec=loved]) { --sec: #f4a7c3 !important; --on-sec: #16130c !important; }
+.view .card:not([data-sec=wx]):not(.pray-card), .view .card[data-sec]:not([data-sec=wx]):not(.pray-card) { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 14px 4px 10px; }
+.card h2, .card[data-sec] h2 { font-family: var(--title); font-weight: 600; font-size: 1.95rem; line-height: 1.1; color: inherit; }
+.view .card h2 > .badge { display: none; }
+.view .card[data-sec]:not([data-sec=wx]):not(.pray-card) h2 { display: block; }
+.view .card[data-sec]:not([data-sec=wx]):not(.pray-card) h2::after { content: ""; display: block; width: 38px; height: 3px; border-radius: 3px; background: var(--sec); margin-top: 9px; }
+.card[data-sec] .label, .label { color: var(--muted); letter-spacing: .06em; }
+.view .card[data-sec]:not([data-sec=wx]):not(.pray-card) .btn:not(.nv):not(.primary):not([aria-pressed="true"]) { background: var(--surface-2); color: var(--fg); }
+.view .card[data-sec]:not([data-sec=wx]):not(.pray-card) .btn.primary:not([aria-pressed]) { background: var(--accent); color: var(--accent-fg); }
+.view .card[data-sec]:not([data-sec=wx]):not(.pray-card) .seg { background: none; padding: 0; }
+input[type=text], input[type=date], input[type=time], input[type=search], input[type=tel], input[type=url], input[type=number], select, textarea, .datelbl, .ev-box { background: var(--surface-2); }
+.ev-row .datelbl, .ev-row select, .ev-row > input { background: var(--bg); }
+.linkbox { background: none !important; border: 0; padding: 10px 2px; } .linkbox .emo { font-size: 2.1rem; } .linkbox strong { font-family: inherit; font-weight: 700; hyphens: none; overflow-wrap: normal; }
+.cat-grid .chip, .cat-grid3 .chip, .cat-grid .chip.on, .cat-grid3 .chip.on { background: none; border: 0; color: var(--fg); } .cat-grid .chip .ci, .cat-grid3 .chip .ci { font-size: 1.9rem; }
+:is(.cat-grid, .cat-grid3) .chip:is(.on, [aria-pressed="true"]) span:last-child { box-shadow: 0 3px 0 var(--under); }
+.chip { background: var(--surface-2); }
+.route { background: none !important; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; box-shadow: none; } .route.best { border-top: 2px solid var(--under); box-shadow: none; }
+.notice, .notice.accent, .alerts > * { background: none !important; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 12px 0; } .alerts { gap: 0; } .alerts > :first-child { border-top: 0; }
+.gab-leg { background: none; padding: 10px 0; }
+.pager { background: var(--bg); box-shadow: none; border-radius: 0; } .pager.wk { border-radius: 22px; box-shadow: 0 2px 12px rgba(0,0,0,.14); }
+#fav-grid > .fiche, #meal-grid > .fiche { background: none; } #fav-grid .fiche .big.ph, #meal-grid .fiche .big.ph { border-radius: 18px; }
+.tcal { border: 0; padding: 0; background: none; } .tcal-big { background: none; color: var(--fg); font-family: var(--title); font-weight: 600; font-size: 1.5rem; } .tcal-grid button:not(.sel), .tcal-nav button { background: none; } .tcal-grid button.sel { color: var(--on-sec); }
+.wk-day.today .wk-d, .wk-day.today .wk-d small { color: var(--on-sec); }
+.ly-tt button { background: none; color: var(--fg); min-height: 0; padding: 6px 2px; } .ly-tt button b { background: var(--c); color: #fff; border-radius: 8px; padding: 3px 10px; margin-top: 4px; font-size: .92rem; }
+/* tuiles : l'icône seule, en couleur */
+.tiles { gap: 14px 8px; } .tile, .tile[data-sec] { background: none; color: var(--fg); text-shadow: none; box-shadow: none; padding: 8px 2px; font-family: var(--font-body); font-weight: 700; font-size: .98rem; align-content: start; }
+.tile svg, .tile[data-sec] svg { filter: none; color: var(--sec); width: 48px; height: 48px; } .tile .count { background: var(--under); color: #1b1400; }
+.subtile i { background: none; color: var(--sec); height: 46px; } .subtile svg { filter: none; width: 38px; height: 38px; }
+.subtile > span:not(.count) { border-radius: 0; padding: 2px 1px; } .subtile[aria-pressed="true"] > span:not(.count) { background: none; color: var(--fg); font-weight: 700; box-shadow: 0 3px 0 var(--under); }
+.subtile .count { background: var(--under); color: #1b1400; box-shadow: none; margin-right: -38px; }
+nav.tabbar { background: var(--bg); z-index: 7; } nav.tabbar button svg { filter: none !important; }
+nav.tabbar button[aria-current="page"] svg { background: none; color: var(--sec); padding: 0; width: 26px; height: 26px; } nav.tabbar button[aria-current="page"] span { box-shadow: 0 2px 0 var(--under); }
+.wg-sg { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 12px 2px; } .wg-sug { gap: 0; } .wg-sug > .wg-sg:first-child { border-top: 0; }
+button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; box-shadow: none; }
+.btn.loc-btn, .card[data-sec] .btn.loc-btn { background: var(--surface-2); color: var(--fg); border-color: transparent; box-shadow: none; }
+.truth, .dk-note { background: none; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; } .dk.tip summary { justify-content: flex-start; }
+.ly-tt button { box-shadow: none; justify-content: flex-start; }
+.rec-t, .recipe-body h4 { font-family: var(--title); font-weight: 600; } .rec-t { font-size: 2.1rem; } .recipe-body h4 { font-size: 1.6rem; }
+#talk-fab { background: var(--bg); box-shadow: 0 2px 10px rgba(0,0,0,.16), 0 0 0 1px var(--line); width: 52px; height: 52px; } #talk-fab svg { width: 32px; height: 32px; }
 </style>
 <div class="wrap">
   <header class="top">
@@ -1175,9 +1234,9 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
     <article class="card" data-sec="lyon">
       <h2>🏙️ Aller à Lyon</h2>
       <p class="muted" style="margin:2px 0 10px">Touche ton arrivée : je compare la voiture, le bus et le train depuis Tarare.</p>
-      <div id="ly-body"><div class="grid2" id="ly-dest"></div></div>
+      <div id="ly-body"><div class="ly-dest" id="ly-dest"></div></div>
       <div class="tk" data-tk></div>
-      <div class="label" style="margin-top:18px">🕐 Tous les horaires</div>
+      <div class="label" style="margin-top:18px">Tous les horaires</div>
       <div class="ly-tt" id="ly-tt"></div>
     </article>
     <article class="card" data-sec="traf">
@@ -1335,7 +1394,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
       <div id="meal-cart" hidden><div class="mc-p"><button class="btn" type="button" id="meal-minus" aria-label="Une personne de moins">−</button><span>👥 <strong id="meal-people">4</strong></span><button class="btn" type="button" id="meal-plus" aria-label="Une personne de plus">+</button></div><button class="btn primary" type="button" id="meal-add">🛒 Ajouter à mon panier</button></div>
     </article>
     <article class="card" data-sec="meals" id="myrec-card">
-      <h2 id="myrec-title">✍️ Ajouter ma recette</h2>
+      <h2 id="myrec-title">Ajouter ma recette</h2>
       <div class="row"><button class="btn primary" type="button" id="myrec-photo">📷 Photographier ma recette</button><button class="btn" type="button" id="myrec-clear" hidden>↩️ Recommencer</button></div>
       <div id="myrec-shots" hidden style="border:2px dashed var(--f-bd,#eebb9b);border-radius:16px;padding:10px;margin:8px 0">
         <div class="row" id="shots-thumbs" style="gap:8px;flex-wrap:wrap"></div>
@@ -1813,6 +1872,7 @@ buildTabbar();
 for (const card of document.querySelectorAll(".card[data-sec]")) {
   const h = card.querySelector("h2"); if (!h) continue;
   const b = el("span", { class: "badge" }); b.innerHTML = svg(SEC_ICON[card.dataset.sec] || ICONS.home);
+  for (const n of h.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { n.textContent = n.textContent.replace(/^\s*[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]+\s*/u, ""); break; } // titre sans émoji
   h.prepend(b);
 }
 /* ---------- page par page (CéHa, 25/12) ----------
@@ -2835,7 +2895,7 @@ function lyGroup(label, rows, col, ter, star) {
   return el("div", { style: "margin-top:12px" },
     el("div", { style: "font-weight:800", text: (star ? "⭐ " : "") + label + (rows.length ? ` · ${rows.length} départs` : "") }),
     rows.length ? (nx.length ? el("div", {}, ...nx.map(t => lyLeg(t, col, ter))) : el("p", { class: "small muted", text: "Plus de départ pour l'instant." })) : el("p", { class: "small muted", text: "😕 Aucun départ trouvé ce jour-là." }),
-    rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `🕐 Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
+    rows.length > 1 ? el("details", { style: "margin-top:6px" }, el("summary", { class: "small", text: lyDay === 0 ? `🕐 Tous les prochains passages (${rows.length}) · appuie sur « Demain » pour demain` : `Tous les horaires de la journée (${rows.length})` }), el("div", { style: "display:flex;flex-wrap:wrap" }, ...rows.map((t, i) => lyChip(t, lyDay === 0 && i === nextI)))) : null,
 null);
 }
 /* choisir une autre date : renvoie le nombre de jours à partir d'aujourd'hui */
@@ -3012,11 +3072,11 @@ let lyG = null;
 const lgHome = () => { if (lyG && lyG.home) return lyG.home; const f = favFind("maison"); return f && f.pos && distKm(f.pos, TARARE) < 25 ? { pos: f.pos, name: "Maison", ok: true } : { pos: TARARE, name: "Tarare centre" }; };
 function paintLyHop() {
   const box = $("#ly-dest"); if (!box) return;
-  box.replaceChildren(...lyDests().map(d => el("div", { style: "position:relative;display:grid" },
-    el("button", { class: "linkbox", type: "button", onclick: () => lyGo(d[0]) }, el("i", { class: "emo", text: d[1] }), el("strong", { text: d[2] })),
-    el("button", { type: "button", "aria-label": "Retirer " + d[2], text: "✕", style: "position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:24px;height:24px;font-size:.8rem;cursor:pointer", onclick: () => { favs = favs.filter(f => f.name !== d[0]); favSave(); } }))),
-    el("button", { class: "linkbox", type: "button", onclick: () => { openPage("move", "go"); $("#fav-box").open = true; $("#fav-box").scrollIntoView({ block: "start" }); $("#fav-name").focus(); } }, el("i", { class: "emo", text: "➕" }), el("strong", { text: "Ajouter un lieu" })));
-  $("#ly-tt").replaceChildren(...[["bus", "🚌", "216"], ["exp", "🚌", "110EX · 89EX"], ["ter", "🚆", "Train TER"]].map(([m, e, t]) => el("button", { class: "btn", type: "button", onclick: () => lyPick(0, () => { lyMode = m; lyDay = 0; }) }, e, el("br"), t)));
+  // une image et un nom, sans cadre ; pour retirer un lieu : Aller à… › Mes lieux préférés
+  const it = (e, n, f) => el("button", { type: "button", onclick: f }, el("span", { "aria-hidden": "true", text: e }), el("b", { text: n }));
+  box.replaceChildren(...lyDests().map(d => it(d[1], d[2].replace(/\s*\((?:gare|centre commercial|gare et centre commercial)\)$/i, ""), () => lyGo(d[0]))),
+    it("＋", "Ajouter", () => { openPage("move", "go"); $("#fav-box").open = true; $("#fav-box").scrollIntoView({ block: "start" }); $("#fav-name").focus(); }));
+  $("#ly-tt").replaceChildren(...[["bus", "🚌", ["216"], "#c93578"], ["exp", "🚌", ["110EX", "89EX"], "#d0050f"], ["ter", "🚆", ["Train TER"], "#0b6ea8"]].map(([m, e, t, c]) => el("button", { type: "button", style: "--c:" + c, onclick: () => lyPick(0, () => { lyMode = m; lyDay = 0; }) }, el("span", { "aria-hidden": "true", text: e }), el("div", {}, ...t.map(x => el("b", { text: x }))))));
 }
 /* 🎟️ Mon carnet TCL (CéHa, 30/12) : combien de voyages il me reste. Un geste = un voyage, avec « Annuler ». Synchronisé entre ses appareils. */
 const TK_MAX = 10, TK_MS = 2 * 36e5; // un voyage « toutes zones » vaut 2 h (guide TCL 2026)
@@ -3026,24 +3086,24 @@ const tkSet = (n, log) => { tkEdit = false; store.set("tclCarnet", { n: Math.max
 const tkBox = () => { const b = el("div", { class: "tk", "data-tk": "" }); tkFill(b); return b; };
 function tkPaint() { for (const b of document.querySelectorAll("[data-tk]")) tkFill(b); }
 function tkFill(box) {
-  const t = tkGet(), btn = (txt, f, cls = "btn", label) => el("button", Object.assign({ class: cls, type: "button", text: txt, onclick: f }, label ? { "aria-label": label } : {}));
+  const t = tkGet(), btn = (txt, f, cls = "tk-b soft", label) => el("button", Object.assign({ class: cls, type: "button", text: txt, onclick: f }, label ? { "aria-label": label } : {}));
   if (!t || tkEdit) {
     box.replaceChildren(el("div", { class: "tk-h" }, el("b", { text: "🎟️ Mon carnet TCL" }), t ? btn("✕", () => { tkEdit = false; tkPaint(); }, "tk-lk", "Fermer") : null),
       el("div", { class: "tk-q", text: "Combien de voyages te reste-t-il\u202f?" }),
-      el("div", { class: "tk-pick" }, ...Array.from({ length: TK_MAX + (t ? 1 : 0) }, (_, i) => TK_MAX - i).map(n => btn(String(n), () => tkSet(n, t ? t.log : [])))));
+      el("div", { class: "tk-pick" }, ...Array.from({ length: TK_MAX + (t ? 1 : 0) }, (_, i) => TK_MAX - i).map(n => btn(String(n), () => tkSet(n, t ? t.log : []), ""))));
     return;
   }
   const last = t.log[t.log.length - 1], end = last ? last + TK_MS : 0, on = end > Date.now(), max = Math.max(TK_MAX, t.n);
   box.replaceChildren(...[
     el("div", { class: "tk-h" }, el("b", { text: "🎟️ Mon carnet TCL" }), btn("Corriger", () => { tkEdit = true; tkPaint(); }, "tk-lk")),
-    el("div", { class: "tk-m" }, el("span", { class: "tk-n" + (t.n <= 2 ? " low" : ""), text: String(t.n) }), el("div", {}, el("div", { class: "tk-t", text: t.n > 1 ? "voyages restants" : t.n ? "voyage restant" : "Carnet fini" }),
-      max <= 20 ? el("div", { class: "tk-dots", "aria-hidden": "true" }, ...Array.from({ length: max }, (_, i) => el("i", { class: i < t.n ? "on" : "" }))) : null)),
+    el("div", { class: "tk-m" }, el("span", { class: "tk-n" + (t.n <= 2 ? " low" : ""), text: String(t.n) }), el("div", { class: "tk-t", text: t.n > 1 ? "voyages restants" : t.n ? "voyage restant" : "Carnet fini" })),
+    max <= 20 ? el("div", { class: "tk-dots", "aria-hidden": "true" }, ...Array.from({ length: max }, (_, i) => el("i", { class: i < t.n ? "on" : "" }))) : null,
     on ? el("div", { class: "tk-on", text: `Voyage en cours, valable jusqu’à ${hm(new Date(end))}` }) : null,
     t.n <= 2 ? el("div", { class: "tk-low", text: t.n ? "⚠️ Pense à racheter un carnet" : "⚠️ Rachète un carnet avant de partir" }) : null,
     el("div", { class: "tk-a" },
-      t.n ? btn("J’utilise un voyage", () => { tkSet(t.n - 1, [...t.log, Date.now()]); }, "btn primary") : null,
+      t.n ? btn("J’utilise un voyage", () => { tkSet(t.n - 1, [...t.log, Date.now()]); }, "tk-b") : null,
       on ? btn("Annuler", () => tkSet(t.n + 1, t.log.slice(0, -1))) : null,
-      t.n <= 2 ? btn("Nouveau carnet", () => tkSet(t.n + TK_MAX, t.log), t.n ? "btn" : "btn primary") : null)].filter(Boolean));
+      t.n <= 2 ? btn("Nouveau carnet", () => tkSet(t.n + TK_MAX, t.log), t.n ? "tk-b soft" : "tk-b") : null)].filter(Boolean));
 }
 /* Le trajet le plus zen (CéHa, 30/12) : peu de changements, peu de marche, peu de conduite, pas de correspondance trop serrée. Plus petit = plus calme. */
 function zenScore(legs, driveMin, cityPark, totalMin) {
@@ -5221,7 +5281,7 @@ function drawCatChips() {
   const cur = $("#myrec-cat").value || "plat";
   $("#myrec-catchips").replaceChildren(...CATCHIPS.map(([c, t]) => el("button", { class: "chip" + (cur === c ? " on" : ""), type: "button", "aria-pressed": String(cur === c), onclick: () => { $("#myrec-cat").value = c; drawCatChips(); } }, el("span", { class: "ci", text: t.split(" ")[0] }), el("span", { text: t.split(" ").slice(1).join(" ") }))));
 }
-const myrecReset = () => { ocrTexts = []; shots = []; myrecEdit = null; myrecFrom = null; $("#myrec-form").reset(); $("#myrec-cat").value = (["fav", "carnet"].includes(mealCat) ? "plat" : mealCat); $("#myrec-people").value = String([1, 2, 3, 4, 5, 6, 8].includes(mealPeople) ? mealPeople : 4); $("#myrec-title").textContent = "✍️ Ajouter ma recette"; $("#myrec-save").textContent = "➕ Ajouter à mes recettes"; $("#myrec-clear").hidden = true; $("#myrec-draftbar").hidden = true; $("#myrec-raw").hidden = true; drawCatChips(); };
+const myrecReset = () => { ocrTexts = []; shots = []; myrecEdit = null; myrecFrom = null; $("#myrec-form").reset(); $("#myrec-cat").value = (["fav", "carnet"].includes(mealCat) ? "plat" : mealCat); $("#myrec-people").value = String([1, 2, 3, 4, 5, 6, 8].includes(mealPeople) ? mealPeople : 4); $("#myrec-title").textContent = "Ajouter ma recette"; $("#myrec-save").textContent = "➕ Ajouter à mes recettes"; $("#myrec-clear").hidden = true; $("#myrec-draftbar").hidden = true; $("#myrec-raw").hidden = true; drawCatChips(); };
 myrecReset();
 function myrecFill(o, msg) {
   $("#myrec-name").value = o.n || ""; $("#myrec-cat").value = o.c || "plat"; document.querySelectorAll("#myrec-appl input").forEach(x => { x.checked = (o.a || []).includes(x.value); }); $("#myrec-min").value = o.m || ""; $("#myrec-diff").value = o.d || "";
@@ -6602,9 +6662,9 @@ function renderRamadan() {
     })),
     el("p", { class: "small", text: `✅ ${done} jour${done > 1 ? "s" : ""} jeûné${done > 1 ? "s" : ""} · ⏳ ${owed} à rattraper` }),
     el("p", { class: "small muted", text: "Touche un jour : ✅ jeûné, encore une fois : ⏳ à rattraper." }),
-    owed || made ? el("div", { class: "row" },
+    ...(owed || made ? [el("div", { class: "row" },
       owed ? el("button", { class: "btn", type: "button", text: "✔️ J'ai rattrapé un jour", onclick: () => { store.set("fastMade", made + 1); renderRamadan(); } }) : null,
-      made ? el("button", { class: "btn", type: "button", text: `↩️ Annuler (${made} rattrapé${made > 1 ? "s" : ""})`, onclick: () => { store.set("fastMade", made - 1); renderRamadan(); } }) : null) : null);
+      made ? el("button", { class: "btn", type: "button", text: `↩️ Annuler (${made} rattrapé${made > 1 ? "s" : ""})`, onclick: () => { store.set("fastMade", made - 1); renderRamadan(); } }) : null)] : []));
 }
 $("#ram-start").addEventListener("change", e => { if (e.target.value) { store.set("ramStart", e.target.value); renderRamadan(); } });
 /* Scène du moment : soleil levant, soleil, soleil couchant ou lune et étoile (heures réelles du soleil) */
