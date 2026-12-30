@@ -3277,7 +3277,7 @@ async function lgMode(kind, q) {
 async function lgLast(kind, q) {
   const lim = q.dayStart + 26.5 * 36e5;
   if (kind === "bus") { const l = await lgBus(LG_GDL, PL.tar.pos, lim, true, 2), t = l.map(x => lgT(x[0].startTime)).filter(x => x >= q.dayStart); return t.length ? { t: Math.max(...t), at: "Gorge de Loup" } : null; }
-  const l = (await lgRides(kind, q.D.pos, true, lim, true)).filter(x => !x.some(y => y.cancelled) && lgT(x[0].startTime) >= q.dayStart);
+  const l = (await lgRides(kind, q.D.pos, true, lim, true)).filter(x => !x.some(y => y.cancelled || lgSay(y).cut) && lgT(x[0].startTime) >= q.dayStart);
   return l.length ? { t: Math.max(...l.map(x => lgT(x[0].startTime))), at: q.D.name } : null;
 }
 /* --- écran --- */
