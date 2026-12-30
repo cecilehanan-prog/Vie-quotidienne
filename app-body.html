@@ -4188,7 +4188,7 @@ const lineDot = l => { if (l.routeColor && /^[0-9a-f]{6}$/i.test(l.routeColor)) 
 const stepColor = l => NET[netOf(l)] || MAP_COL(l.mode);
 const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram" : isRail(m) ? "Train" : /COACH/.test(m) ? "Car" : "Bus";
 /* CéHa, 29/12 : le type ET le numéro du train partout (« Train TER 886607 »), pour ne jamais se demander si c'est un TGV */
-const trainNo = l => (/\d{3,}/.exec(l.tripShortName || "") || /\d{3,}/.exec(l.routeShortName || "") || [""])[0].replace(/^8(?=\d{5}$)/, "");
+const trainNo = l => (/(?:^|\D)(\d{3,6})(?!\d)/.exec(l.tripShortName || "") || /(?:^|\D)(\d{3,6})(?!\d)/.exec(l.routeShortName || "") || ["", ""])[1].replace(/^8(?=\d{5}$)/, "");
 const isTER = l => isRail(l.mode) && (/\bTER\b/i.test([l.routeShortName, l.displayName, l.routeLongName, l.agencyName].join(" ")) || (+l.routeType === 106 && /sncf/i.test(l.agencyName || "")));
 const isRER = l => isRail(l.mode) && /^rer$/i.test(String(l.agencyName || "").trim()) && !!l.routeShortName;
 const rideName = l => { if (isTER(l)) return "Train TER"; if (isRER(l)) return "RER " + l.routeShortName; if (!isRail(l.mode)) return modeWord(l.mode); if (/eurostar/i.test(l.agencyName || "")) return "Eurostar"; const k = String(/->/.test(l.routeShortName || "") ? "" : l.routeShortName || (/sncf/i.test(l.agencyName || "") ? l.displayName : "") || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
