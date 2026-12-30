@@ -286,6 +286,10 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 .tk-on, .tk-low, .tk-q { font-weight: 700; margin: 6px 0; } .tk-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .tk-a .btn { flex: 1 1 auto; min-height: 46px; }
 .tk.tk .btn { background: #fff; color: #3b1218; border-color: transparent; justify-content: center; text-align: center; } .tk.tk .btn.primary { background: #c10510; color: #fff; }
 .tk-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .tk-pick .btn { min-height: 46px; padding: 0; font-weight: 800; }
+.wg-ask { display: flex; align-items: center; gap: 8px; } .wg-ask input { flex: 1; min-width: 0; font-size: 1.1rem; padding: 13px 14px; border-radius: 14px; } .wg-ask .btn { flex: none; margin: 0; padding: 13px 16px; font-weight: 900; border-radius: 14px; } .wg-ask .gold-mic { width: 48px; height: 48px; }
+.wg-sug:not(:empty) { display: grid; gap: 6px; margin: 8px 0; } .wg-sg { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 14px; padding: 10px 12px; font: inherit; cursor: pointer; } .wg-sg i { font-style: normal; font-size: 1.25rem; flex: none; } .wg-sg b, .wg-sg small { display: block; line-height: 1.3; } .wg-sg small { opacity: .75; }
+.wg-fr { display: flex; gap: 8px; margin-bottom: 8px; } .wg-fr .btn { margin: 0; } .wg-fr .btn:first-child { flex: 1; min-width: 0; text-align: left; display: block; } .wg-fr small { display: block; opacity: .75; font-weight: 600; } .wg-fr b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wg-fr .btn:last-child { font-size: 1.3rem; padding: 0 16px; }
+#wg-page .lg-line { flex-wrap: wrap; } #wg-page .lg-line .p { margin-left: auto; } .wg-opt { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; } .wg-opt .btn { margin: 0; } .wg-alt .wg-sg, .wg-more summary { margin-top: 8px; } .wg-more summary { font-weight: 800; padding: 10px 2px; cursor: pointer; } .wg-air .btn.primary { display: block; text-align: center; }
 .lg-info { border-radius: 14px; padding: 10px 12px; background: var(--surface-2); font-size: .92rem; } .lg-info.bad { border: 2px solid #d33; } .lg-info a { display: block; margin-top: 4px; }
 .ly-next { cursor: pointer; font: inherit; }
 .ly-next-card { display: grid; gap: 4px; background: var(--surface); border-radius: 14px; padding: 14px; margin: 12px 0; }
@@ -1138,16 +1142,19 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
   <!-- ===== TRAJETS ===== -->
   <section class="view" id="view-move" hidden>
     <article class="card" data-sec="car" id="voice-card">
-      <h2>Dis-moi où tu vas</h2>
-      <div class="row" style="align-items:center;gap:12px"><button class="gold-mic" type="button" id="voice-go" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><span>Appuie sur le micro et parle</span></div>
-      <div id="fav-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"></div>
+      <h2>Où veux-tu aller ?</h2>
+      <p class="small muted" style="margin:2px 0 8px">Une ville, une adresse, une gare… partout dans le monde.</p>
+      <div class="wg-ask"><button class="gold-mic" type="button" id="voice-go" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><input type="text" id="tr-to" placeholder="Écris ou parle" aria-label="Destination" autocomplete="off" enterkeyhint="go"><button class="btn primary" type="button" id="tr-go" aria-label="Chercher les façons d’y aller">GO</button></div>
+      <div id="tr-sug" class="wg-sug"></div>
+      <div id="fav-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0"></div>
+      <div id="tr-quick" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px"></div>
       <details id="fav-box" class="small"><summary>⭐ Mes lieux préférés : ajouter ou changer</summary>
         <ul id="fav-list" class="fv-list" role="list"></ul>
-        <form class="inline" id="fav-form"><input type="text" id="fav-name" placeholder="Nom (ex. Maison, Grande Mosquée)" aria-label="Nom du lieu"><input type="text" id="fav-addr" placeholder="Adresse (vide = ce que j'ai écrit dans 🔴)" aria-label="Adresse"><button class="btn" type="submit">⭐ Garder</button></form>
+        <form class="inline" id="fav-form"><input type="text" id="fav-name" placeholder="Nom (ex. Maison, Grande Mosquée)" aria-label="Nom du lieu"><input type="text" id="fav-addr" placeholder="Adresse complète" aria-label="Adresse"><button class="btn" type="submit">⭐ Garder</button></form>
         <div id="fav-sug" style="display:grid;gap:6px;margin:8px 0"></div>
         <p class="small" id="fav-msg" style="font-weight:700" aria-live="polite"></p>
         <p class="small muted">Dis aussi : « Ma maison, c'est au … » ou « Enregistre la Grande Mosquée dans mes lieux ».</p></details>
-      <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »</p>
+      <p class="small muted">Par exemple :<br>• « Je dois arriver à Lyon à 20h »<br>• « J’ai raté mon train »<br>• « Je veux aller à Lyon, le moins cher »<br>• « Je veux aller à Bruxelles demain à 8h »</p>
     </article>
     <article class="card" data-sec="gab">
       <h2>🎒 Trajet de Gabriel · lycée de Cibeins</h2>
@@ -1178,20 +1185,7 @@ input[type=text], input[type=date], input[type=time], input[type=search], input[
       <div class="alerts" id="trip-alerts"></div>
     </article>
     <article class="card" data-sec="car">
-      <h2>🧭 Aller à…</h2>
-      <p class="small muted">Je compare le trajet le plus rapide en bus, en train, en voiture ou avec une partie en voiture et une partie en transports.</p>
-      <div class="go-row"><span class="go-ic">🟢</span><input type="text" id="tr-from" value="📍 Ma position" aria-label="Départ"><button class="btn loc-btn" type="button" id="tr-here" hidden title="Ma position">📍 Me localiser</button></div>
-      <div class="go-row"><span class="go-ic">🔴</span><input type="text" id="tr-to" placeholder="Où vas-tu ? (gare, ville, adresse)" aria-label="Destination"><button class="btn" type="button" id="tr-star" aria-label="Garder ce lieu en favori" title="Garder en favori">⭐</button></div>
-      <details id="tr-hist" style="margin:8px 0"><summary>🕘 Mes dernières destinations</summary><div class="hist-list" id="tr-quick"></div></details>
-      <div class="go-row"><div class="seg" role="group" id="tr-when"><button class="btn" type="button" data-arr="0" aria-pressed="true">🟢 Partir à</button><button class="btn" type="button" data-arr="1" aria-pressed="false">🔴 Arriver à</button></div></div>
-      <div class="go-row"><span class="go-ic">⏰</span><input type="time" id="tr-time" aria-label="Heure"></div>
-      <div class="go-row"><span class="go-ic">📅</span><input type="date" id="tr-date" aria-label="Jour"></div>
-      <div class="tabs" id="tr-day"><button class="btn" type="button" data-d="0">Aujourd'hui</button><button class="btn" type="button" data-d="1">Demain</button><button class="btn" type="button" data-d="2">Après-demain</button></div>
-      <button class="btn primary go-btn go-big" type="button" id="tr-go" aria-label="Chercher les façons d'y aller">GO</button>
-      <p class="small muted" id="tr-msg"></p>
-      <div class="tabs" id="tr-filter" hidden></div>
-      <div id="tr-res"></div>
-      <div class="label" style="margin-top:12px">🚌 Cars longue distance</div>
+      <div class="label">🚌 Cars longue distance et covoiturage</div>
       <div class="grid2" id="tr-coach"></div>
     </article>
     <article class="card" data-sec="drive">
@@ -1851,7 +1845,7 @@ const PAGES = {
     ["traf", "Info trafic", "traf", "car", "#home-alerts"], ["dem", "Démarches", "admin", "admin", "#home-reminders", itemsIn("#home-reminders")], ["todo", "À faire", "todo", "todo", "#todo-list", itemsIn("#todo-list")], ["sync", "Synchro", PIC.sync, "sync", "#sync-msg"]],
   home2: [["shop", "Courses", "shop", "shop", "#shop-list, #shop-recipes", numIn("#shop-count")], ["pharma", "Pharmacie", "pharma", "pharma", "#pharma-list", numIn("#pharma-count")], ["shops", "Boutiques", "shops", "shops", "#bt-tabs"], ["loyal", "Cartes fidélité", "loyal", "loyal", "#loyal-list"], ["wish", "Envies", "wish", "wish", "#wish-list", numIn("#wish-count")],
     ["chores", "Tâches", "chores", "chores", "#chore-list"], ["prices", "Prix", "prices", "prices", "#pr-list"], ["tank", "Carburant", "tank", "tank", "#tank-list"], ["energy", "Élec. et eau", "energy", "energy", "#meter-list"]],
-  move: [["go", "Aller à…", "car", "car", "#voice-card, #tr-to"], ["tarare", "Tarare", PIC.bus, "tarare", "#ta-body"], ["lyon", "Lyon", PIC.bus, "lyon", "#ly-body"], ["rail", "Trains", "rail", "rail", "#dep-res"],
+  move: [["go", "Aller à…", "car", "car", "#voice-card, #tr-coach"], ["tarare", "Tarare", PIC.bus, "tarare", "#ta-body"], ["lyon", "Lyon", PIC.bus, "lyon", "#ly-body"], ["rail", "Trains", "rail", "rail", "#dep-res"],
     ["traf", "Info trafic", "traf", "traf", "#trip-alerts"], ["drive", "En voiture", "drive", "drive", "#fuel-body"], ["near", "Près de moi", "near", "near", "#around-find"], ["gab", "Gabriel", PIC.bag, "gab", "#gab-move-body"]],
   trip: [["guide", "Visiter une ville", PIC.map, "guide", "#guide-q"], ["plan", "Préparer un voyage", "trip", "trip", "#trip-to"], ["tickets", "Mes billets", PIC.ticket, "trip", "#vt-list", numIn("#vt-count")], ["dreams", "Mes envies", PIC.heart, "trip", "#dream-list"], ["apps", "Mes applis", PIC.apps, "trip", "#my-apps"]],
   auto: [["cars", "Mes véhicules", "auto", "auto", "#auto-list, #auto-add"], ["permit", "Mon permis", PIC.id, "auto", "#permit-row"]],
@@ -2636,7 +2630,7 @@ async function loadFuel() {
 /* ---------- transports en commun ---------- */
 const NETS = {
   lyon: { name: "Lyon (TCL)", center: [45.764, 4.8357], radius: 20, links: [
-    ["https://www.tcl.fr/perturbations-et-travaux", "Perturbations TCL", "Métro, tram, bus en direct"],
+    ["https://www.tcl.fr/se-deplacer/info-trafic", "Perturbations TCL", "Métro, tram, bus en direct"],
     ["https://www.tcl.fr/itineraires", "Itinéraire TCL", "Calculer un trajet"],
     ["https://www.tcl.fr/titres-et-tarifs", "Tickets et tarifs", "Ticket, Pass, appli TCL"],
   ] },
@@ -3015,7 +3009,7 @@ const LG = { conso: 5.5, toll: 1.8, ter: 12.8, park: 5,
 // la voiture des trajets est la C-HR de CéHa : elle est bleue
 const LG_MODES = [["car", "🚙 Voiture", "#f26b1d"], ["pr", "🅿️ Parc relais + bus", "#e30613"], ["ter", "🚆 Train TER", "#0e7fc0"], ["bus", "🚌 Bus 216", "#e0508f"]];
 let lyG = null;
-const lgHome = () => { const f = favFind("maison"); return f && f.pos && distKm(f.pos, TARARE) < 25 ? { pos: f.pos, name: "Maison", ok: true } : { pos: TARARE, name: "Tarare centre" }; };
+const lgHome = () => { if (lyG && lyG.home) return lyG.home; const f = favFind("maison"); return f && f.pos && distKm(f.pos, TARARE) < 25 ? { pos: f.pos, name: "Maison", ok: true } : { pos: TARARE, name: "Tarare centre" }; };
 function paintLyHop() {
   const box = $("#ly-dest"); if (!box) return;
   box.replaceChildren(...lyDests().map(d => el("div", { style: "position:relative;display:grid" },
@@ -3107,6 +3101,34 @@ function lgAlertOn(a, l) {
   return D.length > 1 && /\bau\b|jusqu/i.test(txt) ? +day >= Math.min(...D) && +day <= Math.max(...D) : D.includes(+day);
 }
 const lgAlerts = l => (l.alerts || []).filter(a => lgAlertOn(a, l)).sort((a, b) => lgIsStrike(b) - lgIsStrike(a));
+/* « ne circulera pas jusqu'à 7h, puis de 12h30 à 14h » → créneaux en minutes. Si la phrase n'est pas claire : aucun créneau, on affiche le texte tel quel. */
+const lgTxt = a => String(a.descriptionText || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\\n|\s+/g, " ").trim();
+function lgCuts(a) {
+  const H = "(\\d{1,2})\\s*h\\s*(\\d{2})?", out = [], mn = (h, m) => +h * 60 + +(m || 0);
+  for (const p of lgTxt(a).split(/\.\s|\.$/)) {
+    let m = new RegExp("circuler(?:a|ont) qu['’]\\s?à partir de " + H, "i").exec(p); if (m) { out.push([0, mn(m[1], m[2])]); continue; }
+    if (!/ne circuler(?:a|ont) pas|sera interrompue?|seront interrompue?s/i.test(p)) continue;
+    m = new RegExp("jusqu['’]à " + H, "i").exec(p); if (m) out.push([0, mn(m[1], m[2])]);
+    for (const x of p.matchAll(new RegExp("\\bde " + H + "(?: du matin)? à " + H, "gi"))) { const b = mn(x[1], x[2]), e = mn(x[3], x[4]); out.push([b, e <= b ? e + 1440 : e]); }
+    m = new RegExp("à partir de " + H, "i").exec(p); if (m) out.push([mn(m[1], m[2]), 1620]);
+  }
+  return out;
+}
+const lgHM = m => { m %= 1440; return `${Math.floor(m / 60)}\u00a0h${m % 60 ? "\u00a0" + pad(m % 60) : ""}`; };
+const lgCutTxt = C => C.sort((a, b) => a[0] - b[0]).map(([a, b]) => a === 0 ? `jusqu’à ${lgHM(b)}` : b >= 1620 ? `après ${lgHM(a)}` : `de ${lgHM(a)} à ${lgHM(b)}`).join(", ");
+/* ce qu'il faut dire d'une ligne : coupée à cette heure-là, en grève à un autre moment, ou autre alerte */
+function lgSay(l) {
+  const n = lgLine(l), A = lgAlerts(l).filter(a => a.effect !== "ACCESSIBILITY_ISSUE"), S = A.filter(lgIsStrike), warns = []; let cut = false;
+  if (S.length) {
+    const C = S.flatMap(lgCuts), s = new Date(l.startTime), e = new Date(l.endTime), a = s.getHours() * 60 + s.getMinutes(), b = a + (e - s) / 60000, hit = C.filter(c => b > c[0] && a < c[1]);
+    cut = hit.length > 0;
+    warns.push(cut ? `${n} en grève, arrêté ${lgCutTxt(hit)}` : C.length ? `${n} en grève : pas de coupure annoncée à cette heure` : `${n} : ${S[0].headerText}`);
+  }
+  A.filter(a => !lgIsStrike(a)).slice(0, 1).forEach(a => warns.push(`${n} : ${a.headerText || "perturbation signalée"}`));
+  return { warns, cut, strikes: S.map(a => [n, a]) };
+}
+const lgStrikeLine = (n, x) => { const C = lgCuts(x); return C.length ? `${n} : arrêté ${lgCutTxt(C)}` : `${n} : ${(lgTxt(x).split(/\.\s/)[0] || x.headerText).slice(0, 180)}`; };
+const lgStrikeBox = S => [...new Map(S.map(([n, x]) => [n + x.descriptionText, [n, x]])).values()].filter(([, x]) => x.descriptionText).map(([n, x]) => el("div", { class: "lg-info bad", style: "margin:12px 0" }, el("b", { text: `⚠️ ${n} : ${x.headerText}` }), el("div", { text: lgTxt(x).slice(0, 400) })));
 const lgLine = l => isRail(l.mode) ? rideFull(l) : /SUBWAY|METRO/.test(l.mode) ? "Métro " + l.routeShortName : /TRAM/.test(l.mode) ? "Tram " + l.routeShortName : /FUNI/.test(l.mode) ? "Funiculaire" : "Bus " + (l.routeShortName || "");
 /* --- calcul d'un mode --- */
 const lgT = x => +new Date(x), lgRide = l => l.mode !== "WALK" && l.mode !== "CAR";
@@ -3172,8 +3194,8 @@ async function lgMode(kind, q) {
       if (back) { start = a; end = b + car.ms; steps = [...mid.slice(0, -1), carStep(b), endStep(end, home.name)]; }
       else { start = a - park - car.ms; end = b; steps = [carStep(start), parkStep(start + car.ms), ...mid]; }
     }
-    const warns = [], strikes = []; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); lgAlerts(l).slice(0, 2).forEach(x => { const n = lgLine(l); warns.push(`${n} : ${x.headerText || "perturbation signalée"}`); if (lgIsStrike(x)) strikes.push([n, x]); }); });
-    return { kind, legs, rides, zen: zenScore(legs, car.ms / 60000, kind === "car" && !back, (end - start) / 60000), start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], strikes, off: legs.some(l => l.cancelled),
+    const warns = [], strikes = []; let cut = false; legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? rideFull(l) : "Bus " + (l.routeShortName || "")} supprimé`); const r = lgSay(l); warns.push(...r.warns); strikes.push(...r.strikes); cut = cut || r.cut; });
+    return { kind, legs, rides, zen: zenScore(legs, car.ms / 60000, kind === "car" && !back, (end - start) / 60000), start: new Date(start), end: new Date(end), min: Math.round((end - start) / 60000), steps, cost: c, warns: [...new Set(warns)], strikes, off: cut || legs.some(l => l.cancelled),
       plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(x => x.pts).map(x => ({ pts: x.pts, color: MAP_COL(x.l.mode), walk: x.l.mode === "WALK", from: x.l.from && x.l.from.name })); const cs = { pts: car.pts, color: "#f26b1d", walk: false, from: back ? pn : home.name }; const all = back ? [...sg, cs] : [cs, ...sg]; all.startName = back ? D.name : home.name; all.endName = back ? home.name : D.name; return all; } };
   };
   if (kind === "car") return [mk([])];
@@ -3202,8 +3224,8 @@ function lgOpen(o) {
   const g = lyG, d = g.D.pos, back = !!g.dir;
   const to = back ? lgHome().pos : o.kind === "car" ? d : o.kind === "pr" ? PL.prl.pos : PL.tar.pos;
   openTripPage({ steps: o.steps, start: o.start, end: o.end, dur: o.min * 60, warns: o.warns, plan: o.plan,
-    extra: [...new Map(o.strikes.map(([n, x]) => [n, x])).entries()].filter(([, x]) => x.descriptionText).map(([n, x]) => el("div", { class: "lg-info bad", style: "margin:12px 0" }, el("b", { text: `⚠️ ${n} : ${x.headerText}` }), el("div", { text: String(x.descriptionText).replace(/\\n|\n+/g, " ").slice(0, 400) }))).concat([el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: `${o.cost.eur == null ? "Total inconnu" : "Total : " + lgEur(o.cost.eur)}` }), famBadge(o.cost.fam), ...o.cost.lines.map(([t, v]) => el("div", { text: t + (v == null ? "" : " = " + euro(v)) })), o.kind === "car" && !back ? el("div", { text: "🅿️ Stationnement à Lyon non compris" }) : null)]),
-    acts: [[`https://waze.com/ul?ll=${lgLL(to)}&navigate=yes`, back ? "Waze jusqu'à la maison" : o.kind === "car" ? "Y aller avec Waze" : "Waze jusqu'au parking"], ...(o.kind === "ter" ? [["https://www.sncf-connect.com/", "Billet SNCF Connect"]] : [])] });
+    extra: lgStrikeBox(o.strikes).concat([el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: `${o.cost.eur == null ? "Total inconnu" : "Total : " + lgEur(o.cost.eur)}` }), famBadge(o.cost.fam), ...o.cost.lines.map(([t, v]) => el("div", { text: t + (v == null ? "" : " = " + euro(v)) })), o.kind === "car" && !back ? el("div", { text: "🅿️ Stationnement à Lyon non compris" }) : null)]),
+    acts: [[`https://waze.com/ul?ll=${lgLL(to)}&navigate=yes`, back ? "Waze jusqu'à l'arrivée" : o.kind === "car" ? "Y aller avec Waze" : "Waze jusqu'au parking"], ...(o.kind === "ter" ? [["https://www.sncf-connect.com/", "Billet SNCF Connect"]] : [])] });
 }
 function lgCard(kind, r, tags) {
   const [, name, col] = LG_MODES.find(m => m[0] === kind), g = lyG;
@@ -3244,10 +3266,10 @@ function lgPaint() {
 /* une seule ligne « grève » : alertes officielles des lignes du trajet, puis la presse */
 function lgStrikePaint(done) {
   const g = lyG, box = $("#lg-strike"); if (!box) return;
-  const m = new Map(); LG_MODES.forEach(([k]) => (g.res[k]?.list || []).slice(0, 4).forEach(o => o.strikes.forEach(([n, x]) => m.set(n + x.headerText, `${n} : ${x.headerText}`))));
+  const m = new Map(); LG_MODES.forEach(([k]) => (g.res[k]?.list || []).slice(0, 4).forEach(o => o.strikes.forEach(([n, x]) => m.set(lgStrikeLine(n, x), lgStrikeLine(n, x)))));
   const news = Array.isArray(g.news) ? g.news : [], bad = m.size || news.length;
   box.classList.toggle("bad", !!bad);
-  box.replaceChildren(...(bad ? [el("b", { text: "⚠️ Grève annoncée : horaires à vérifier la veille" }), ...[...m.values()].slice(0, 4).map(t => el("div", { text: t })), ...news.map(i => el("a", { href: i.link, target: "_blank", rel: "noopener", text: `${new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${i.title}` }))]
+  box.replaceChildren(...(bad ? [el("b", { text: "⚠️ Grève annoncée : horaires à vérifier la veille" }), ...[...m.values()].slice(0, 6).map(t => el("div", { text: t })), ...news.map(i => el("a", { href: i.link, target: "_blank", rel: "noopener", text: `${new Date(i.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${i.title}` }))]
     : !done || g.news === undefined ? ["Je vérifie les grèves…"]
     : Array.isArray(g.news) ? ["Aucune grève repérée sur ces lignes ni dans la presse de la semaine"]
     : LG_MODES.some(([k]) => k !== "car" && g.res[k]?.list?.length) ? ["Aucune grève signalée sur ces lignes par le réseau (presse non vérifiée)"] : ["Je n'ai pas pu vérifier les grèves. Regarde les liens en bas de page."]));
@@ -3274,8 +3296,9 @@ function lgHead() {
   page.querySelector(".tp-title").replaceChildren(el("b", { text: g.D.name }), el("small", { text: g.dir ? `${g.D.name} → ${home.name}` : `Départ : ${home.name}` }));
 }
 function lyGo(id) {
-  const d = lyDests().find(x => x[0] === id); if (!d) return; lgClose();
-  lyG = { D: { name: d[2], pos: d[3] }, dir: 0, day: 0, arr: false, t: ["", ""], res: {}, last: {} };
+  const w = typeof id === "object" ? id : null, d = w ? ["", "", w.name, w.pos] : lyDests().find(x => x[0] === id); if (!d) return; lgClose();
+  lyG = { D: { name: d[2], pos: d[3] }, dir: w ? w.dir : 0, day: w ? w.day : 0, arr: !!w && w.arr, t: ["", ""], res: {}, last: {}, home: w ? w.home : null };
+  if (w && w.t) lyG.t[w.dir] = w.t;
   const strike = el("div", { id: "lg-strike", class: "lg-info", text: "Je vérifie les grèves…" });
   const page = el("div", { id: "lg-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Trajet vers " + d[2], "data-sec": "lyon" },
     el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: lgClose }), el("div", { class: "tp-title" })),
@@ -3290,7 +3313,7 @@ function lyGo(id) {
         `C-HR : ${num2(LG.conso, 1)} L aux 100 km (tu m'as dit 5 à 6), au prix moyen officiel du SP95 autour de Tarare. Péage : 1,80 €.`,
         "TCL : 2,51 € le voyage, avec ton carnet de 10 « famille nombreuse » toutes zones à 25,10 € (guide TCL 2026). Un voyage dure 2 h, correspondances et retour compris.",
         "TER : 12,80 € plein tarif relevé sur le site SNCF, +3 % en 2027, moins 30 % avec ta carte famille nombreuse. C'est une estimation : le prix exact est sur SNCF Connect."].map(x => el("p", { text: x })))),
-    el("div", { class: "grid2", style: "margin:12px 0 24px" }, el("a", { class: "btn", href: "https://www.tcl.fr/perturbations-et-travaux", target: "_blank", rel: "noopener", text: "⚠️ Perturbations TCL" }), el("a", { class: "btn", href: "https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic", target: "_blank", rel: "noopener", text: "🚆 Info trafic TER" })));
+    el("div", { class: "grid2", style: "margin:12px 0 24px" }, el("a", { class: "btn", href: "https://www.tcl.fr/se-deplacer/info-trafic", target: "_blank", rel: "noopener", text: "⚠️ Perturbations TCL" }), el("a", { class: "btn", href: "https://www.ter.sncf.com/auvergne-rhone-alpes/infos-trafic", target: "_blank", rel: "noopener", text: "🚆 Info trafic TER" })));
   document.body.append(page); document.body.style.overflow = "hidden"; lgHead(); lgRun();
   const g = lyG; lgStrike().catch(() => null).then(l => { g.news = l; if (lyG === g) lgStrikePaint(LG_MODES.every(m => g.res[m[0]])); });
 }
@@ -3703,7 +3726,7 @@ let favOld = null;
 function favPaint() {
   try { paintLyHop(); } catch {}
   const chips = $("#fav-chips"), list = $("#fav-list"); if (!chips) return;
-  chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: lyIcon(f.name) + " " + f.name, onclick: () => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = f.name; findTrains(); $("#tr-to").scrollIntoView({ block: "center" }); } })));
+  chips.replaceChildren(...favs.map(f => el("button", { class: "btn", type: "button", text: lyIcon(f.name) + " " + f.name, onclick: () => wgGo({ to: f.pos ? { name: f.name, addr: f.label && noAccF(f.label) !== noAccF(f.name) ? f.label : "", pos: f.pos } : f.name }) })));
   // une petite image en guise de point, le nom en gras, l'adresse dessous en normal (CéHa, 30/12)
   list.replaceChildren(...favs.map(f => el("li", {}, el("span", { class: "fv-ic", "aria-hidden": "true", text: lyIcon(f.name) }),
     el("span", { class: "fv-tx" }, el("strong", { text: f.name }), f.label && noAccF(f.label) !== noAccF(f.name) ? el("span", { text: f.label.replace(/\b(\d{5}) /g, "$1\u00a0") }) : null),
@@ -3722,119 +3745,261 @@ $("#fav-form").addEventListener("submit", async e => { e.preventDefault(); const
     if (r.exact) { fm.textContent = `✅ « ${r.name} » est gardé. Adresse trouvée : ${r.label}`; warnBar(`⭐ « ${r.name} » est gardé : ${r.label}`, true); }
     else { fm.textContent = `⚠️ « ${r.name} » est gardé, mais je ne trouve pas cette adresse.`; warnBar(`⚠️ Adresse introuvable pour « ${r.name} ». Vérifie-la : ajoute le numéro, la rue, la ville ou le code postal, puis touche ⭐ Garder à nouveau.`); }
   } catch { fm.textContent = "😕 Ça n'a pas marché, réessaie."; warnBar("😕 Je n'ai pas pu enregistrer « " + n + " ». Réessaie."); } });
-$("#tr-star").addEventListener("click", async () => { const q = $("#tr-to").value.trim(); if (!q) { $("#tr-msg").textContent = "👆 Écris d'abord où tu vas, puis touche ⭐"; return; }
-  try { const r = await favAdd(q, q); $("#tr-msg").textContent = r.exact ? `⭐ « ${r.name} » est gardé dans tes lieux préférés.` : `⚠️ « ${r.name} » est gardé, mais l'endroit est introuvable.`; if (r.exact) warnBar(`⭐ « ${r.name} » est gardé dans tes lieux préférés.`, true); else warnBar(`⚠️ Je ne trouve pas « ${r.name} ». Écris l'adresse complète (rue, ville ou code postal) dans ⭐ Mes lieux préférés.`); } catch { $("#tr-msg").textContent = "😕 Ça n'a pas marché, réessaie."; } });
-const TR_FAV = ["Lyon Part-Dieu", "Lyon Perrache", "Tarare"];
-store.set("trRecent", store.get("trRecent", []).filter(x => !/^(roanne|paris)$/i.test(x)));
-function trChips() {
-  const rec = store.get("trRecent", []);
-  $("#tr-quick").replaceChildren(...[...new Set([...rec, ...TR_FAV])].slice(0, 6).map(q => el("button", { class: "btn", type: "button", text: q, onclick: () => { $("#tr-to").value = q; findTrains(); } })));
-}
-trChips();
-$("#tr-here").addEventListener("click", () => { $("#tr-from").value = "📍 Ma position"; });
-$("#tr-from").addEventListener("focus", e => { if (/Ma position/.test(e.target.value)) e.target.select(); });
 const logoBox = (href, name, bg, fg) => el("a", { class: "linkbox logo-box", href, target: "_blank", rel: "noopener", style: `--lbg:${bg};--lfg:${fg}` }, el("strong", { text: name }));
 $("#tr-coach").replaceChildren(logoBox("https://www.flixbus.fr/", "FlixBus", "#73d700", "#1d1d1b"), logoBox("https://www.blablacar.fr/bus", "BlaBlaCar Bus", "#00b2ff", "#fff"),
   lb("https://www.blablacar.fr/", "🚗", "Covoiturage"), lb("https://www.thetrainline.com/fr", "🚄", "Trainline (Europe)"));
-let trCards = [], trFilter = "all", trDest = null, trArrive = false, trTouched = false, trCar = null;
-/* Heure et jour souhaités : partir à / arriver à (déterminant pour bus, métro, trains) */
 const trDateISO = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-(() => { const d = new Date(Date.now() + 10 * 60000); $("#tr-time").value = pad(d.getHours()) + ":" + pad(d.getMinutes()); $("#tr-date").value = trDateISO(new Date()); })();
-const trPaintDay = () => { for (const b of $("#tr-day").children) { const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d)); b.setAttribute("aria-pressed", String(trDateISO(d) === $("#tr-date").value)); } };
-for (const b of $("#tr-when").children) b.addEventListener("click", () => { trArrive = b.dataset.arr === "1"; trTouched = true; for (const x of $("#tr-when").children) x.setAttribute("aria-pressed", String(x === b)); if ($("#tr-to").value.trim() && trCards.length) findTrains(); });
-for (const b of $("#tr-day").children) b.addEventListener("click", () => { const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d)); $("#tr-date").value = trDateISO(d); trTouched = true; trPaintDay(); });
-$("#tr-date").addEventListener("change", () => { trTouched = true; trPaintDay(); });
-$("#tr-time").addEventListener("change", () => { trTouched = true; });
-trPaintDay();
-const trWhen = () => { if (!trTouched) return new Date(); const w = new Date(($("#tr-date").value || trDateISO(new Date())) + "T" + ($("#tr-time").value || "12:00")); return isNaN(w) ? new Date() : w; };
-let trCrit = "fast", trCritNext = null, trCarBest = false;
-const TR_CRIT = { fast: "Le plus rapide", cheap: "Le moins cher", zen: "Le plus zen", best: "Le mieux" };
-async function findTrains() {
-  trCrit = trCritNext || "fast"; trCritNext = null;
-  const to = $("#tr-to").value.trim(), from = $("#tr-from").value.trim(), msg = $("#tr-msg"), res = $("#tr-res");
-  if (!to) { msg.textContent = "Écris où tu vas"; $("#tr-to").focus(); return; }
-  msg.textContent = "Je cherche toutes les façons d'y aller…"; res.replaceChildren(); $("#tr-filter").hidden = true;
-  let A, B;
-  try {
-    if (!from || /Ma position/.test(from)) {
-      const p = await hereOnce();
-      A = p ? { pos: p, name: "ta position" } : null;
-      if (!A) { msg.textContent = "📍 Je n'ai pas ta position. Écris ton point de départ 🟢"; warnBar("📍 Je n'ai pas ta position. Autorise la localisation, ou écris ton départ dans la case verte 🟢."); $("#tr-from").value = ""; $("#tr-from").focus(); return; }
-    } else A = await geocode(from);
-    const fv = favFind(to);
-    if (!fv && favIsHome(to)) { msg.textContent = "Je ne connais pas encore ta maison. Écris-la dans ⭐ Mes lieux préférés (ou dis « Ma maison, c'est au … »)."; warnBar("Je ne connais pas encore ta maison. Écris son adresse dans ⭐ Mes lieux préférés (nom : Maison)."); $("#fav-box").querySelector("summary").click(); $("#fav-name").value = "Maison"; $("#fav-addr").focus(); return; }
-    try { B = fv ? (fv.pos ? { pos: fv.pos, name: fv.name } : await favGeo(fv.label || fv.name) || (() => { throw 0; })()) : (await geocode(to).catch(() => favGeo(to)) || (() => { throw 0; })()); } catch { msg.textContent = `⚠️ Je ne trouve pas « ${to} ».`; warnBar(`⚠️ Adresse introuvable : « ${to} ». Vérifie l'orthographe et ajoute la ville ou le code postal.`); $("#tr-to").scrollIntoView({ block: "center" }); return; }
-  } catch { msg.textContent = `⚠️ Je ne trouve pas « ${from} ».`; warnBar(`⚠️ Départ introuvable : « ${from} ». Écris une ville ou une adresse plus précise, ou laisse « Ma position ».`); return; }
-  store.set("trRecent", [to, ...store.get("trRecent", []).filter(x => x !== to)].slice(0, 3)); trChips();
-  const ll = p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, when = trWhen(), now = when.toISOString() + (trArrive ? "&arriveBy=true" : "");
-  /* Autour de Tarare, le train part toujours de la GARE DE TARARE (jamais L'Arbresle) : on ancre la recherche de train sur la gare */
-  const AT = distKm(A.pos, PL.tar.pos) <= 15 && distKm(A.pos, B.pos) > 20 ? { pos: PL.tar.pos, name: "Gare de Tarare" } : A;
-  const base = `https://api.transitous.org/api/v1/plan?fromPlace=${ll(AT.pos)}&toPlace=${ll(B.pos)}&time=${now}`;
-  const gmT = `https://www.google.com/maps/dir/?api=1&origin=${ll(A.pos)}&destination=${ll(B.pos)}&travelmode=transit`;
-  const [pt, pc, po] = await Promise.allSettled([getJSON(base + "&numItineraries=6", 15000),
-    getJSON(base + "&numItineraries=3&preTransitModes=CAR_PARKING&maxPreTransitTime=2700", 15000),
-    getJSON(`https://router.project-osrm.org/route/v1/driving/${A.pos[1].toFixed(5)},${A.pos[0].toFixed(5)};${B.pos[1].toFixed(5)},${B.pos[0].toFixed(5)}?overview=full&geometries=geojson`, 12000)]);
-  trCar = null;
-  if (po.status === "fulfilled" && po.value.routes && po.value.routes[0]) { const r = po.value.routes[0]; trCar = { dur: r.duration, km: r.distance / 1000, pts: (r.geometry.coordinates || []).map(c => [c[1], c[0]]), A, B, gm: `https://www.google.com/maps/dir/?api=1&origin=${ll(A.pos)}&destination=${ll(B.pos)}&travelmode=driving` }; }
-  const seen = new Set(), its = [];
-  for (const r of [pt, pc]) if (r.status === "fulfilled") for (const it of r.value.itineraries || []) {
-    if (!it.legs?.some(l => l.mode !== "WALK" && l.mode !== "CAR")) continue;
-    const k = it.startTime + it.legs.map(l => l.mode + (l.routeShortName || "")).join();
-    if (!seen.has(k)) { seen.add(k); its.push(it); }
-  }
-  if (!its.length) {
-    trDest = B.pos;
-    trCards = []; trFilter = "all"; trCarBest = !!trCar;
-    msg.textContent = trCar ? "Aucun transport collectif trouvé à cette heure. Voici le trajet en voiture et les applis de navigation :" : "Pas de transport trouvé pour cette heure. Voici les applis qui le font :";
-    const filters = trCar ? [["all", "Comparer"], ["drive", "🚙 Voiture"]] : [];
-    $("#tr-filter").replaceChildren(...filters.map(([k, label]) => el("button", { class: "btn", type: "button", "data-f": k, text: label, onclick: () => { trFilter = k; trShow(); } })));
-    $("#tr-filter").hidden = !trCar;
-    trShow();
-    if (!trCar) res.append(el("div", { class: "grid2" }, lb(gmT, "🗺️", "Google Maps"), lb("https://www.sncf-connect.com/", "🚄", "SNCF Connect")));
-    return;
-  }
-  trDest = B.pos;
-  trCards = its.map(it => {
-    const modes = it.legs.map(l => l.mode), moving = it.legs.filter(l => l.mode !== "WALK");
-    const chain = moving.map(l => LEG_EMO(l.mode)).filter((e, i, a) => e !== a[i - 1]).join(" ➜ ");
-    const cat = modes.includes("CAR") ? "car" : modes.some(isRail) ? "rail" : "bus";
-    const warns = [];
-    it.legs.forEach(l => { if (l.cancelled) warns.push(`${isRail(l.mode) ? "Le " + rideFull(l).replace("Train", "train") : l.routeShortName || "Un trajet"} est supprimé`); (l.alerts || []).slice(0, 2).forEach(a => warns.push(a.headerText || a.descriptionText || "Perturbation sur la ligne")); });
-    const legs = it.legs.filter(l => l.mode !== "WALK" || l.duration > 300).map(l => el("span", { class: "leg" }, LEG_EMO(l.mode) + " " +
-      (l.mode === "WALK" ? Math.round(l.duration / 60) + " min" : l.mode === "CAR" ? "voiture " + fmtDur(l.duration) : rideTag(l) + " " + hm(new Date(l.startTime)))));
-    const ag = moving.map(l => l.agencyName || "").join(" ");
-    const ticket = /flix/i.test(ag) ? "https://www.flixbus.fr/" : /blabla/i.test(ag) ? "https://www.blablacar.fr/bus" : modes.some(isRail) && /SNCF|TER|OUIGO|TGV/i.test(ag) ? "https://www.sncf-connect.com/" : gmT;
-    const first = moving.find(l => l.mode !== "CAR");
-    const dKm = distKm(A.pos, B.pos), fam = moving.some(l => isRail(l.mode) && famRail(l)) ? "rail" : moving.some(famTcl) ? "tcl" : "", cost = (() => { let c = 0; const ags = new Set(); moving.forEach(l => { if (l.mode === "CAR") c += (l.duration / 3600) * 50 * 0.12; else if (isRail(l.mode)) c += Math.max(2, dKm * 0.12) * (famRail(l) ? FAM.rail : 1); else if (/COACH/.test(l.mode) || /flix|blabla/i.test(l.agencyName || "")) c += Math.max(5, dKm * 0.06); else { const k = l.agencyName || "bus"; if (!ags.has(k)) { ags.add(k); c += famTcl(l) ? FAM.all : 2; } } }); return c; })();
-    return { cat, cost, zen: zenScore(it.legs, it.legs.filter(l => l.mode === "CAR").reduce((a, l) => a + l.duration / 60, 0), false, it.duration / 60), dur: it.duration, end: new Date(it.endTime), card: { cost, fam, emo: chain.split(" ")[0], title: `${chain}${it.transfers ? " · " + it.transfers + " correspondance" + (it.transfers > 1 ? "s" : "") : " · direct"}${first?.from?.name ? " · départ " + first.from.name : ""}`,
-      start: new Date(it.startTime), end: new Date(it.endTime), dur: it.duration, it, B: B.name, legs, warns: [...new Set(warns)], color: cat === "rail" ? "#0e7fc0" : cat === "car" ? "#f26b1d" : (NET[netOf(it.legs.find(l => netOf(l)) || {})] || "#1f9d55"),
-      acts: ticket !== gmT ? [[ticket, "Acheter le billet (site)"]] : [],
-      plan: () => { const sg = []; it.legs.forEach(l => { const pts = legPts(l); if (pts) sg.push({ pts, color: MAP_COL(l.mode), walk: l.mode === "WALK", from: l.from && l.from.name }); }); sg.startName = A.name === "ta position" ? "Toi" : A.name; sg.endName = B.name; return sg; } } };
-  }).sort((a, b) => trCrit === "cheap" ? a.cost - b.cost || a.end - b.end : trCrit === "fast" ? a.dur - b.dur : trCrit === "zen" ? a.zen - b.zen : trArrive ? new Date(b.card.start) - new Date(a.card.start) : a.end - b.end);
-  const ok = trCards.filter(c => !c.card.warns.length), pick = ok[0] || trCards[0];
-  trCarBest = false;
-  if (trCar) { const carCost = trCar.km * 0.12; trCar.cost = carCost; trCar.zen = zenScore([], trCar.dur / 60, true, trCar.dur / 60); if (trCrit === "fast" && trCar.dur < pick.dur || trCrit === "zen" && trCar.zen < pick.zen) trCarBest = true; else if (trCrit === "cheap" && carCost < pick.cost) trCarBest = true; }
-  if (!trCarBest) { pick.card.best = true; pick.card.bestLabel = TR_CRIT[trCrit]; }
-  if (trCar) trCar.isZen = false;
-  if (trCrit !== "zen") { const z = (ok.length ? ok : trCards).reduce((a, b) => b.zen < a.zen ? b : a); if (trCar && trCar.zen < z.zen) trCar.isZen = true; else z.card.zen = true; }
-  msg.textContent = `${A.name} → ${B.name} · ${trCards.length} façon${trCards.length > 1 ? "s" : ""} d'y aller`;
-  const F = [["all", "Comparer"], ["bus", "🚌 Bus, métro et tram"], ["rail", "🚆 Train"], ["drive", "🚙 Voiture"], ["car", "🚙 + 🚌 Voiture + transports"]].filter(([k]) => k === "all" || (k === "drive" ? !!trCar : trCards.some(c => c.cat === k)));
-  trFilter = "all";
-  $("#tr-filter").replaceChildren(...F.map(([k, t]) => el("button", { class: "btn", type: "button", "data-f": k, text: t, onclick: () => { trFilter = k; trShow(); } })));
-  $("#tr-filter").hidden = F.length < 3;
-  trShow();
+/* ===== 🧭 Aller à… partout dans le monde (CéHa, 30/12) =====
+   Lieux : Open-Meteo (villes), Base Adresse Nationale, OpenStreetMap (Photon, Transitous). Horaires : Transitous. Route : OSRM. Prix : tarifs publiés par la SNCF.
+   Règle : rien d'inventé. Un prix ou un vol inconnu s'écrit « inconnu », avec le lien pour vérifier. */
+let wG = null, wgFrom = null;
+const wgNorm = x => noAccF(x).replace(/[^a-z0-9\u0400-\uffff]+/g, " ").trim();
+const wgTok = x => wgNorm(x).split(" ").filter(t => t && !/^(?:l|d|le|la|les|de|du|des|a|au|aux|en)$/.test(t));
+const wgFull = p => [p.name, p.addr].filter(Boolean).join(", ");
+/* plusieurs annuaires en même temps : les réponses s'affichent au fur et à mesure */
+async function wgPlaces(q, onPart) {
+  const here = herePos || TARARE, Q = wgTok(q), nq = wgNorm(q), seen = [];
+  const f = favFind(q); const add = c => {
+    if (!c.pos || !c.name || !isFinite(c.pos[0])) return;
+    const W = wgTok(c.name + " " + (c.addr || "")), hit = Q.filter(t => W.some(w => w === t || t.length > 2 && w.startsWith(t))).length, km = distKm(here, c.pos), n = wgNorm(c.name);
+    c.s = (Q.length ? hit / Q.length : 0) * 10 + (n === nq ? 3 : n.startsWith(nq) ? 1 : 0) + (c.pop ? Math.min(4, Math.log10(c.pop + 1) / 1.75) : 0) + (c.b || 0) - Math.min(2, Math.log10(1 + km) / 2);
+    const d = seen.findIndex(o => distKm(o.pos, c.pos) < (o.pop || c.pop ? 8 : .15) && (wgNorm(o.name) === n || distKm(o.pos, c.pos) < .02));
+    if (d >= 0) { if (seen[d].s < c.s) seen[d] = { ...c, tz: c.tz || seen[d].tz }; } else seen.push(c);
+  };
+  if (f && f.pos) { const c = { name: f.name, addr: f.label && noAccF(f.label) !== noAccF(f.name) ? f.label : "", pos: f.pos, ic: lyIcon(f.name), b: 4 }; if (favNorm(f.name) === favNorm(q) || favIsHome(q)) seen.push({ ...c, s: 99 }); else add(c); }
+  const out = () => seen.slice().sort((a, b) => b.s - a.s).filter((c, i, L) => i === 0 || c.s > L[0].s - 8 || c.s > 6).slice(0, 5);
+  const E = encodeURIComponent, uniq = a => a.filter((x, i) => x && a.indexOf(x) === i).join(", ");
+  const src = [
+    getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${E(q)}&count=6&language=fr`, 9000).then(j => (j.results || []).forEach(p => add({ name: p.name, addr: uniq([p.admin1 === p.name ? "" : p.admin1, p.country]), pos: [p.latitude, p.longitude], pop: p.population || 1, tz: p.timezone, ic: "🏙️" }))),
+    getJSON(`https://data.geopf.fr/geocodage/search?q=${E(q)}&limit=3`, 9000).catch(() => getJSON(`https://api-adresse.data.gouv.fr/search/?q=${E(q)}&limit=3`, 9000)).then(j => (j.features || []).filter(x => (x.properties.score || 0) > .45).forEach(x => { const p = x.properties, town = p.type === "municipality"; add({ name: p.name, addr: town ? uniq([(p.context || "").split(", ").pop(), "France"]) : uniq([[p.postcode, p.city].filter(Boolean).join(" "), "France"]), pos: [x.geometry.coordinates[1], x.geometry.coordinates[0]], tz: "Europe/Paris", ic: town ? "🏙️" : "🏠", b: /\d/.test(q) && p.type === "housenumber" ? 3 : town ? 1 : 0 }); })),
+    getJSON(`https://photon.komoot.io/api/?q=${E(q)}&limit=5&lang=fr`, 9000).then(j => (j.features || []).forEach(x => { const p = x.properties || {}; add({ name: p.name || [p.housenumber, p.street].filter(Boolean).join(" "), addr: uniq([p.name ? [p.housenumber, p.street].filter(Boolean).join(" ") : "", [p.postcode, p.city].filter(Boolean).join(" "), p.city ? "" : p.state, p.country]), pos: [x.geometry.coordinates[1], x.geometry.coordinates[0]], ic: "📍", b: .5 }); })),
+    getJSON(`https://api.transitous.org/api/v1/geocode?text=${E(q)}&language=fr`, 9000).then(j => (Array.isArray(j) ? j : []).slice(0, 8).forEach(x => { const A = x.areas || [], ct = A.find(a => a.default), cc = A.find(a => +a.adminLevel === 2), stop = x.type === "STOP"; add({ name: x.name + (x.houseNumber ? " " + x.houseNumber : ""), addr: uniq([ct && ct.name !== x.name ? ct.name : "", cc && cc.name]), pos: [x.lat, x.lon], tz: x.tz, ic: stop ? "🚉" : "📍", b: /^place/.test(x.category || "") ? 1.5 : stop ? 1 : /restaurant|fast_food|cafe|bar|shop|bank/.test(x.category || "") ? -1 : 0 }); }))];
+  const alive = src.map(p => p.then(() => { if (onPart) onPart(out()); }, () => {}));
+  await Promise.all(alive); return out();
 }
-function trShow() {
-  for (const b of $("#tr-filter").children) b.setAttribute("aria-pressed", String(b.dataset.f === trFilter));
-  const ll = trDest ? `${trDest[0].toFixed(5)},${trDest[1].toFixed(5)}` : "";
-  const carCard = trCar ? [routeCard({ emo: "🚙", title: `En voiture · ${Math.round(trCar.km)} km`, start: new Date(trWhen().getTime() - (trArrive ? trCar.dur * 1000 : 0)), end: new Date(trWhen().getTime() + (trArrive ? 0 : trCar.dur * 1000)), dur: trCar.dur, B: trCar.B.name, best: trCarBest, bestLabel: TR_CRIT[trCrit], zen: trCar.isZen, cost: trCar.km * 0.12, color: "#f26b1d",
-    steps: (t0 => [{ k: "car", emo: "🚙", t0, t1: new Date(+t0 + trCar.dur * 1000), mins: Math.round(trCar.dur / 60), color: "#f26b1d", title: `Voiture · ${Math.round(trCar.km)} km`, sub: `Jusqu'à ${trCar.B.name}\nSans compter les bouchons` }, { k: "end", emo: "📍", t0: new Date(+t0 + trCar.dur * 1000), t1: new Date(+t0 + trCar.dur * 1000), mins: 0, color: "#d32f2f", title: "Arrivée", sub: trCar.B.name }])(new Date(trWhen().getTime() - (trArrive ? trCar.dur * 1000 : 0))),
-    acts: [[trCar.gm, "Lancer la navigation"]], plan: () => { const sg = [{ pts: trCar.pts, color: "#f26b1d", walk: false, from: trCar.A.name }]; sg.startName = trCar.A.name === "ta position" ? "Toi" : trCar.A.name; sg.endName = trCar.B.name; return sg; } })] : [];
-  $("#tr-res").replaceChildren(...(trFilter === "all" || trFilter === "drive" ? carCard : []), ...trCards.filter(c => trFilter === "all" || c.cat === trFilter).slice(0, 6).map(c => routeCard(c.card)),
-    ...(ll ? [el("div", { class: "grid2", style: "margin-top:10px" }, lb(`https://waze.com/ul?ll=${ll}&navigate=yes`, "🚙", "En voiture avec Waze"), lb(`https://maps.apple.com/?daddr=${ll}`, "🗺️", "Plans (iPhone)"))] : []));
+const wgRow = (c, pick) => el("button", { class: "wg-sg", type: "button", onclick: () => pick(c) }, el("i", { text: c.ic || "📍", "aria-hidden": "true" }), el("span", {}, el("b", { text: c.name }), c.addr ? el("small", { text: c.addr }) : null));
+/* un champ de recherche : on tape, on touche le bon lieu, c'est tout */
+function wgField(inp, box, pick) {
+  let t = 0, id = 0;
+  const stop = () => { id++; clearTimeout(t); box.replaceChildren(); };
+  inp.addEventListener("input", () => { clearTimeout(t); const me = ++id, q = inp.value.trim(); if (q.length < 3) { box.replaceChildren(); return; }
+    t = setTimeout(async () => { const show = l => { if (me === id && l.length) box.replaceChildren(...l.map(c => wgRow(c, x => { stop(); pick(x); }))); };
+      const l = await wgPlaces(q, show); if (me === id && !l.length) box.replaceChildren(el("p", { class: "small muted", text: navigator.onLine === false ? "Pas de connexion internet." : "Je ne trouve pas encore ce lieu : ajoute la ville ou le pays." })); }, 350); });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const q = inp.value.trim(); if (q) { stop(); inp.blur(); pick(q); } } });
+  return stop;
 }
-$("#tr-go").addEventListener("click", findTrains);
-$("#tr-to").addEventListener("keydown", e => { if (e.key === "Enter") findTrains(); });
+const wgStop = wgField($("#tr-to"), $("#tr-sug"), p => { $("#tr-to").value = ""; wgGo({ to: p }); });
+$("#tr-go").addEventListener("click", () => { const q = $("#tr-to").value.trim(); if (!q) { $("#tr-to").focus(); return; } wgStop(); $("#tr-to").value = ""; wgGo({ to: q }); });
+function wgChips() { const L = store.get("wgRecent", []).filter(r => !favs.some(f => f.pos && distKm(f.pos, r.pos) < .1)).slice(0, 3); $("#tr-quick").replaceChildren(...L.map(r => el("button", { class: "btn", type: "button", text: "🕘 " + r.name, onclick: () => wgGo({ to: r }) }))); }
+wgChips();
+
+/* ouvre la page de comparaison. o = { to, from, day, t, arr, crit, car } ; to et from sont un texte ou un lieu { name, pos } */
+async function wgGo(o) {
+  const old = wG; if (old) o.back = o.back || old; else wgClose();
+  const g = wG = { day: o.day || 0, t: o.t || "", arr: !!o.arr, crit: o.crit && o.crit !== "best" ? o.crit : "", pool: [], air: null, back: o.back || null, carSet: o.car != null, car: !!o.car, q: o };
+  $("#wg-page")?.remove(); wgShell(typeof o.to === "string" ? o.to : o.to.name); wgInfo("Je cherche ce lieu…");
+  const find = async x => { if (typeof x !== "string") return { p: x, alt: [] }; if (favIsHome(x) && !favFind(x)) return { home: true }; const l = await wgPlaces(x); return { p: l[0], alt: l.slice(1) }; };
+  const from = o.from || wgFrom; wgFrom = null;
+  const [b, a] = await Promise.all([find(o.to), from ? find(from) : hereOnce().then(p => ({ p: p ? { name: "Ma position", pos: p, here: true } : null, alt: [] }))]);
+  if (wG !== g) return;
+  if (b.home || a.home) { wgInfo("Je ne connais pas encore ta maison. Ferme cette page et ajoute « Maison » dans « Mes lieux préférés »."); return; }
+  if (!b.p) { wgInfo(`Je ne trouve pas « ${o.to} ». Vérifie le nom, ou ajoute la ville ou le pays.`); return; }
+  g.B = b.p; g.alt = b.alt; g.A = a.p || null;
+  if (!b.p.here) { store.set("wgRecent", [{ name: g.B.name, addr: g.B.addr || "", pos: g.B.pos, tz: g.B.tz }, ...store.get("wgRecent", []).filter(r => distKm(r.pos, g.B.pos) > .1)].slice(0, 4)); wgChips(); }
+  wgHead(); if (g.A) wgRun(true); else { wgInfo("Je n’ai pas ta position. Écris d’où tu pars."); wgEditFrom(); }
+}
+function wgClose() { const b = wG && wG.back; $("#wg-page")?.remove(); wG = null;
+  if (b && b.B) { wG = b; wgShell(b.B.name); wgHead(); if (b.pool.length || b.air) wgPaint(); else wgRun(); return; }
+  if (!document.querySelector(".sheet, #trip-page")) document.body.style.overflow = ""; }
+const wgInfo = t => { const b = $("#wg-res"); if (b) b.replaceChildren(el("div", { class: "lg-info", text: t })); };
+function wgShell(title) {
+  document.body.append(el("div", { id: "wg-page", class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Aller à " + title, "data-sec": "car" },
+    el("div", { class: "tp-head" }, el("button", { class: "btn nv", type: "button", html: NV_L + "<span>Retour</span>", onclick: wgClose }), el("div", { class: "tp-title" }, el("b", { text: title }))),
+    el("div", { id: "wg-top" }), el("div", { id: "wg-res", "aria-live": "polite" }), el("div", { id: "wg-end" })));
+  document.body.style.overflow = "hidden";
+}
+const wgTime = g => g.t || (g.day ? "08:00" : ""); // vide = maintenant
+function wgEditFrom() { const r = $("#wg-from"); if (!r) return; const i = el("input", { type: "text", placeholder: "D’où pars-tu\u202f?", "aria-label": "Départ", autocomplete: "off" }), b = el("div", { class: "wg-sug" }), pick = async p => { const g = wG; if (typeof p === "string") { wgInfo("Je cherche ce lieu…"); p = (await wgPlaces(p))[0]; if (wG !== g) return; if (!p) { wgInfo("Je ne trouve pas ce départ. Ajoute la ville ou le pays."); return; } } g.A = p; wgHead(); wgRun(true); };
+  wgField(i, b, pick); r.replaceChildren(el("div", { class: "go-row" }, i, el("button", { class: "btn", type: "button", text: "📍 Ma position", onclick: async () => { const g = wG, p = await hereOnce(); if (wG !== g) return; if (p) pick({ name: "Ma position", pos: p, here: true }); else wgInfo("Je n’ai pas ta position. Autorise la localisation, ou écris d’où tu pars."); } })), b); i.focus(); }
+const wgHomeKm = p => distKm(p, lgHome().pos);
+/* Tarare ↔ Lyon : le comparateur détaillé existe déjà, on l'ouvre directement */
+function wgLyon(g) {
+  const T = p => distKm(p, TARARE) < 12, L = p => distKm(p, LYON_C) < 14; if (!g.car) return false;
+  const go = (me, D, dir) => { const h = favFind("maison"), home = h && h.pos && distKm(h.pos, me.pos) < .3 ? { name: "Maison", pos: h.pos, ok: true } : { ...me, ok: true }; const b = g.back; wG = null; $("#wg-page")?.remove(); lyGo({ name: D.name, pos: D.pos, home, dir, day: g.day, t: g.t, arr: g.arr }); if (b && b.B) wG = null; return true; };
+  if (T(g.A.pos) && L(g.B.pos)) return go(g.A, g.B, 0);
+  if (L(g.A.pos) && T(g.B.pos)) return go(g.B, g.A, 1);
+  return false;
+}
+function wgHead() {
+  const g = wG, page = $("#wg-page"); if (!page || !g.B) return;
+  const set = f => () => { f(); wgHead(); if (g.A) wgRun(); }, seg = items => el("div", { class: "seg", role: "group" }, ...items.map(([l, on, f]) => el("button", { class: "btn", type: "button", "aria-pressed": String(on), text: l, onclick: set(f) })));
+  const time = el("input", { type: "time", "aria-label": "Heure", value: wgTime(g), "data-empty": "Maintenant" }); time.addEventListener("change", set(() => { g.t = time.value; }));
+  const fav = favs.some(f => f.pos && distKm(f.pos, g.B.pos) < .1);
+  page.querySelector(".tp-title").replaceChildren(el("b", { text: g.B.name }), g.B.addr ? el("small", { text: g.B.addr }) : "");
+  $("#wg-top").replaceChildren(
+    el("div", { id: "wg-from" }, el("div", { class: "wg-fr" }, el("button", { class: "btn", type: "button", onclick: wgEditFrom }, el("small", { text: "Départ" }), el("b", { text: g.A ? g.A.name : "À choisir" })), el("button", { class: "btn", type: "button", "aria-label": "Inverser : trajet de retour", title: "Trajet de retour", text: "⇅", onclick: () => { if (!g.A) return; [g.A, g.B] = [g.B, g.A]; g.alt = []; wgHead(); wgRun(); } }))),
+    el("div", { class: "tabs", role: "group", "aria-label": "Jour" }, ...["Aujourd’hui", "Demain", "Après-demain"].map((l, n) => el("button", { class: "btn", type: "button", "aria-pressed": String(g.day === n), text: l, onclick: set(() => { g.day = n; }) }))),
+    el("div", { class: "go-row" }, el("span", { class: "go-ic", text: "📅" }), lyDateInput(lgDay(g.day), n => { g.day = n; wgHead(); if (g.A) wgRun(); })),
+    el("div", { class: "lg-when" }, seg([["Partir à", !g.arr, () => { g.arr = false; }], ["Arriver à", g.arr, () => { g.arr = true; if (!wgTime(g)) { const x = new Date(Date.now() + 3 * 36e5); if (x.getDate() !== new Date().getDate()) g.day = 1; g.t = pad(x.getHours()) + ":00"; } }]]), time),
+    el("div", { class: "wg-opt" }, el("button", { class: "btn", type: "button", "aria-pressed": String(g.car), text: g.car ? "🚙 J’ai ma voiture" : "🚙 Sans ma voiture", onclick: set(() => { g.car = !g.car; g.carSet = true; }) }),
+      g.B.here ? null : el("button", { class: "btn", type: "button", "aria-pressed": String(fav), text: fav ? "⭐ Lieu préféré" : "⭐ Garder ce lieu", onclick: async e => { if (fav) return; e.target.disabled = true; await favAdd(g.B.name, wgFull(g.B), g.B); if (wG === g) wgHead(); } })));
+  $("#wg-end").replaceChildren(...(g.alt || []).length ? [el("details", { class: "wg-alt" }, el("summary", { class: "small", text: "Ce n’est pas le bon lieu\u202f?" }), ...g.alt.slice(0, 4).map(c => wgRow(c, x => { g.alt = [g.B, ...g.alt.filter(y => y !== x)]; g.B = x; wgHead(); if (g.A) wgRun(true); $("#wg-page").scrollTop = 0; })))] : [], g.A ? wgLinks(g) : "");
+}
+function wgLinks(g) {
+  const gm = m => `https://www.google.com/maps/dir/?api=1&origin=${lgLL(g.A.pos)}&destination=${lgLL(g.B.pos)}&travelmode=${m}`;
+  return el("div", {}, el("div", { class: "grid2", style: "margin-top:14px" }, el("a", { class: "btn", href: gm("transit"), target: "_blank", rel: "noopener", text: "🗺️ Vérifier sur Google Maps" }), el("a", { class: "btn", href: `https://waze.com/ul?ll=${lgLL(g.B.pos)}&navigate=yes`, target: "_blank", rel: "noopener", text: "🚙 Y aller avec Waze" })),
+    el("details", { style: "margin:12px 0 28px" }, el("summary", { class: "small", text: "Comment je calcule" }), el("div", { class: "small" }, ...[
+      "Horaires : ceux que les compagnies publient dans le monde entier, lus en direct avec Transitous. Certains pays ou certaines villes n’en publient pas : dans ce cas, je te le dis.",
+      "Voiture : temps de route sans les bouchons, avec 5 min pour te garer.",
+      `Essence : ${num2(LG.conso, 1)} L aux 100 km pour ta C-HR, au prix moyen autour de Tarare. Les péages et le stationnement ne sont pas comptés.`,
+      "Prix des TGV, OUIGO et Intercités : le plus bas et le plus haut du tarif normal en 2de classe, publiés par la SNCF. Ta carte famille nombreuse peut les baisser.",
+      "Le plus zen : le moins de changements, de marche et de conduite, sans correspondance trop serrée.",
+      "Avion : aucune source gratuite et fiable ne donne les vols et leurs prix. Je t’indique les aéroports et le lien pour comparer."].map(x => el("p", { text: x })))));
+}
+/* --- route en voiture : refusée si la carte « colle » l'arrivée loin du vrai lieu (un océan entre les deux) --- */
+const wgCar = (a, b) => lgOnce("wcar" + lgLL(a) + lgLL(b), 36e5, async () => {
+  const j = await getJSON(`https://router.project-osrm.org/route/v1/driving/${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=${distKm(a, b) > 300 ? "simplified" : "full"}&geometries=geojson&steps=true`, 20000);
+  if ((j.waypoints || []).some(w => w.distance > 5000)) return null;
+  const r = j.routes[0], mw = r.legs.flatMap(l => l.steps || []).filter(x => /\b[AE]\s?\d/.test(x.ref || "")).reduce((t, x) => t + x.distance, 0) > 8000;
+  return { ms: Math.ceil(r.duration / 60) * 60000, km: r.distance / 1000, mw, ferry: r.legs.some(l => (l.steps || []).some(x => x.mode === "ferry")), pts: r.geometry.coordinates.map(c => [c[1], c[0]]) };
+});
+/* --- prix publiés par la SNCF (données ouvertes, tarif normal, 2de classe) --- */
+const wgSt = n => wgNorm(n).split(" ").map(t => t === "saint" ? "st" : t === "sainte" ? "ste" : t).filter(t => !/^(?:gare|sncf|hall|\d+|ville|de|du|la|le|les|l|d)$/.test(t));
+const wgSame = (a, b) => { const A = wgSt(a), B = wgSt(b); return A.length && B.length && (A.every(t => B.includes(t)) || B.every(t => A.includes(t))); };
+const wgFare = (l) => { const ty = [l.displayName, l.routeShortName, l.agencyName, l.routeLongName].join(" "), k = /ouigo/i.test(ty) ? "OUIGO" : /inoui|\btgv\b/i.test(ty) ? "INOUI" : /intercit/i.test(ty) ? "INTER" : ""; if (!k) return Promise.resolve(null);
+  const w = n => { const s = wgNorm(n).split(" ").filter(t => !/^(?:saint|gare|ville)$/.test(t)).sort((a, b) => b.length - a.length)[0] || n; return s; }, a = l.from.name, b = l.to.name, ic = k === "INTER", o = ic ? "origine" : "gare_origine", d = ic ? "destination" : "gare_destination";
+  return lgOnce("fare" + k + a + b, 864e5, async () => {
+    const q = `search(${o},"${w(a)}") and search(${d},"${w(b)}") and classe="2" and profil_tarifaire="Tarif Normal"`;
+    const R = ((await getJSON(`https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/${ic ? "tarifs-intercites" : "tarifs-tgv-inoui-ouigo"}/records?where=${encodeURIComponent(q)}&limit=60`, 12000)).results || []).filter(r => (ic || (k === "OUIGO") === /ouigo/i.test(r.transporteur)) && wgSame(r[o], a) && wgSame(r[d], b) && (!r.type_place || r.type_place === "assise"));
+    if (!R.length) return null; const mn = r => ic ? r.prix_min : r.prix_minimum, mx = r => ic ? r.prix_max : r.prix_maximum; return { min: Math.min(...R.map(mn)), max: Math.max(...R.map(mx)) };
+  }).catch(() => null); };
+/* addition : seulement des prix connus ; tout le reste est écrit « prix inconnu » */
+async function wgCost(o) {
+  const L = [], unk = []; let min = 0, max = 0, fam = "", toll = false; const add = (t, a, b = a) => { L.push([t, a, b]); min += a; max += b; };
+  if (o.car) { const f = await lgFuel().catch(() => null); if (f) add(`Essence : ${num2(o.car.km, 0)} km × ${num2(LG.conso, 1)} L aux 100 × ${num2(f.eur, 2)} €/L`, o.car.km * LG.conso / 100 * f.eur); else unk.push("Essence : prix du jour indisponible"); toll = o.car.mw; if (o.car.ferry) unk.push("Bateau (ferry)"); }
+  if (o.legs.some(l => l.mode === "CAR") && !o.car) unk.push("Essence jusqu’au parking");
+  let t0 = 0, n = 0;
+  for (const l of o.legs.filter(lgRide)) {
+    if (famTcl(l)) { const x = lgT(l.startTime); if (!n || x - t0 > TK_MS) { n++; t0 = x; } continue; }
+    if (isRail(l.mode) && /sncf/i.test(l.agencyName || "")) {
+      const nm = rideFull(l) + (l.from && l.to ? ` ${l.from.name} → ${l.to.name}` : "");
+      if (isTER(l)) { const T = x => /^tarare/i.test(x || ""), Y = x => /^lyon (?:part|perr|vaise|gorge|st|saint|jean)/i.test(x || ""); if (T(l.from.name) && Y(l.to.name) || Y(l.from.name) && T(l.to.name)) { fam = "rail"; add(`${nm}, −30 % famille nombreuse (estimé)`, LG.ter * (trDateISO(new Date(l.startTime)) >= "2027" ? 1.03 : 1) * FAM.rail); } else unk.push(nm); continue; }
+      const f = await wgFare(l); if (f) add(nm, f.min, f.max); else unk.push(nm); continue;
+    }
+    unk.push(`${lgLine(l).trim()}${l.agencyName ? " (" + l.agencyName + ")" : ""}`);
+  }
+  if (n) { fam = fam || "tcl"; add(`TCL : ${n} voyage${n > 1 ? "s" : ""} de ton carnet`, n * FAM.all); }
+  return { L, unk, min, max, fam, toll, ok: !unk.length && !toll };
+}
+const wgPrice = c => !c ? "…" : c.unk.length ? "prix ?" : c.max === 0 ? "gratuit" : (c.max - c.min > 1 ? `${Math.round(c.min)} à ${Math.round(c.max)}\u00a0€` : "≈\u00a0" + euro(c.min)) + (c.toll ? " + péages" : "");
+/* --- un trajet, prêt à afficher --- */
+const wgRides = legs => legs.filter(lgRide);
+const wgEmo = l => isRail(l.mode) ? "🚆" : LEG_EMO(l.mode);
+const wgTitle = o => { if (o.kind === "car") return "🚙 Voiture"; if (o.kind === "walk") return "🚶 À pied"; const n = o.rides.map(l => isRail(l.mode) && !/SUBURBAN|S_BAHN/.test(l.mode) ? rideFull(l) : (l.routeShortName && String(l.routeShortName).length < 14 ? modeWord(l.mode) + " " + l.routeShortName : l.agencyName || modeWord(l.mode)));
+  return (o.car || o.legs.some(l => l.mode === "CAR") ? "🚙 + " : "") + wgEmo(o.rides[0]) + " " + (n.length > 3 ? n.slice(0, 2).join(" + ") + ` + ${n.length - 2} autres` : n.join(" + ")); };
+function wgMake(kind, legs, x) { // x = { car, first, home, A, B, start, end }
+  const { car, A, B } = x, rides = wgRides(legs), PK = LG.park * 60000, pn = "Gare de Tarare";
+  const carS = (t0, to, park) => ({ k: "car", emo: "🚙", t0: new Date(t0), t1: new Date(t0 + car.ms), mins: car.ms / 60000, color: "#f26b1d", title: `Voiture · ${durFr(car.ms / 60000)}`, sub: `Jusqu’à ${to}\n${num2(car.km, 0)} km, sans compter les bouchons`, park });
+  const pkS = t0 => ({ k: "wait", emo: "🅿️", t0: new Date(t0), t1: new Date(t0 + PK), mins: LG.park, color: "#c9a227", title: `Se garer · ${LG.park} min`, sub: "Marge que je prévois pour toi" });
+  const endS = t => ({ k: "end", emo: "📍", t0: new Date(t), t1: new Date(t), mins: 0, color: "#d32f2f", title: "Arrivée", sub: B.name });
+  let start, end, steps;
+  if (kind === "car") { start = x.arr ? +x.when - car.ms - PK : +x.when; end = start + car.ms + PK; steps = [carS(start, B.name, distKm(A.pos, B.pos) > 1 && wgHomeKm(B.pos) > .5 ? { pos: B.pos } : null), pkS(start + car.ms), endS(end)]; }
+  else { const a = lgT(legs[0].startTime), b = lgT(legs.at(-1).endTime);
+    if (car && x.first) { start = a - PK - car.ms; end = b; steps = [carS(start, pn, { pos: PL.tar.pos }), pkS(start + car.ms), ...stepsFromIt({ legs, endTime: b }, B.name)]; }
+    else if (car) { start = a; end = b + car.ms; steps = [...stepsFromIt({ legs, endTime: b }, pn).slice(0, -1), carS(b, B.name, null), endS(end)]; }
+    else { start = a; end = b; steps = stepsFromIt({ legs, endTime: b }, B.name); } }
+  const warns = car && car.ferry ? ["Une partie se fait en bateau : horaires et prix à vérifier"] : [], strikes = []; let off = legs.some(l => l.cancelled);
+  legs.forEach(l => { if (l.cancelled) warns.push(`${lgLine(l)} supprimé`); const r = lgSay(l); warns.push(...r.warns); strikes.push(...r.strikes); if (r.cut) off = true; });
+  const carMin = car ? car.ms / 60000 : legs.filter(l => l.mode === "CAR").reduce((t, l) => t + l.duration / 60, 0), min = Math.round((end - start) / 60000);
+  return { kind, legs, rides, car: car || null, start: new Date(start), end: new Date(end), min, steps, warns: [...new Set(warns)], strikes, off, chg: Math.max(0, rides.length - 1), walk: Math.round(legs.filter(l => l.mode === "WALK").reduce((t, l) => t + (lgT(l.endTime) - lgT(l.startTime)) / 60000, 0)), zen: zenScore(legs, carMin, kind === "car", min),
+    plan: () => { const sg = legs.map(l => ({ l, pts: legPts(l) })).filter(y => y.pts).map(y => ({ pts: y.pts, color: MAP_COL(y.l.mode), walk: y.l.mode === "WALK", from: y.l.from && y.l.from.name })), all = car ? (x.first || kind === "car" ? [{ pts: car.pts, color: "#f26b1d", walk: false, from: A.name }, ...sg] : [...sg, { pts: car.pts, color: "#f26b1d", walk: false, from: pn }]) : sg; all.startName = A.here ? "Toi" : A.name; all.endName = B.here ? "Toi" : B.name; return all; } };
+}
+/* --- aéroports : les plus proches du départ et de l'arrivée (OurAirports, domaine public) --- */
+const wgAirports = () => lgOnce("air", 864e5, () => getJSON("airports.json", 15000));
+async function wgAir(A, B) {
+  const all = await wgAirports(), near = (p, lim) => { const L = all.map(a => ({ code: a[0], name: a[1], pos: [a[2], a[3]], km: distKm(p, [a[2], a[3]]) })).filter(a => a.km < lim).sort((x, y) => x.km - y.km); return L.length ? L.filter(a => a.km < Math.max(60, L[0].km + 5)).slice(0, 4) : []; };
+  const a = near(A.pos, 250), b = near(B.pos, 300); return a.length && b.length && a[0].code !== b[0].code ? { a, b } : null;
+}
+/* --- recherche --- */
+function wgRun(fresh) {
+  const g = wG; if (!g || !g.A || !g.B) return;
+  if (fresh && !g.carSet) { g.car = wgHomeKm(g.A.pos) < 150; wgHead(); }
+  if (distKm(g.A.pos, g.B.pos) < .06) { g.pool = []; wgInfo("Tu y es déjà."); return; }
+  if (wgLyon(g)) return;
+  const id = g.id = {}, t = wgTime(g), d0 = lgDay(g.day), when = new Date(d0); if (t) when.setHours(+t.slice(0, 2), +t.slice(3, 5)); else when.setTime(Date.now());
+  const arr = g.arr && !!t, A = g.A, B = g.B, km = distKm(A.pos, B.pos), tarA = g.car && distKm(A.pos, PL.tar.pos) <= 15 && km > 20, tarB = g.car && distKm(B.pos, PL.tar.pos) <= 15 && km > 20;
+  Object.assign(g, { when, arrOn: arr, km, pool: [], air: null, err: 0, wait: 0, more: false }); $("#wg-res").replaceChildren(el("div", { class: "lg-info", text: "Je compare toutes les façons d’y aller…" }));
+  const live = () => wG === g && g.id === id, late = o => arr ? +o.end <= +when + 60000 : +o.start >= +when - 90000;
+  const push = L => { for (const o of L) { if (!late(o)) continue; const k = o.kind + o.rides.map(l => l.startTime + (l.tripId || l.routeShortName)).join() + (o.car ? "c" : ""); if (g.pool.some(p => p.k === k)) continue; o.k = k; g.pool.push(o); wgCost(o).then(c => { o.cost = c; if (live()) wgPaint(); }); } };
+  const job = p => { g.wait++; p.then(L => { if (live()) push(L || []); }, () => { if (live()) g.err++; }).then(() => { if (live()) { g.wait--; wgPaint(); } }); };
+  const its = j => (j.itineraries || []).map(i => i.legs).filter(l => l && l.some(lgRide));
+  job(lgPlan(A.pos, B.pos, when, arr, 5, km < 6 ? "&maxDirectTime=3600" : "").then(j => [...its(j).map(l => wgMake("pt", l, { A, B })), ...(j.direct || []).filter(i => i.legs.every(l => l.mode === "WALK")).slice(0, 1).map(i => { const s = Math.round((lgT(i.legs.at(-1).endTime) - lgT(i.legs[0].startTime)) / 60000) * 60000, t0 = arr ? +when - s : +when; return wgMake("walk", [{ ...i.legs[0], startTime: new Date(t0).toISOString(), endTime: new Date(t0 + s).toISOString(), duration: s / 1000, to: i.legs.at(-1).to }], { A, B }); })]));
+  if (g.car) {
+    if (km < 2500) job(wgCar(A.pos, B.pos).then(car => car ? [wgMake("car", [], { car, A, B, when, arr })] : []));
+    if (tarA) job(wgCar(A.pos, PL.tar.pos).then(async car => its(await lgPlan(PL.tar.pos, B.pos, arr ? when : +when + car.ms + LG.park * 60000, arr, 5)).map(l => wgMake("mix", l, { car, first: true, A, B }))));
+    else if (tarB) job(wgCar(PL.tar.pos, B.pos).then(async car => its(await lgPlan(A.pos, PL.tar.pos, arr ? +when - car.ms : when, arr, 5)).map(l => wgMake("mix", l, { car, A, B }))));
+    else if (km > 4) job(lgPlan(A.pos, B.pos, when, arr, 4, "&preTransitModes=CAR_PARKING&maxPreTransitTime=2700").then(j => its(j).filter(l => l.some(x => x.mode === "CAR")).map(l => wgMake("mix", l, { A, B }))));
+  }
+  if (km > 350) job(wgAir(A, B).then(a => { if (live()) g.air = a; return []; }));
+  wgPaint();
+}
+/* --- affichage : une carte par qualité (rapide, moins cher, zen, peu de marche), le reste est rangé dessous --- */
+const WG_TAG = { fast: "Le plus rapide", cheap: "Le moins cher", zen: "Le plus zen", walk: "Le moins de marche" };
+function wgBest(g) {
+  const P = g.pool.filter(o => !o.off), W = +g.when; if (!P.length) return new Map();
+  const short = Math.min(...P.map(o => o.min)), gap = o => (g.arrOn ? W - o.end : o.start - W) / 60000, near = P.filter(o => gap(o) < Math.max(60, short)), N = near.length ? near : P;
+  const min = (L, f) => L.reduce((a, b) => !a || f(b) < f(a) || f(b) === f(a) && b.min < a.min ? b : a, null), m = new Map(), tag = (o, k) => { if (o) m.set(o, [...(m.get(o) || []), k]); };
+  tag(min(N, o => o.min), "fast");
+  const pr = N.filter(o => o.cost && o.cost.ok); if (pr.length && N.every(o => o.cost)) tag(min(pr, o => o.cost.min), "cheap");
+  if (N.length > 1) tag(min(N, o => o.zen), "zen");
+  const pt = N.filter(o => o.kind !== "car" && o.kind !== "walk"); if (pt.length > 1 && pt.some(o => o.walk !== pt[0].walk)) tag(min(pt, o => o.walk), "walk");
+  return m;
+}
+const wgDur = m => m < 60 ? m + "\u00a0min" : durFr(m), wgDay = (g, d) => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - lgDay(g.day)) / 864e5); return n > 0 ? ` +${n}\u00a0j` : n < 0 ? ` ${n}\u00a0j` : ""; };
+function wgCard(o, tags) {
+  const g = wG, col = o.kind === "car" || o.kind === "mix" ? "#f26b1d" : o.kind === "walk" ? "#7d8a89" : MAP_COL(o.rides[0].mode), move = o.steps.filter(x => x.k !== "end"), tot = move.reduce((a, x) => a + Math.max(x.mins, 3), 0), rest = g.pool.some(x => !x.cost || !x.cost.ok);
+  const bits = [o.kind === "car" ? `${num2(o.car.km, 0)}\u00a0km, sans les bouchons` : o.kind === "walk" ? "" : (o.chg ? `${o.chg} changement${o.chg > 1 ? "s" : ""}` : "Direct") + (o.walk ? ` · ${o.walk}\u00a0min à pied` : "")].filter(Boolean);
+  return el("div", { class: "lg-card" + (tags[0] === (g.crit || "fast") ? " first" : ""), style: "--mc:" + col, role: "button", tabindex: "0", onclick: () => wgOpen(o), onkeydown: e => { if (e.key === "Enter") wgOpen(o); } },
+    tags.length ? el("div", { class: "lg-tags" }, ...tags.map(k => el("span", { class: "lg-tag" + (k === "zen" || k === "walk" ? " zen" : k === "cheap" ? " coin" : ""), text: WG_TAG[k] + (k === "cheap" && rest ? " (prix connus)" : k === "fast" && g.air ? " (hors avion)" : "") }))) : null,
+    el("div", { class: "lg-name", text: wgTitle(o) }),
+    el("div", { class: "lg-line" }, el("span", { class: "h", text: `${hm(o.start)} → ${hm(o.end)}${wgDay(g, o.end)}` }), el("span", { class: "d", text: wgDur(o.min) }), el("span", { class: "p", text: wgPrice(o.cost) })),
+    o.cost && !o.cost.unk.length ? famBadge(o.cost.fam) : null,
+    el("div", { class: "rc-chain" }, ...move.map(x => el("div", { class: "rc-seg" + (x.k === "wait" ? " wait" : ""), style: `flex:${Math.max(x.mins, 3) / tot * 100};background:${x.color}` }, el("span", { text: x.emo })))),
+    bits.length ? el("div", { class: "small muted", text: bits.join(" · ") }) : null,
+    ...o.warns.slice(0, 2).map(w => el("div", { class: "warn", text: "⚠️ " + w })));
+}
+function wgAirCard(g) {
+  const { a, b } = g.air, day = trDateISO(g.when), A = a[0], B = b[0], pl = x => ({ name: `Aéroport ${x.name}`, addr: x.code, pos: x.pos }), nm = L => L.map(x => `${x.name} (${x.code})`).join(", ");
+  const btn = (t, f) => el("button", { class: "btn", type: "button", text: t, onclick: f });
+  return el("div", { class: "lg-card off wg-air", style: "--mc:#3f6fd8" }, el("div", { class: "lg-name", text: "✈️ Avion" }),
+    el("div", { text: `De ${nm(a)}` }), el("div", { text: `à ${nm(b)}` }),
+    el("p", { class: "small muted", text: "Ce sont les grands aéroports les plus proches. Je ne connais ni les vols ni leurs prix : compare-les ici." }),
+    el("a", { class: "btn primary", href: `https://www.kayak.fr/flights/${a.map(x => x.code).join(",")}-${b.map(x => x.code).join(",")}/${day}?sort=price_a`, target: "_blank", rel: "noopener", text: "Voir les vols et les prix" }),
+    el("div", { class: "grid2", style: "margin-top:8px" }, btn(`Aller à l’aéroport ${A.code}`, () => wgGo({ to: pl(A), from: g.A, day: g.day, t: g.t, arr: g.arr, car: g.car })), btn(`De ${B.code} à destination`, () => wgGo({ to: g.B, from: { ...pl(B), here: false }, day: g.day, t: g.t || "12:00", arr: false, car: false }))));
+}
+function wgPaint() {
+  const g = wG, box = $("#wg-res"); if (!box || !g) return;
+  const m = wgBest(g), key = g.crit || "fast", ord = ["fast", "cheap", "zen", "walk"], top = [...m.entries()].map(([o, t]) => [o, t.sort((x, y) => (y === key) - (x === key) || ord.indexOf(x) - ord.indexOf(y))]).sort((x, y) => (y[1].includes(key)) - (x[1].includes(key)) || ord.indexOf(x[1][0]) - ord.indexOf(y[1][0]));
+  const drive = g.pool.find(o => o.kind === "car" && !m.has(o)); if (drive) top.push([drive, []]);
+  const rest = g.pool.filter(o => !m.has(o) && o !== drive).sort((a, b) => a.off - b.off || (g.arrOn ? b.start - a.start : a.end - b.end)), busy = g.wait > 0, out = [];
+  const R = (g.pool.find(o => o.rides.length) || { rides: [] }).rides, at = z => +new Date(g.when.toLocaleString("en-US", { timeZone: z })); let zone = "";
+  for (const [p, z] of [[g.B, g.B.tz || R.length && (R.at(-1).to || {}).tz], [g.A, g.A.tz || R.length && (R[0].from || {}).tz]]) { if (zone || p.here || !z) continue; try { const dif = Math.round((at(z) - +new Date(g.when.toLocaleString("en-US"))) / 9e5) / 4; if (dif) { const h = Math.floor(Math.abs(dif)), mi = Math.round((Math.abs(dif) - h) * 60); zone = `🕐 Les heures sont celles de ton téléphone. À ${p.name}, il est ${h}\u00a0h${mi ? "\u00a0" + mi : ""} de ${dif > 0 ? "plus" : "moins"}.`; } } catch {} }
+  if (zone && (top.length || g.air)) out.push(el("div", { class: "lg-info", style: "margin-bottom:8px", text: zone }));
+  const airFirst = g.air && (g.km > 900 || !top.length); if (airFirst) out.push(wgAirCard(g));
+  out.push(...top.map(([o, t]) => wgCard(o, t)));
+  if (busy) out.push(el("div", { class: "lg-info", text: top.length ? "Je cherche encore d’autres façons d’y aller…" : "Je compare toutes les façons d’y aller…" }));
+  else if (!g.pool.some(o => o.rides.length)) { const w = g.pool.some(o => o.kind === "walk"); if (!w) out.push(el("div", { class: "lg-info", text: g.err ? "Le service des horaires ne répond pas pour l’instant. Réessaie dans un moment, ou vérifie sur Google Maps." : `Je ne trouve pas de train ni de bus ${g.arrOn ? "pour arriver à" : "après"} ${hm(g.when)}. Peut-être qu’il n’y en a pas à cette heure, ou que ce pays ne publie pas ses horaires. Vérifie sur Google Maps.` })); if (g.err) out.push(el("button", { class: "btn", type: "button", style: "margin-top:8px", text: "Réessayer", onclick: () => wgRun() })); }
+  if (rest.length) out.push(el("details", { class: "wg-more", ...(g.more ? { open: "" } : {}), ontoggle: e => { g.more = e.target.open; } }, el("summary", { text: `Autres trajets et horaires (${rest.length})` }), ...rest.slice(0, 8).map(o => wgCard(o, []))));
+  if (g.air && !airFirst) out.push(wgAirCard(g));
+  box.replaceChildren(...out);
+}
+function wgOpen(o) {
+  const g = wG, c = o.cost, tick = new Map(); o.rides.forEach(l => { const u = /sncf/i.test(l.agencyName || "") ? "https://www.sncf-connect.com/" : l.agencyFareUrl || l.agencyUrl; if (/^https?:\/\//.test(u || "") && !tick.has(u)) tick.set(u, /sncf/i.test(l.agencyName || "") ? "Billet SNCF Connect" : "Site de " + (l.agencyName || "la compagnie")); });
+  const cw = o.kind === "car" ? g.B.pos : o.car && o.steps[0].k === "car" ? PL.tar.pos : (o.legs.find(l => l.mode === "CAR") || {}).to; const wp = Array.isArray(cw) ? cw : cw && cw.lat != null ? [cw.lat, cw.lon] : null;
+  const price = el("div", { class: "lg-info", style: "margin:12px 0" }, el("b", { text: !c ? "Prix : je cherche encore" : c.unk.length ? (c.max ? `Prix connu : ${wgPrice({ ...c, unk: [] })}, le reste est à vérifier` : "Prix : je ne le connais pas") : "Total : " + wgPrice(c) }), c && c.L.length ? famBadge(c.fam) : null, ...(c ? [...c.L.map(([t, a, b]) => el("div", { text: `${t} = ${b - a > 1 ? euro(a) + " à " + euro(b) : euro(a)}` })), ...c.unk.map(t => el("div", { text: `${t} : prix inconnu` })), c.toll ? el("div", { text: "Péages non comptés" }) : null, o.kind === "car" ? el("div", { text: "Stationnement non compté" }) : null] : []));
+  openTripPage({ steps: o.steps, start: o.start, end: o.end, dur: o.min * 60, warns: o.warns, plan: o.plan, extra: [...lgStrikeBox(o.strikes), price],
+    acts: [...(wp ? [[`https://waze.com/ul?ll=${lgLL(wp)}&navigate=yes`, o.kind === "car" ? "Y aller avec Waze" : "Waze jusqu’au parking"]] : []), ...[...tick].slice(0, 3), [`https://www.google.com/maps/dir/?api=1&origin=${lgLL(g.A.pos)}&destination=${lgLL(g.B.pos)}&travelmode=${o.kind === "car" ? "driving" : o.kind === "walk" ? "walking" : "transit"}`, "Voir sur Google Maps"]] });
+}
 /* Prochains trains depuis la gare la plus proche (OpenStreetMap + Transitous) : seulement des trains, jamais de bus */
 async function nearStations(me) {
   // Plusieurs sources en même temps (OpenStreetMap, Photon) : on garde toutes les gares trouvées, rangées de la plus proche à la plus loin
@@ -3900,7 +4065,7 @@ async function loadDepartures() {
             (dest => dest ? el("span", { class: "muted", text: "➜ " + dest }) : null)(t.headsign || t.tripTo?.name || t.routeLongName || ""),
             p.track ? el("span", { class: "leg", text: "voie " + p.track }) : null,
             off ? el("span", { class: "pill warn", text: "❌ supprimé" }) : late >= 2 ? el("span", { class: "pill soon", text: `⏱️ +${late} min` }) : t.realTime ? el("span", { class: "pill", text: "à l'heure" }) : null));
-      }), el("button", { class: "btn", type: "button", style: "margin-top:8px", text: "Partir de cette gare", onclick: () => { $("#tr-from").value = st.name; $("#tr-to").focus(); } }));
+      }), el("button", { class: "btn", type: "button", style: "margin-top:8px", text: "Partir de cette gare", onclick: () => { wgFrom = { name: st.name, pos: st.pos }; warnBar(`Départ : ${st.name}. Où vas-tu ?`, true); $("#tr-to").focus(); } }));
       return;
     }
     noTrain(`🚉 ${stations[0].name} : aucun train annoncé pour l'instant.`);
@@ -3957,7 +4122,7 @@ const modeWord = m => /SUBWAY|METRO/.test(m) ? "Métro" : /TRAM/.test(m) ? "Tram
 /* CéHa, 29/12 : le type ET le numéro du train partout (« Train TER 886607 »), pour ne jamais se demander si c'est un TGV */
 const trainNo = l => (/\d{3,}/.exec(l.tripShortName || "") || /\d{3,}/.exec(l.routeShortName || "") || [""])[0].replace(/^8(?=\d{5}$)/, "");
 const isTER = l => isRail(l.mode) && (/\bTER\b/i.test([l.routeShortName, l.displayName, l.routeLongName, l.agencyName].join(" ")) || (+l.routeType === 106 && /sncf/i.test(l.agencyName || "")));
-const rideName = l => { if (isTER(l)) return "Train TER"; if (!isRail(l.mode)) return modeWord(l.mode); const k = String(l.routeShortName || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
+const rideName = l => { if (isTER(l)) return "Train TER"; if (!isRail(l.mode)) return modeWord(l.mode); if (/eurostar/i.test(l.agencyName || "")) return "Eurostar"; const k = String(/->/.test(l.routeShortName || "") ? "" : l.routeShortName || (/sncf/i.test(l.agencyName || "") ? l.displayName : "") || "").replace(/\d{3,}/g, "").trim(); return k && !/^train$/i.test(k) ? "Train " + k : "Train"; };
 const rideFull = l => rideName(l) + (isRail(l.mode) && trainNo(l) ? "\u00a0" + trainNo(l) : "");
 const rideTag = l => isRail(l.mode) ? rideFull(l) : String(l.routeShortName || l.agencyName || modeWord(l.mode)).trim();
 const badName = n => !n || /^(?:start|end|origin|destination|place|départ|arrivée)$/i.test(String(n).trim());
@@ -6907,7 +7072,7 @@ function runTalk(raw) {
     favAdd(m[1], m[1]).then(r => { if (!r.exact) warnBar(`⚠️ Je ne trouve pas « ${r.name} ». Précise la ville.`); return sayR(r.exact ? `⭐ « ${r.name} » est gardé : ${r.label}.` : `⚠️ « ${r.name} » est gardé, mais introuvable : précise la ville.`); }, () => sayR("😕 Je ne trouve pas ce lieu. Précise la ville.")); return;
   }
   if (/\b(?:rentrer|rentre|retourner|revenir)\b/.test(low) && !/arriv|train|bus\b|car\b/.test(low) && (/maison|chez moi|domicile|chez nous/.test(low) || /\brentrer\b/.test(low))) {
-    closeTalk(); show("move"); setTimeout(() => { $("#tr-from").value = "📍 Ma position"; $("#tr-to").value = "Maison"; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300); return;
+    closeTalk(); show("move"); setTimeout(() => wgGo({ to: "Maison" }), 300); return;
   }
   // 🧭 itinéraire à la voix : « je suis à Tarare, je voudrais me rendre à Lyon, le plus rapide / le moins cher »
   if (/(?:me rendre|rendre à|rendre au|aller à|aller au|aller en|je vais|itin[ée]raire|trajet|rejoindre|arriver)/.test(low) && (m = /(?:me rendre|rendre|aller|vais|rejoindre|partir|arriver)\s+(?:à|a|au|aux|en|vers|jusqu'à)\s+(.+?)(?=\s*(?:,|\.|;|\bet\b|\bpr[ée]pare|\bavec\b|\ble (?:meilleur|plus|moins)\b|\bpour\b|\bdemain\b|\bapr[èe]s[- ]demain\b|\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b|\s(?:à|vers)\s*\d|$))/i.exec(t))) {
@@ -6919,16 +7084,14 @@ function runTalk(raw) {
     let dayN = /apr[èe]s[- ]demain/.test(low) ? 2 : /demain/.test(low) ? 1 : 0;
     const wd = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"].findIndex(x => new RegExp("\\b" + x + "\\b").test(low));
     if (wd >= 0 && !dayN) dayN = (wd - new Date().getDay() + 7) % 7;
-    closeTalk(); show("move"); trCritNext = crit; trTouched = false;
-    setTimeout(() => {
-      if (tm) { $("#tr-time").value = pad(+tm[1]) + ":" + pad(+(tm[2] || 0)); trTouched = true; $(`#tr-when button[data-arr="${arrive ? 1 : 0}"]`)?.click(); }
-      if (dayN) { const dd = new Date(); dd.setDate(dd.getDate() + dayN); $("#tr-date").value = trDateISO(dd); trTouched = true; trPaintDay(); } $("#tr-from").value = from || "📍 Ma position"; $("#tr-to").value = dest; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300);
+    closeTalk(); show("move");
+    setTimeout(() => wgGo({ to: dest, from: from || undefined, crit, day: dayN, t: tm ? pad(+tm[1]) + ":" + pad(+(tm[2] || 0)) : "", arr: !!tm && arrive }), 300);
     return;
   }
   if ((m = /(?:itin[ée]raire|aller|chemin|trajet|route|guide[- ]moi|dirige[- ]moi|emm[eè]ne[- ]moi|conduis[- ]moi)\s+(?:vers|à|a|au|aux|jusqu'à|pour aller à|pour)?\s*(.+)$/i.exec(t)) || (m = /^(?:comment )?(?:je vais|on va|aller) (?:à|a|au|aux|en) (.+)$/i.exec(t))) {
     const dest = m[1].replace(/^(?:la|le|les|l')\s*/i, "");
     closeTalk(); show("move");
-    setTimeout(() => { $("#tr-to").value = dest; $("#tr-go").click(); $("#tr-to").scrollIntoView({ block: "center" }); }, 300);
+    setTimeout(() => wgGo({ to: dest }), 300);
     return;
   }
   if ((m = /(?:pr[ée]pare|organise|guide)[- ]moi.*?(?:visite|voyage|s[ée]jour|week-?end)\s+(?:de|d'|à|a|au|en|aux|pour)\s+(.+)$/i.exec(t)) || (m = /^(?:je veux )?(?:visiter|partir à|partir en|aller visiter)\s+(.+)$/i.exec(t))) {
