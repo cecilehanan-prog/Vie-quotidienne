@@ -1389,6 +1389,7 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
     <button class="btn nv" type="button" data-goto="home"><i class="nv-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>Accueil</span></button>
     <article class="card" data-sec="meals">
       <div class="card-head"><h2>🍽️ Mes recettes</h2><span class="pill" id="fav-count"></span></div>
+      <div class="row" style="margin:8px 0;gap:6px"><input type="search" id="rec-q" placeholder="🔎 Chercher une recette ou un ingrédient" aria-label="Chercher une recette" autocomplete="off" style="flex:1;min-width:0"><button class="btn" type="button" id="rec-q-x" hidden aria-label="Effacer la recherche">✕</button></div>
       <div class="cat-grid" id="meal-cats" role="group" aria-label="Rubriques"></div>
       <p class="small muted" id="meal-tip" style="margin:8px 0">🛒 Pour tes courses : coche ☐ une recette, le panier apparaît en bas.</p>
       <p class="small muted" id="meal-msg"></p>
@@ -4715,6 +4716,7 @@ const pickCat = cat => {
 };
 let mealPeople = store.get("mealPeople", 4), mealPick = store.get("mealCook", []), mealShown = store.get("mealSeasonShown2", null), mealCat = store.get("mealCat", "fav"); if (mealCat === "fete") mealCat = "anniv";
 let mealFav = store.get("mealFav", []), myRecipes = store.get("myRecipes", []), recipeHidden = store.get("recipeHidden", []);
+let recQ = "";
 let recipeCategories = store.get("recipeCategories", {}), chorbaMoved = false;
 for (const r of myRecipes) if (/chorba/i.test(r.n || "") && r.c !== "soupe") { r.c = "soupe"; recipeCategories["m:" + r.id] = "soupe"; chorbaMoved = true; }
 if (chorbaMoved) { store.set("myRecipes", myRecipes); store.set("recipeCategories", recipeCategories); }
@@ -5229,6 +5231,20 @@ function renderMeals() {
   const favs = favKeys();
   $("#fav-count").textContent = favs.length ? `${favs.length} ❤️` : "";
   $("#meal-cats").replaceChildren(...CATS.map(([c, e, n]) => el("button", { class: "chip" + (mealCat === c ? " on" : "") + (c === "fav" || c === "carnet" ? " wide" : ""), type: "button", "aria-pressed": String(mealCat === c), onclick: () => { mealCat = c; store.set("mealCat", c); renderMeals(); } }, el("span", { class: "ci", text: e }), el("span", { text: n }))));
+  const qNorm = recipeTitleKey(recQ), qOn = !!qNorm;
+  $("#rec-q-x").hidden = !qOn; $("#meal-cats").hidden = qOn;
+  if (qOn) {
+    const words = qNorm.split(" "), seen = new Set(), keys = [];
+    const hay = k => { const r = recipeOf(k); return r ? recipeTitleKey([r[1], ...(r[3] || []).map(x => x[0])].join(" ")) : ""; };
+    [...carnetKeys(), ...RECIPES.keys()].forEach(k => { const r = recipeOf(k); if (!r || (typeof k === "number" && recipeHidden.includes(k))) return; const t = recipeTitleKey(r[1]); if (seen.has(t)) return; if (words.every(w => hay(k).includes(w))) { seen.add(t); keys.push(k); } });
+    keys.sort((x, y) => (recipeTitleKey(recipeOf(y)[1]).includes(qNorm) - recipeTitleKey(recipeOf(x)[1]).includes(qNorm)));
+    $("#fav-count").textContent = "";
+    $("#fav-grid").replaceChildren(el("h3", { class: "fav-sec", text: keys.length ? `🔎 ${keys.length} recette${keys.length > 1 ? "s" : ""} trouvée${keys.length > 1 ? "s" : ""}` : "🔎 Rien trouvé" }), ...(keys.length ? keys.slice(0, 40).map(safeFiche) : [el("p", { class: "muted small", text: "Essaie un autre mot (ex. « tofu », « citron », « soupe »)." })]));
+    $("#meal-sug-head").hidden = true; $("#meal-grid").hidden = true;
+    $("#meal-cart").hidden = !mealPick.length; $("#meal-tip").hidden = !!mealPick.length;
+    $("#meal-add").textContent = `🛒 Au panier (${mealPick.length})`;
+    return;
+  }
   const grouped = mealCat === "fav" || mealCat === "carnet", book = mineKeys();
   const mine = mealCat === "fav" ? favs : mealCat === "carnet" ? carnetKeys() : book.filter(k => inCat(k, mealCat));
   const cname = (CATS.find(x => x[0] === mealCat) || [])[2] || "";
@@ -5249,6 +5265,8 @@ const fmtQty = (q, u) => {
   const r = q && typeof q === "object" ? `${f(q.min)} à ${f(q.max)}` : f(q);
   return r + (u ? " " + u : "");
 };
+$("#rec-q").addEventListener("input", ev => { recQ = ev.target.value; renderMeals(); });
+$("#rec-q-x").addEventListener("click", () => { recQ = ""; $("#rec-q").value = ""; renderMeals(); });
 $("#meal-shuffle").addEventListener("click", () => { mealShown[mealCat] = pickCat(mealCat); store.set("mealSeasonShown2", mealShown); renderMeals(); });
 $("#meal-minus").addEventListener("click", () => { mealPeople = Math.max(1, mealPeople - 1); store.set("mealPeople", mealPeople); renderMeals(); });
 $("#meal-plus").addEventListener("click", () => { mealPeople = Math.min(10, mealPeople + 1); store.set("mealPeople", mealPeople); renderMeals(); });
