@@ -669,6 +669,10 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .shop-item { grid-template-columns: auto 1fr auto auto auto; gap: 4px 6px; }
 .shop-item:not(.shop-edit) .icon-btn { padding: 2px 3px; font-size: .85rem; line-height: 1; opacity: .75; }
 .shop-item .fav { padding: 2px; font-size: 1.15rem; }
+.card[data-sec] .shop-item.shop-row { grid-template-columns: minmax(0, 1fr) 34px 38px 44px; gap: 0; padding-top: 2px; padding-bottom: 2px; }
+.shop-tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: center; min-height: 44px; cursor: pointer; }
+.shop-item.shop-row:not(.shop-edit) > button { width: 100%; height: 44px; padding: 0; display: grid; place-items: center; }
+.shop-item.shop-row:not(.shop-edit) > button:last-child { font-size: 1.05rem; opacity: 1; }
 .shop-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
 .shop-edit input[name=n] { flex: 1 1 130px; min-width: 0; } .shop-edit input[name=q] { flex: 0 0 56px; width: 56px; } .shop-edit select { flex: 1 1 100%; min-width: 0; }
 .shop-edit input, .shop-edit select { padding: 6px 8px; font-size: 1rem; } .shop-edit .btn { padding: 6px 10px; } .shop-edit .mic { width: 34px; height: 34px; font-size: 1rem; padding: 0; }
@@ -5644,9 +5648,10 @@ function renderShop() {
   for (const i of shop) if (!isFav(i.name)) { const g = i.aisle || rayonOf(i.name); (groups[g] = groups[g] || []).push(i); }
   const order = getAisleOrder();
   const delBtn = i => el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + i.name, text: "✕", onclick: e => { e.preventDefault(); shop = shop.filter(x => x !== i); saveShop(); } });
-  const row = i => editId === i.id ? editRow(i) : el("label", { class: "shop-item" + (i.done ? " done" : "") },
-    el("input", { type: "checkbox", checked: !!i.done, onchange: e => { i.done = e.target.checked; saveShop(); } }),
-    el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null),
+  const row = i => editId === i.id ? editRow(i) : el("div", { class: "shop-item shop-row" + (i.done ? " done" : "") },
+    // seuls la case et le nom cochent : toucher à côté de ✏ ou ✕ ne coche plus l’article
+    el("label", { class: "shop-tick" }, el("input", { type: "checkbox", checked: !!i.done, onchange: e => { i.done = e.target.checked; saveShop(); } }),
+      el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null)),
     favBtn(i.name), editBtn(i), delBtn(i));
   // ⭐ Mes favoris, toujours en tête : cochables s'ils sont sur la liste, sinon un « + » pour les ajouter
   const star = [el("div", { class: "shop-group habits-top" }, ...grpHead("⭐ Mes favoris", "⭐"),
