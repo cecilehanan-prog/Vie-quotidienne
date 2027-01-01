@@ -635,6 +635,19 @@ header.top h1#greet { position: relative; flex: 1 1 100%; align-items: flex-end;
 .caisse-btn { width: 100%; margin: 10px 0 4px; border: 2px dashed var(--sec); font-weight: 700; }
 .caisse { position: fixed; left: 12px; right: 12px; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); z-index: 8; max-width: 520px; margin: 0 auto; max-height: 60vh; overflow: auto;
   background: var(--surface); border: 3px solid #d32f2f; border-radius: 18px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+/* Mode Leclerc (Hanan, 01/01/2027) : un article à la fois, à coller dans l’appli Leclerc Drive */
+.lec-btn { width: 100%; margin: 10px 0 0; background: #0066b3 !important; border-color: #0066b3 !important; color: #fff !important; font-weight: 700; }
+#lec { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60; background: var(--bg); color: var(--fg); overflow: auto; hyphens: none; -webkit-hyphens: none;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+#lec .lec-in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#lec .lec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } #lec h2 { font-size: 1.15rem; }
+#lec .lec-bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; } #lec .lec-bar span { display: block; height: 100%; background: #0066b3; }
+#lec .lec-card { background: var(--surface); border: 3px solid #0066b3; border-radius: 20px; padding: 20px 14px; text-align: center; display: grid; gap: 6px; }
+#lec .lec-card .emo { font-size: 2.8rem; } #lec .lec-name { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.2; }
+#lec .lec-go { width: 100%; justify-content: center; font-size: 1.1rem; padding: 15px 12px; background: #0066b3; border-color: #0066b3; color: #fff; font-weight: 700; }
+#lec .lec-go.ok { background: #1f7a43; border-color: #1f7a43; }
+#lec .lec-alt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #lec .lec-alt .btn { justify-content: center; text-align: center; }
+#lec .lec-prod { display: flex; gap: 6px; } #lec .lec-prod input { flex: 1; min-width: 0; font-size: 16px; }
 .caisse.ok { border-color: #2e9b57; text-align: center; }
 .caisse h3 { margin: 0 0 8px; font-size: 1.05rem; color: #d32f2f; } .caisse-grp { margin: 8px 0; }
 .rdv-cat h3 { margin: 16px 0 8px; font-size: 1rem; color: var(--sec); } .rdv-cat:first-child h3 { margin-top: 4px; }
@@ -1058,6 +1071,7 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
       </form>
       <datalist id="shop-suggest"></datalist>
       <div class="list" id="shop-list"></div>
+      <button class="btn lec-btn" type="button" id="lec-open">🔵 Mon Leclerc drive</button>
       <button class="btn caisse-btn" type="button" id="shop-caisse">🧾 Je passe en caisse : ai-je oublié quelque chose ?</button>
       <div class="row">
         <button class="btn primary" type="button" id="shop-done">✅ Vérifier et terminer</button>
@@ -1697,7 +1711,7 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 /* Synchro iMac ↔ iPhone (CéHa, 26/10) : chaque clé modifiée est datée, puis envoyée dans son espace Firebase privé */
-const SYNC_SKIP = /^(recPhotos|btCache|agendaVu|fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|_t|_bk|wx:|feed:|quran:)/;
+const SYNC_SKIP = /^(recPhotos|btCache|agendaVu|fired|paperAlerted|fuelBrands|view|hereCity|placeGeo|rappels|dhikrData|permitDoc|adminRefV|shop$|shopDel|shopSnap|shopBackups|lecOpen|_t|_bk|wx:|feed:|quran:)/;
 const syncMeta = () => { try { return JSON.parse(localStorage.getItem("mq:_t") || "{}"); } catch { return {}; } };
 let syncPush = null;
 const store = {
@@ -6048,6 +6062,64 @@ $("#shop-done").addEventListener("click", () => {
       el("button", { class: "btn primary", type: "button", text: `Terminer et archiver ${bought.length} article${bought.length > 1 ? "s" : ""}`, onclick: () => { box.remove(); archiveCheckedShopItems(); } })));
   document.body.append(box);
 });
+/* ---------- Mode Leclerc : l’appli copie l’article, Hanan le colle dans l’appli Leclerc Drive ----------
+   lecProd : le produit exact habituel pour un mot de la liste (« Nutella » → « Nutella 750 g »), copié à la place du mot.
+   lecNon : les articles qui ne se prennent pas chez Leclerc (le bricolage et l’essence y sont d’office). */
+let lecProd = store.get("lecProd", {}), lecNon = store.get("lecNon", {}), lecLater = [], lecCopied = null, lecLast = null, lecMsg = "";
+const lecSkip = i => { const k = fold(i.name); return k in lecNon ? lecNon[k] : (i.aisle || rayonOf(i.name)) === "Bricolage et jardin" || /^(essence|gazole|diesel)\b/.test(k); };
+const lecText = i => lecProd[fold(i.name)] || i.name;
+function lecQueue() {
+  const o = getAisleOrder(), rank = i => o.indexOf(i.aisle || rayonOf(i.name));
+  const all = shop.filter(i => !i.done && !lecSkip(i)).sort((a, b) => rank(a) - rank(b));
+  return [...all.filter(i => !lecLater.includes(i.id)), ...lecLater.map(id => all.find(i => i.id === id)).filter(Boolean)];
+}
+async function lecCopy(i) {
+  const txt = lecText(i); let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch {
+    const t = el("textarea", { style: "position:fixed;top:0;left:0;opacity:0", readonly: true }); t.value = txt; document.body.append(t); t.select(); t.setSelectionRange(0, txt.length);
+    try { ok = document.execCommand("copy"); } catch {} t.remove();
+  }
+  lecCopied = ok ? i.id : null;
+  lecMsg = ok ? "" : "😕 La copie n’a pas marché\u00a0: réessaie, ou écris le nom dans Leclerc.";
+  renderLec();
+}
+const lecNext = () => { const n = lecQueue()[0]; if (n) lecCopy(n); else { lecCopied = null; renderLec(); } };
+function renderLec() {
+  const box = $("#lec"); if (!box) return;
+  const q = lecQueue(), i = q[0], off = shop.filter(x => !x.done && lecSkip(x)), done = shop.filter(x => x.done && !lecSkip(x)).length, total = done + q.length;
+  const B = (text, onclick, cls = "btn") => el("button", { class: cls, type: "button", text, onclick });
+  const top = [el("div", { class: "lec-top" }, el("h2", { text: "🔵 Mon Leclerc drive" }), B("✕ Fermer", lecClose)),
+    el("div", { class: "lec-bar" }, el("span", { style: `width:${total ? done / total * 100 : 0}%` })),
+    el("div", { class: "small muted", text: `${q.length} à ajouter · ${done} déjà coché${done > 1 ? "s" : ""}` })];
+  const undo = lecLast && shop.find(x => x.id === lecLast && x.done) ? B("↩️ Annuler le dernier", () => { const x = shop.find(y => y.id === lecLast); lecLast = null; lecCopied = null; if (x) { x.done = false; lecLater = lecLater.filter(y => y !== x.id); saveShop(); } renderLec(); }) : null;
+  let main;
+  if (!i) main = [el("div", { class: "lec-card" }, el("span", { class: "emo", text: done ? "🎉" : "🛒" }), el("div", { class: "lec-name", text: done ? "Tout est coché !" : "Rien à ajouter" }),
+    el("div", { class: "muted", text: done ? "Dans l’appli Leclerc, vérifie ton panier, puis valide et paie." : "Ajoute d’abord des articles à ta liste de courses." })), undo];
+  else {
+    const isC = lecCopied === i.id, txt = lecText(i), key = fold(i.name);
+    const inp = el("input", { type: "text", value: lecProd[key] || "", placeholder: "Ex. marque et format exacts", "aria-label": "Mon produit habituel pour " + i.name, autocomplete: "off", enterkeyhint: "done" });
+    main = [el("div", { class: "lec-card" }, emoSpan(i.name, "🛒"), el("div", { class: "lec-name", text: txt }),
+        txt !== i.name ? el("div", { class: "small muted", text: "Dans ta liste : " + i.name }) : null, i.qty ? el("div", { text: "Quantité : " + i.qty }) : null,
+        el("div", { class: "small", role: "status", text: lecMsg || (isC ? "📋 Copié ! Colle-le dans la recherche de Leclerc." : "") })),
+      isC ? B(q.length > 1 ? "✅ C’est dans le panier, copier le suivant" : "✅ C’est dans le panier", () => { i.done = true; lecLast = i.id; saveShop(); lecNext(); }, "btn lec-go ok")
+        : B("📋 Copier", () => lecCopy(i), "btn lec-go"),
+      el("div", { class: "lec-alt" }, B("⏭️ Plus tard", () => { lecLater = [...lecLater.filter(x => x !== i.id), i.id]; lecNext(); }),
+        B("🚫 Pas chez Leclerc", () => { lecNon[key] = true; store.set("lecNon", lecNon); lecNext(); }), isC ? B("📋 Recopier", () => lecCopy(i)) : null, undo),
+      el("details", { class: "inline-open" }, el("summary", { text: "⭐ Mon produit habituel" }), el("p", { class: "small muted", text: "Écris le nom exact du produit que tu prends chez Leclerc. Il sera copié à chaque fois." }),
+        el("form", { class: "lec-prod", onsubmit: e => { e.preventDefault(); const v = inp.value.trim(); if (v) lecProd[key] = v; else delete lecProd[key]; store.set("lecProd", lecProd); lecCopy(i); } }, inp, el("button", { class: "btn primary", type: "submit", text: "Garder" })))];
+  }
+  const side = off.length ? el("details", { class: "inline-open" }, el("summary", { text: `🚫 Pas chez Leclerc (${off.length})` }), el("div", { class: "list", style: "margin-top:8px" }, ...off.map(x => el("div", { class: "shop-item" }, el("span", { class: "what", text: x.name }),
+    B("Remettre", () => { lecNon[fold(x.name)] = false; store.set("lecNon", lecNon); renderLec(); }))))) : null;
+  box.replaceChildren(el("div", { class: "lec-in" }, ...top, ...main.filter(Boolean), ...(side ? [side] : [])));
+}
+function lecShow() {
+  if ($("#lec")) return; lecLater = []; lecCopied = lecLast = null; lecMsg = "";
+  document.body.append(el("div", { id: "lec", role: "dialog", "aria-modal": "true", "aria-label": "Mon Leclerc drive" })); quietSet("lecOpen", Date.now()); renderLec();
+}
+function lecClose() { $("#lec")?.remove(); quietSet("lecOpen", 0); }
+$("#lec-open").addEventListener("click", lecShow);
+// L’iPhone peut recharger l’appli pendant qu’on est chez Leclerc : on revient au même endroit
+if (Date.now() - store.get("lecOpen", 0) < 45 * 60000) setTimeout(lecShow, 0);
 function renderBackups() {
   const box = $("#shop-back-list"); if (!box) return; const b = store.get("shopBackups", []).slice().reverse();
   box.replaceChildren(...(b.length ? b.map(x => {
