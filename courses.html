@@ -56,7 +56,7 @@ h2{font-size:20px;margin:22px 0 6px}.g{margin:12px 0 4px;font-weight:700;font-si
   let groups = [];
   const drawList = () => {
     const nodes = []; groups.forEach(g => { nodes.push(Object.assign(document.createElement("div"), { className: "g", textContent: g.n }));
-      g.items.slice().sort((a, b) => a.done - b.done).forEach(it => {
+      g.items.slice().sort((a, b) => !!a.done - !!b.done || String(a.name).trim().localeCompare(String(b.name).trim(), "fr", { sensitivity: "base", numeric: true })).forEach(it => {
         const l = document.createElement("label"); l.className = "it" + (it.done ? " d" : "");
         const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!it.done;
         c.onchange = () => { it.done = c.checked; l.className = "it" + (it.done ? " d" : ""); inbox.add({ type: "check", id: it.id, done: it.done, who: (ls.get("kidsWho") || "").slice(0, 20), t: Date.now(), code: K }).catch(() => { $("#lerr").textContent = "😕 Ça n'a pas marché. Dis-le à maman."; }); };
