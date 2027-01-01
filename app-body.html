@@ -7551,6 +7551,16 @@ async function syncStart() {
 /* 14/11 : les enfants ajoutent des articles via courses.html. Ils n'écrivent que dans « inbox » (avec un code), sans rien pouvoir lire.
    Ici, on ramasse ce qui est arrivé, on l'ajoute à la liste, puis on vide la boîte. */
 let kidsCode = null, kidsUid = null, kidsOff = null;
+// Un enfant a enlevé un article : on le dit, et un seul appui le remet (avec sa quantité et son rayon)
+let kidsOffList = [];
+function kidsGone(l) {
+  const vu = document.querySelector(".toast.kids-gone"); kidsOffList = vu ? kidsOffList.concat(l) : l; const off = kidsOffList; vu?.remove();
+  const t = el("div", { class: "toast kids-gone", role: "status", style: "background:#9a4a00" }, el("div", { text: `🗑️ ${off[0].qui || "Un enfant"} a enlevé : ${off.map(o => o.i.name).join(", ")}` }),
+    el("div", { class: "row", style: "justify-content:center;margin-top:10px" },
+      el("button", { class: "btn", type: "button", text: "↩️ Remettre", onclick: () => { off.forEach(({ i }) => { if (!shop.some(x => x.id === i.id)) { delete shopDel[i.id]; i.t = Date.now(); shop.push(i); } }); saveShop(); t.remove(); } }),
+      el("button", { class: "btn", type: "button", text: "OK", onclick: () => t.remove() })));
+  document.body.append(t);
+}
 const kidsLink = () => `https://cecilehanan-prog.github.io/Vie-quotidienne/courses.html?u=${encodeURIComponent(kidsUid)}&k=${encodeURIComponent(kidsCode)}`;
 const kidsSay = t => { const m = $("#kids-msg"); if (m) m.textContent = t; };
 const newKidsCode = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
@@ -7564,14 +7574,25 @@ async function kidsStart(uid) {
     kidsPublish(true);
   } catch { kidsSay("⏳ Pas encore branché : il reste à ajouter la règle dans Firebase (je te guide dans le chat)."); return; }
   kidsOff = fbDoc.collection("inbox").onSnapshot(snap => {
-    let coches = 0;
-    snap.docs.forEach(d => { const x = d.data() || {}; if (x.type !== "check") return; const it = shop.find(i => i.id === String(x.id || "")); if (it && !!it.done !== !!x.done) { it.done = !!x.done; coches++; } d.ref.delete().catch(() => {}); });
-    if (coches) saveShop();
-    const got = []; snap.docs.forEach(d => { const x = d.data() || {}; if (x.type === "check") return; const n = String(x.name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60); if (n) got.push({ ref: d.ref, n, who: String(x.who || "").slice(0, 20) }); else d.ref.delete().catch(() => {}); });
-    if (!got.length) return;
-    got.forEach(g => { if (!shop.some(i => !i.done && fold(i.name) === fold(g.n))) addToList(g.n, ""); g.ref.delete().catch(() => {}); });
-    saveShop();
-    kidsSay("🛒 Ajouté par les enfants : " + got.map(g => (g.who ? g.who + " : " : "") + g.n).join(", "));
+    // dans l'ordre où les enfants les ont faits : ajouts, coches, et depuis le 01/01/2027 corrections (« ren|cible|nom ») et suppressions (« del|cible »)
+    const got = [], off = []; let touched = false;
+    const cible = k => k.startsWith("n:") ? shop.filter(i => !i.done && fold(i.name) === k.slice(2)) : shop.filter(i => i.id === k);
+    snap.docs.map(d => ({ ref: d.ref, x: d.data() || {} })).sort((a, b) => (a.x.t || 0) - (b.x.t || 0)).forEach(({ ref, x }) => {
+      const qui = String(x.who || "").slice(0, 20);
+      if (x.type === "check") {
+        const [op, k, nom] = String(x.id || "").split("|"), it = shop.find(i => i.id === op);
+        if (op === "del" && k) { const l = cible(k); if (l.length) { if (!off.length) shopBackup(true); l.forEach(i => off.push({ i, qui })); shop = shop.filter(i => !l.includes(i)); touched = true; } }
+        else if (op === "ren" && k) { const n = String(nom || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60); if (n) cible(k).forEach(i => { i.name = NOMS_FIXES[fold(n)] || n; i.cat = rayonOf(i.name); if (rayonReconnu(i.name)) delete i.aisle; touched = true; }); }
+        else if (it && !!it.done !== !!x.done) { it.done = !!x.done; touched = true; }
+      } else {
+        const n = String(x.name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
+        if (n) { got.push((qui ? qui + " : " : "") + n); if (!shop.some(i => !i.done && fold(i.name) === fold(n))) addToList(n, ""); touched = true; }
+      }
+      ref.delete().catch(() => {});
+    });
+    if (touched) saveShop();
+    if (got.length) kidsSay("🛒 Ajouté par les enfants : " + got.join(", "));
+    if (off.length) kidsGone(off);
   }, () => {});
 }
 /* 22/11 : copie de la liste en lecture seule pour les enfants (document nommé avec le code : sans le code, impossible de la lire) */

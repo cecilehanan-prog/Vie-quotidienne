@@ -23,16 +23,31 @@ h2{font-size:20px;margin:22px 0 6px}.g{margin:12px 0 4px;font-weight:700;font-si
 #vg-open{display:block;width:100%;margin:10px 0;background:#1f7a43}
 #vg .btn{display:inline-flex;align-items:center;font-size:17px;padding:12px 14px;border-radius:14px;background:#1f7a43;color:#fff;font-weight:700}
 #vg .small{font-size:15px}#vg .muted{color:var(--muted);opacity:1}#vg summary{font-weight:700;padding:8px 0}#vg form{margin:10px 0}
+/* gros « + » rouge et micro, comme dans Mon Quotidien */
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}[hidden]{display:none!important}
+#fabs{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:14px}
+#fabs button{width:66px;height:66px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}#fabs svg{width:36px;height:36px}
+#plus{background:#d32f2f}#mic{background:var(--card);color:#b8860b;border:2px solid #b8860b}#mic.rec{background:#d32f2f;color:#fff;border-color:#d32f2f;animation:bk .9s infinite}@keyframes bk{50%{opacity:.45}}
+#pop{position:fixed;z-index:9;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;background:var(--card);border:3px solid #d32f2f;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#pop .top{display:flex;justify-content:space-between;align-items:center;font-weight:700}#pop form{margin:10px 0 0}#pop form button{background:#d32f2f}#pop .ok{padding:6px 0;margin:6px 0 0}
+.it label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px}.it span,.ok span{overflow-wrap:anywhere;min-width:0}.it{padding:4px 4px 4px 12px;gap:0}.ok{display:flex;align-items:center;padding:4px 4px 4px 12px;min-height:52px}.ok span{flex:1}
+.ic{flex:none;width:46px;height:46px;padding:0;background:none;color:var(--fg);font-size:20px}.ic.x{color:#d32f2f}@media(prefers-color-scheme:dark){.ic.x{color:#ff8a80}}
+.ed{flex-wrap:wrap;background:var(--card);border:2px solid var(--c);border-radius:12px;padding:10px;margin:6px 0}.ed input{flex:1 1 100%}.ed button{flex:1;font-size:17px}.ed .no{background:var(--surface-2);color:var(--fg)}
+#toast{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(98px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:#12301f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}#toast span{flex:1;overflow-wrap:anywhere}#toast button{background:#fff;color:#12301f;font-size:17px;padding:10px 12px}
 </style></head><body>
-<h1>🛒 C'est fini !</h1>
+<h1>🛒 C’est fini !</h1>
 <div class="tabs"><button type="button" id="t1" class="on">➕ Ajouter</button><button type="button" id="t2">🛒 La liste</button></div>
-<button type="button" id="vg-open">🌱 Scanner : végétarien ou vegan ?</button>
-<div id="pg1"><p>Un paquet est vide ? Écris-le ici : maman le voit tout de suite dans sa liste de courses.</p><form id="f"><input id="n" placeholder="Ex. riz, œufs, gâteaux…" autocomplete="off" required aria-label="Ce qui est fini"><button type="submit">Ajouter</button></form>
+<button type="button" id="vg-open">🌱 Scanner : végétarien ou vegan ?</button>
+<div id="pg1"><p>Un paquet est vide ? Écris-le ou dis-le au micro : maman le voit tout de suite dans sa liste de courses.</p><form id="f"><input id="n" placeholder="Ex. riz, œufs, gâteaux…" autocomplete="off" required aria-label="Ce qui est fini"><button type="submit">Ajouter</button></form>
 <div class="q" id="q"></div>
 <p id="err"></p>
 <div id="done"></div></div>
-<div id="pg2" hidden><p>La liste de maman. Coche ce que tu mets dans le chariot : elle le voit aussi.</p><div id="lst"></div><p id="lerr"></p></div>
-<div class="who">Moi, c'est : <input id="who" placeholder="mon prénom" aria-label="Mon prénom"></div>
+<div id="pg2" hidden><p>La liste de maman. Coche ce que tu mets dans le chariot. ✏️ pour corriger, ✕ pour enlever : maman le voit aussi.</p><div id="lst"></div><p id="lerr"></p></div>
+<div class="who">Moi, c’est : <input id="who" placeholder="mon prénom" aria-label="Mon prénom"></div>
+<div id="pop" role="dialog" aria-label="Ajouter un produit" hidden><div class="top"><span>🛒 Ajouter à la liste</span><button type="button" class="ic" id="popx" aria-label="Fermer">✕</button></div>
+<form id="pf"><input id="pn" placeholder="Quel produit ? (ex. lait)" autocomplete="off" enterkeyhint="done" aria-label="Produit à ajouter"><button type="submit">Ajouter</button></form><div id="pok" aria-live="polite"></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="fabs"><button type="button" id="plus" aria-label="Ajouter un produit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="mic" aria-label="Dire un produit au micro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <script src="scan-vege.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -45,33 +60,103 @@ h2{font-size:20px;margin:22px 0 6px}.g{margin:12px 0 4px;font-weight:700;font-si
   const U = ls.get("kidsU"), K = ls.get("kidsK");
   const err = $("#err"); $("#who").value = ls.get("kidsWho") || "";
   $("#who").addEventListener("input", e => ls.set("kidsWho", e.target.value.trim().slice(0, 20)));
-  if (!U || !K) { err.textContent = "😕 Ce lien n'est pas complet. Demande à maman de te renvoyer le lien des courses."; $("#f").hidden = true; return; }
+  if (!U || !K) { err.textContent = "😕 Ce lien n'est pas complet. Demande à maman de te renvoyer le lien des courses."; $("#f").hidden = true; $("#fabs").hidden = true; return; }
   firebase.initializeApp({ apiKey: "AIzaSyA-n1BG9p4nTX98nTtNoTVd6PzDwBn65Do", authDomain: "mon-quotidien-d86c1.firebaseapp.com", projectId: "mon-quotidien-d86c1", appId: "1:563933042145:web:7fd0df1378d3ea8d4b2ea0" });
-  const inbox = firebase.firestore().collection("users").doc(U).collection("inbox");
-  let sent = []; try { sent = JSON.parse(ls.get("kidsSent") || "[]"); } catch (e) {}
-  const draw = () => { $("#done").replaceChildren(...sent.slice(0, 8).map(s => Object.assign(document.createElement("div"), { className: "ok", textContent: "✅ " + s.name + " : envoyé à maman" }))); };
-  function send(name) {
-    name = String(name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60); if (!name) return;
-    err.textContent = "";
-    inbox.add({ name, who: (ls.get("kidsWho") || "").slice(0, 20), t: Date.now(), code: K }).catch(() => { err.textContent = "😕 Ça n'a pas marché. Dis-le à maman."; });
-    sent.unshift({ name }); sent = sent.slice(0, 8); ls.set("kidsSent", JSON.stringify(sent)); draw();
+  const db = firebase.firestore().collection("users").doc(U), inbox = db.collection("inbox");
+  const who = () => (ls.get("kidsWho") || "").slice(0, 20), list = k => { try { return JSON.parse(ls.get(k) || "[]") || []; } catch (e) { return []; } };
+  const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const clean = t => String(t || "").replace(/[\u0000-\u001f|]/g, " ").trim().slice(0, 60);
+  const mk = (tag, o, ...kids) => { const n = Object.assign(document.createElement(tag), o || {}); n.append(...kids); return n; };
+  const icon = (cls, txt, label, fn) => { const b = mk("button", { type: "button", className: "ic " + cls, textContent: txt, onclick: fn }); b.setAttribute("aria-label", label); return b; };
+  // sur iPhone, le 1er appui ne fait que fermer le clavier : ici il compte tout de suite
+  const fast = form => form.querySelectorAll("button").forEach(b => b.addEventListener("touchend", e => { if (form.contains(document.activeElement)) { e.preventDefault(); b.click(); } }, { passive: false }));
+  let groups = [], sent = list("kidsSent"), editing = null, toastT = 0;
+  /* Corriger / supprimer. L'ordre part dans la même boîte et sous la même forme que les coches (type « check »), pour passer avec la règle Firebase
+     actuelle ; un Mon Quotidien pas encore rechargé l'ignore sans rien abîmer. id = « del|cible » ou « ren|cible|nouveau nom », cible = id de l'article ou « n:nom ».
+     Les ordres restent gardés ici (kidsOps) tant que la liste de maman n'a pas suivi, pour que l'article supprimé ne réapparaisse pas entre-temps. */
+  let ops = list("kidsOps").filter(o => Date.now() - o.t < 864e5); ops.forEach(o => { o.out = !!o.sent; });
+  const saveOps = () => ls.set("kidsOps", JSON.stringify(ops)), fail = () => { const m = "😕 Ça n’a pas marché. Dis-le à maman."; err.textContent = m; $("#lerr").textContent = m; };
+  function push(o) {
+    if (o.out || !ops.includes(o)) return; o.out = true;
+    inbox.add({ type: "check", id: o.k + "|" + o.id + (o.k === "ren" ? "|" + o.name : ""), done: o.k === "del", who: who(), t: Date.now(), code: K })
+      .then(() => { o.sent = Date.now(); saveOps(); }).catch(() => { ops = ops.filter(x => x !== o); saveOps(); fail(); paint(); });
   }
-  $("#f").addEventListener("submit", e => { e.preventDefault(); send($("#n").value); $("#n").value = ""; $("#n").focus(); });
-  $("#q").replaceChildren(...["🍚 Riz", "🥚 Œufs", "🥛 Lait", "🍞 Pain", "🍪 Gâteaux", "🍝 Pâtes", "🧀 Fromage", "🥣 Céréales", "🍫 Nutella"].map(t => Object.assign(document.createElement("button"), { type: "button", textContent: t, onclick: () => send(t.replace(/^\S+\s/, "")) })));
-  draw();
-  const show = n => { $("#pg1").hidden = n !== 1; $("#pg2").hidden = n !== 2; $("#t1").className = n === 1 ? "on" : ""; $("#t2").className = n === 2 ? "on" : ""; };
-  $("#t1").onclick = () => show(1); $("#t2").onclick = () => show(2);
-  let groups = [];
+  const flush = () => ops.forEach(o => { if (!o.sent) push(o); });
+  const hit = (o, it) => o.id === it.id || o.id === "n:" + fold(it.name);
+  const say = (text, undo) => { clearTimeout(toastT); const box = $("#toast"); box.replaceChildren(mk("span", { textContent: text })); if (undo) box.append(mk("button", { type: "button", textContent: "↩️ Annuler", onclick: () => { box.hidden = true; undo(); } })); box.hidden = false; toastT = setTimeout(() => { box.hidden = true; }, undo ? 7000 : 4500); };
+  // suppression : 7 secondes pour annuler, et seulement ensuite c'est envoyé à maman
+  function del(id, name) {
+    const o = { k: "del", id, name, t: Date.now() }, before = sent; ops.push(o); saveOps(); sent = sent.filter(s => fold(s.name) !== fold(name)); ls.set("kidsSent", JSON.stringify(sent));
+    const timer = setTimeout(() => push(o), 7000);
+    say("🗑️ " + name + " : enlevé", () => { clearTimeout(timer); if (o.out) return send(name); ops = ops.filter(x => x !== o); saveOps(); sent = before; ls.set("kidsSent", JSON.stringify(sent)); paint(); }); paint();
+  }
+  function ren(id, old, name) {
+    name = clean(name); editing = null; if (!name || name === old) return paint();
+    const o = { k: "ren", id, name, t: Date.now() }; ops.push(o); saveOps(); push(o);
+    sent.forEach(s => { if (fold(s.name) === fold(old)) s.name = name; }); ls.set("kidsSent", JSON.stringify(sent)); say("✏️ Corrigé : " + name); paint();
+  }
+  function editor(id, name) {
+    const inp = mk("input", { value: name, autocomplete: "off" }); inp.setAttribute("aria-label", "Nom du produit"); inp.setAttribute("enterkeyhint", "done");
+    const f = mk("form", { className: "ed", onsubmit: e => { e.preventDefault(); ren(id, name, inp.value); } }, inp, mk("button", { type: "submit", textContent: "✅ Corriger" }), mk("button", { type: "button", className: "no", textContent: "Annuler", onclick: () => { editing = null; paint(); } }));
+    fast(f); setTimeout(() => inp.focus(), 30); return f;
+  }
+  const tools = (key, id, name) => [icon("", "✏️", "Corriger " + name, () => { editing = key; paint(); }), icon("x", "✕", "Enlever " + name, () => del(id, name))];
+  const draw = () => $("#done").replaceChildren(...sent.slice(0, 8).map(s => { const id = "n:" + fold(s.name), key = "s" + id; return editing === key ? editor(id, s.name) : mk("div", { className: "ok" }, mk("span", { textContent: "✅ " + s.name + " : envoyé à maman" }), ...tools(key, id, s.name)); }));
+  // la liste de maman, avec par-dessus ce qui vient d'être corrigé ou enlevé ici
+  const seen = it => { let r = it; for (const o of ops) if (hit(o, it)) { if (o.k === "del") return null; r = Object.assign({}, r, { name: o.name }); } return r; };
   const drawList = () => {
-    const nodes = []; groups.forEach(g => { nodes.push(Object.assign(document.createElement("div"), { className: "g", textContent: g.n }));
-      g.items.slice().sort((a, b) => !!a.done - !!b.done || String(a.name).trim().localeCompare(String(b.name).trim(), "fr", { sensitivity: "base", numeric: true })).forEach(it => {
-        const l = document.createElement("label"); l.className = "it" + (it.done ? " d" : "");
-        const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!it.done;
-        c.onchange = () => { it.done = c.checked; l.className = "it" + (it.done ? " d" : ""); inbox.add({ type: "check", id: it.id, done: it.done, who: (ls.get("kidsWho") || "").slice(0, 20), t: Date.now(), code: K }).catch(() => { $("#lerr").textContent = "😕 Ça n'a pas marché. Dis-le à maman."; }); };
-        const s = document.createElement("span"); s.textContent = it.name + (it.qty ? " × " + it.qty : ""); l.append(c, s); nodes.push(l); }); });
-    $("#lst").replaceChildren(...(nodes.length ? nodes : [Object.assign(document.createElement("p"), { textContent: "La liste est vide 🎉" })]));
+    const nodes = []; groups.forEach(g => {
+      const items = g.items.map(it => [it, seen(it)]).filter(x => x[1]); if (!items.length) return;
+      nodes.push(mk("div", { className: "g", textContent: g.n }));
+      items.sort(([, a], [, b]) => !!a.done - !!b.done || String(a.name).trim().localeCompare(String(b.name).trim(), "fr", { sensitivity: "base", numeric: true })).forEach(([it, v]) => {
+        if (editing === it.id) return nodes.push(editor(it.id, v.name));
+        const c = mk("input", { type: "checkbox", checked: !!it.done }), row = mk("div", { className: "it" + (it.done ? " d" : "") }, mk("label", {}, c, mk("span", { textContent: v.name + (it.qty ? " × " + it.qty : "") })), ...tools(it.id, it.id, v.name));
+        c.onchange = () => { it.done = c.checked; row.className = "it" + (it.done ? " d" : ""); inbox.add({ type: "check", id: it.id, done: it.done, who: who(), t: Date.now(), code: K }).catch(fail); };
+        nodes.push(row); }); });
+    $("#lst").replaceChildren(...(nodes.length ? nodes : [mk("p", { textContent: "La liste est vide 🎉" })]));
   };
-  firebase.firestore().collection("users").doc(U).collection("kidsView").doc(K).onSnapshot(d => { if (!d.exists) { $("#lst").textContent = "⏳ La liste arrive quand maman ouvre son appli."; return; } groups = (d.data() || {}).groups || []; $("#lerr").textContent = ""; drawList(); },
-    () => { $("#lst").textContent = "🔒 La liste n'est pas encore ouverte. Dis à maman d'ajouter la nouvelle règle."; });
+  let ready = false; const paint = () => { draw(); if (ready) drawList(); };
+  const onList = name => ready && groups.some(g => g.items.some(it => { const v = seen(it); return v && !it.done && fold(v.name) === fold(name); }));
+  function send(name) {
+    name = clean(name); if (!name) return null; err.textContent = "";
+    if (onList(name)) { say("👍 " + name + " est déjà dans la liste"); return null; }
+    // on vient de l'enlever et on le redemande : on annule simplement la suppression pas encore partie
+    const back = ops.find(o => o.k === "del" && !o.out && fold(o.name) === fold(name));
+    if (back) { ops = ops.filter(o => o !== back); saveOps(); sent = [{ name }, ...sent].slice(0, 8); ls.set("kidsSent", JSON.stringify(sent)); paint(); return name; }
+    ops = ops.filter(o => !(o.k === "del" && o.id === "n:" + fold(name))); saveOps();
+    inbox.add({ name, who: who(), t: Date.now(), code: K }).catch(fail);
+    sent = [{ name }, ...sent.filter(s => fold(s.name) !== fold(name))].slice(0, 8); ls.set("kidsSent", JSON.stringify(sent)); draw(); return name;
+  }
+  // « ajoute du lait, des œufs et du pain » : trois produits
+  const split = t => t.replace(/^\s*(ajoute[rz]?|mets|il faut|il manque|il n.y a plus|on n.a plus|y.?a plus)\s+/i, "").split(/,| et | puis /i).map(l => l.replace(/[.!?]+$/, "").trim().replace(/^(du|de la|de l['’]|des|de|d['’]|un|une|le|la|les|l['’])\s*(?=\S)/i, (m, a) => /['’]$/.test(a) || /\s$/.test(m) ? "" : m)).filter(Boolean).map(l => l[0].toUpperCase() + l.slice(1));
+  $("#f").addEventListener("submit", e => { e.preventDefault(); send($("#n").value); $("#n").value = ""; $("#n").focus(); });
+  $("#q").replaceChildren(...["🍚 Riz", "🥚 Œufs", "🥛 Lait", "🍞 Pain", "🍪 Gâteaux", "🍝 Pâtes", "🧀 Fromage", "🥣 Céréales", "🍫 Nutella"].map(t => mk("button", { type: "button", textContent: t, onclick: () => send(t.replace(/^\S+\s/, "")) })));
+  const pop = $("#pop"), closePop = () => { pop.hidden = true; $("#pn").value = ""; $("#pok").replaceChildren(); $("#pn").blur(); };
+  $("#plus").onclick = () => { if (!pop.hidden) return closePop(); stopMic(); pop.hidden = false; $("#pn").focus(); }; $("#popx").onclick = closePop;
+  $("#pf").addEventListener("submit", e => { e.preventDefault(); const n = send($("#pn").value); $("#pn").value = ""; if (n) $("#pok").replaceChildren(mk("div", { className: "ok", textContent: "✅ " + n + " : envoyé, maman l’aura dans le bon rayon" })); $("#pn").focus(); });
+  fast($("#f")); fast($("#pf"));
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $("#mic"); let rec = null;
+  function stopMic() { const r = rec; rec = null; mic.classList.remove("rec"); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) {} } }
+  const write = t => { stopMic(); say(t); pop.hidden = false; $("#pn").focus(); };
+  mic.onclick = () => {
+    if (rec) { try { rec.stop(); } catch (e) { stopMic(); } return; }
+    if (!Rec) return write("⌨️ Le micro ne marche pas ici. Écris le produit."); if (!pop.hidden) closePop();
+    let heard = "", bad = false; const r = rec = new Rec(); r.lang = "fr-FR"; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join("").trim(); say("👂 " + heard); };
+    r.onerror = e => { const c = e.error || ""; if (c === "no-speech" || c === "aborted") return; bad = true; write(/not-allowed/.test(c) ? "🔒 Le micro est bloqué. Écris le produit." : "😕 Je n’ai pas pu écouter. Écris le produit."); };
+    r.onend = () => { if (rec === r) stopMic(); if (bad) return; if (!heard) return say("😶 Je n’ai rien entendu. Réessaie."); const ok = split(heard).map(send).filter(Boolean); if (ok.length) { show(1); say("✅ Envoyé : " + ok.join(", ") + ". Une erreur ? Touche ✏️ ou ✕."); } };
+    mic.classList.add("rec"); say("🔴 Je t’écoute… dis ce qui manque"); try { r.start(); } catch (e) { write("😕 Le micro n’a pas démarré. Écris le produit."); }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopMic(); flush(); } }); flush();
+  const show = n => { editing = null; paint(); $("#pg1").hidden = n !== 1; $("#pg2").hidden = n !== 2; $("#t1").className = n === 1 ? "on" : ""; $("#t2").className = n === 2 ? "on" : ""; };
+  $("#t1").onclick = () => show(1); $("#t2").onclick = () => show(2); draw();
+  db.collection("kidsView").doc(K).onSnapshot(d => {
+    if (!d.exists) { $("#lst").textContent = "⏳ La liste arrive quand maman ouvre son appli."; return; }
+    const v = d.data() || {}; groups = v.groups || []; ready = true; $("#lerr").textContent = "";
+    // un ordre est fini quand la liste de maman l'a suivi, ou qu'elle a été republiée bien après (sa liste a toujours le dernier mot)
+    const all = [].concat(...groups.map(g => g.items));
+    ops = ops.filter(o => !o.sent || !((v.t || 0) > o.sent + 20000 || (!o.id.startsWith("n:") && (o.k === "del" ? !all.some(i => i.id === o.id) : all.some(i => i.id === o.id && fold(i.name) === fold(o.name)))))); saveOps();
+    if (!editing) drawList();
+  }, () => { $("#lst").textContent = "🔒 La liste n’est pas encore ouverte. Dis à maman d’ajouter la nouvelle règle."; });
 })();
 </script></body></html>
