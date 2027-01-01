@@ -7304,6 +7304,27 @@ try { if (navigator.permissions) navigator.permissions.query({ name: "geolocatio
 $("#store-detect").addEventListener("click", () => detectStore(true));
 $("#store-form").addEventListener("submit", e => { e.preventDefault(); addStore($("#store-new").value); e.target.reset(); shutDet($("#store-add")); $("#store-msg").textContent = `✅ ${STORES[curStore].name} ajouté. Range maintenant ses rayons dans « Ordre des rayons » ci-dessous, une seule fois.`; });
 try { if ("serviceWorker" in navigator && location.protocol === "https:" && document.querySelector('link[rel="manifest"]')) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
+/* Mise à jour toute seule (Hanan, 01/01/2027) : dès qu’une nouvelle version est prête, la page se recharge au même endroit.
+   Jamais pendant qu’on écrit, qu’une fenêtre est ouverte ou qu’on vient de toucher l’écran : on réessaie un peu plus tard. */
+try {
+  const sw = navigator.serviceWorker;
+  if (sw) {
+    let had = !!sw.controller, ready = false, touch = 0, typed = null;
+    const go = () => {
+      if (!ready || document.hidden) return;
+      const a = document.activeElement;
+      if (Date.now() - touch < 15000 || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (typed && typed.isConnected && typed.value) || document.querySelector(".sheet, #lec, #vg, #caisse, #add-pop:not([hidden]), #talk:not([hidden]), #trip-page, #ly-schedule-page, dialog[open]")) return;
+      ready = false;
+      try { const v = document.documentElement.dataset.view || "home"; sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: v, page: pageNow[v], scroll: window.scrollY })); } catch {}
+      location.reload();
+    };
+    for (const ev of ["pointerdown", "touchmove", "keydown"]) document.addEventListener(ev, () => { touch = Date.now(); }, { capture: true, passive: true });
+    document.addEventListener("input", e => { typed = /INPUT|TEXTAREA/.test(e.target.tagName) && !/checkbox|radio|range/.test(e.target.type) ? e.target : typed; }, true);
+    sw.addEventListener("controllerchange", () => { if (!had) { had = true; return; } ready = true; go(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return; touch = 0; go(); sw.getRegistration().then(r => r && r.update()).catch(() => {}); });
+    setInterval(go, 5000);
+  }
+} catch {}
 try {
   const m = /[#&]courses=([^&]*)/.exec(location.hash);
   if (m) { const n = addMany(decodeURIComponent(m[1].replace(/\+/g, " ")).split("|")); history.replaceState(null, "", location.pathname); show("home2"); if (n.length) { const t = el("div", { class: "toast", text: "🛒 Ajouté : " + n.join(", ") }); document.body.append(t); setTimeout(() => t.remove(), 5000); } }
