@@ -1070,11 +1070,10 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
         <p class="small muted">Ensuite, touche son nom ci-dessus et range ses rayons avec ⬆️ ⬇️ (dans « Ordre des rayons ») : une seule fois, c'est gardé pour toujours.</p>
       </details>
       <form class="inline" id="shop-form">
-        <input type="text" id="shop-name" enterkeyhint="done" placeholder="Ajouter un article (ex. lait)" required aria-label="Article" list="shop-suggest" autocomplete="off">
+        <input type="text" id="shop-name" enterkeyhint="done" placeholder="Ajouter un article (ex. lait)" required aria-label="Article" autocomplete="off">
         <input type="text" id="shop-qty" enterkeyhint="done" placeholder="Qté" aria-label="Quantité" class="num">
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
-      <datalist id="shop-suggest"></datalist>
       <div class="list" id="shop-list"></div>
       <button class="btn lec-btn" type="button" id="lec-open">🔵 Mon Leclerc drive</button>
       <button class="btn caisse-btn" type="button" id="shop-caisse">🧾 Je passe en caisse : ai-je oublié quelque chose ?</button>
@@ -5658,7 +5657,6 @@ function renderShop() {
   const kids = [...star, ...order.filter(c => groups[c]).map((c, n) => el("div", { class: "shop-group" }, el("div", { class: "label", text: `${n + 1}. ${AISLE_EMO[c]} ${aisleName(c)}` }),
     ...(groups[c] || []).sort((a, b) => a.done - b.done).map(row)))];
   $("#shop-list").replaceChildren(...kids);
-  $("#shop-suggest").replaceChildren(...[...new Set([...habits.map(h => h.name), ...purchases.map(p => p.name)])].map(n => el("option", { value: n })));
 }
 /* Envies & achats : liste à part pour les achats exceptionnels */
 const WISH_EMO = [[/chaussure|basket|botte|sandale|escarpin/, "👟"], [/maquillage|rouge à lèvres|mascara|fond de teint|vernis|crème|sérum|parfum|sephora/, "💄"],
@@ -6011,7 +6009,7 @@ function addMany(lines, aisle = null) {
 }
 /* Gros « + » : on écrit le produit, il se range tout seul (même classement que le micro). Le rayon choisi s’affiche et se corrige sur place. */
 {
-  const inp = el("input", { type: "text", placeholder: "Quel produit ? (ex. lait)", "aria-label": "Produit à ajouter", autocomplete: "off", enterkeyhint: "done", list: "shop-suggest" });
+  const inp = el("input", { type: "text", placeholder: "Quel produit ? (ex. lait)", "aria-label": "Produit à ajouter", autocomplete: "off", enterkeyhint: "done" });
   const out = el("div", { class: "list", "aria-live": "polite" });
   const close = () => { pop.hidden = true; fab.setAttribute("aria-expanded", "false"); inp.value = ""; out.replaceChildren(); inp.blur(); };
   const addRow = n => {
