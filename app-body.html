@@ -670,10 +670,18 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .shop-edit input[name=n] { flex: 1 1 130px; min-width: 0; } .shop-edit input[name=q] { flex: 0 0 56px; width: 56px; } .shop-edit select { flex: 1 1 100%; min-width: 0; }
 .shop-edit input, .shop-edit select { padding: 6px 8px; font-size: 1rem; } .shop-edit .btn { padding: 6px 10px; } .shop-edit .mic { width: 34px; height: 34px; font-size: 1rem; padding: 0; }
 .shop-group > .label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.grp-add { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--sec); color: var(--on-sec, #fff); font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px transparent; box-shadow: 0 2px 6px color-mix(in srgb, var(--sec) 40%, transparent); }
-.grp-add[aria-expanded="true"] { transform: rotate(45deg); }
-.grp-form { display: flex; gap: 6px; align-items: center; }
-.grp-form input { flex: 1; min-width: 0; }
+/* Gros « + » rouge à côté du micro (Hanan, 01/01/2027) : seulement sur la page Courses. La bulle est en haut, le clavier ne la cache jamais. */
+#add-fab, #add-pop { display: none; }
+:root[data-view="home2"][data-shop-page="shop"] #add-fab { display: grid; place-items: center; position: fixed; right: 78px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
+  background: #d32f2f; color: #fff; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.3); }
+#add-fab svg { width: 34px; height: 34px; transition: transform .15s; } #add-fab[aria-expanded="true"] svg { transform: rotate(45deg); }
+:root[data-view="home2"][data-shop-page="shop"] #add-pop:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; position: fixed; z-index: 9; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: 520px; margin: 0 auto; max-height: 48vh; overflow: auto;
+  background: var(--surface); color: var(--fg); border: 3px solid #d32f2f; border-radius: 18px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+#add-pop .add-top { display: flex; justify-content: space-between; align-items: center; } #add-pop .icon-btn { width: 44px; height: 40px; }
+#shop-list .shop-group > .label { margin-top: 14px; }
+#add-form { display: flex; gap: 8px; } #add-form input { flex: 1; min-width: 0; font-size: 17px; padding: 11px 12px; } #add-form .btn { background: #d32f2f; border-color: #d32f2f; color: #fff; font-weight: 700; }
+#add-pop .add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 8px; align-items: center; } #add-pop .add-row b { overflow-wrap: break-word; } #add-pop select { width: 100%; font-size: 16px; }
+#add-pop .add-row.ask select { border: 2px solid #ef8a00; }
 .mic { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: #b8860b; display: inline-grid; place-items: center; padding: 0; cursor: pointer; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .mic svg { width: 30px; height: 30px; }
 .mic.rec svg { color: #fff; }
@@ -1848,7 +1856,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if (!g) return;
   if (g.dataset.feed) currentFeed = g.dataset.feed, newsLoaded = false;
-  if (!$("#talk").hidden) closeTalk(); // la bulle du micro ne suit pas d'une page à l'autre
+  $("#add-x")?.click(); if (!$("#talk").hidden) closeTalk(); // la bulle du micro ne suit pas d'une page à l'autre
   show(g.dataset.goto, g.dataset.page);
 });
 
@@ -1956,6 +1964,7 @@ function paintPages(id) {
   // une page sans rien à montrer aujourd'hui (ex. le trajet de Gabriel) n'a pas de tuile
   const defs = PAGES[id].filter(d => pageEls[id][d[0]].some(n => !n.hidden));
   if (!defs.some(d => d[0] === pageNow[id])) pageNow[id] = defs[0][0];
+  if (id === "home2") document.documentElement.dataset.shopPage = pageNow[id];
   for (const d of PAGES[id]) for (const n of pageEls[id][d[0]]) n.classList.toggle("pg-off", d[0] !== pageNow[id]);
   const sig = JSON.stringify([pageNow[id], defs.map(d => [d[0], d[5] ? d[5]() : 0])]); if (nav.dataset.sig === sig) return; nav.dataset.sig = sig;
   const focused = nav.contains(document.activeElement) && document.activeElement.dataset.key;
@@ -1963,7 +1972,7 @@ function paintPages(id) {
     const n = count ? count() : 0, pic = el("i", { "aria-hidden": "true" }); pic.innerHTML = svg(SEC_ICON[ic] || ic);
     return el("button", { class: "subtile", type: "button", "data-sec": color, "data-key": key, "aria-pressed": String(key === pageNow[id]), onclick: () => {
       const s = $("#view-" + id); s.style.minHeight = Math.max(0, scrollY + innerHeight - s.offsetTop) + "px"; // l'écran ne saute pas si la nouvelle page est plus courte
-      pageNow[id] = key; paintPages(id); navColor(id); $("#caisse")?.remove(); if (!$("#talk").hidden) closeTalk();
+      pageNow[id] = key; paintPages(id); navColor(id); $("#caisse")?.remove(); $("#add-x")?.click(); if (!$("#talk").hidden) closeTalk();
     } }, pic, el("span", { text: label }), n ? el("span", { class: "count", text: n }) : null);
   }));
   if (focused) nav.querySelector(`[data-key="${focused}"]`)?.focus();
@@ -5603,17 +5612,6 @@ function toggleFav(name) {
 }
 const favBtn = name => el("button", { class: "fav" + (isFav(name) ? " on" : ""), type: "button", "aria-pressed": String(isFav(name)), "aria-label": (isFav(name) ? "Retirer des favoris : " : "Mettre en favori : ") + name, text: isFav(name) ? "⭐" : "☆",
   onclick: e => { e.preventDefault(); toggleFav(name); } });
-let grpOpen = null;
-function grpHead(text, key) {
-  const open = grpOpen === key;
-  const head = el("div", { class: "label" }, el("span", { text }), el("button", { class: "grp-add", type: "button", "aria-expanded": String(open), "aria-label": "Ajouter un produit dans " + text.replace(/^\d+\.\s*/, ""), text: "+",
-    onclick: () => { grpOpen = open ? null : key; renderShop(); if (!open) $(`.grp-form input`)?.focus(); } }));
-  if (!open) return [head];
-  const inp = el("input", { type: "text", placeholder: key === "⭐" ? "Nouveau favori (ex. yaourts)" : "Ajouter ici (ex. " + ({ "Hygiène et santé": "dentifrice", "Épicerie sucrée": "confiture", "Fruits et légumes": "bananes" }[key] || "un produit") + ")", "aria-label": "Produit à ajouter", autocomplete: "off", list: "shop-suggest" });
-  const add = text => { const names = addMany([text], key === "⭐" ? null : key); if (key === "⭐") { names.forEach(n => isFav(n) || habits.push({ id: uid(), name: n, every: 7, price: null })); saveShop(); } inp.value = ""; renderShop(); $(`.grp-form input`)?.focus(); };
-  const form = el("form", { class: "grp-form", onsubmit: e => { e.preventDefault(); if (inp.value.trim()) add(inp.value); } }, inp, el("button", { class: "btn primary", type: "submit", text: "OK" }));
-  return [head, form];
-}
 /* ✏️ Modifier un article : corriger l'orthographe (au clavier ou au micro) et le ranger dans le bon rayon. L'appli retient le rayon choisi pour ce mot. */
 let editId = null;
 const editBtn = i => el("button", { class: "icon-btn", type: "button", "aria-label": "Modifier " + i.name, text: "✏", onclick: e => { e.preventDefault(); editId = i.id; renderShop(); setTimeout(() => $(".shop-edit input[name=n]")?.focus(), 30); } });
@@ -5647,7 +5645,7 @@ function renderShop() {
       el("span", { class: "what" }, i.name, i.qty ? el("span", { class: "muted", text: " × " + i.qty }) : null)),
     favBtn(i.name), editBtn(i), delBtn(i));
   // ⭐ Mes favoris, toujours en tête : cochables s'ils sont sur la liste, sinon un « + » pour les ajouter
-  const star = [el("div", { class: "shop-group habits-top" }, ...grpHead("⭐ Mes favoris", "⭐"),
+  const star = [el("div", { class: "shop-group habits-top" }, el("div", { class: "label", text: "⭐ Mes favoris" }),
     ...(habits.length ? [...habits].sort((a, b) => (onList(b.name) - onList(a.name)) || (habitDue(b) - habitDue(a))).map(h => {
       const i = shop.find(x => x.name.toLowerCase() === h.name.toLowerCase());
       if (i) return row(i);
@@ -5657,7 +5655,7 @@ function renderShop() {
         el("span", { class: "what" }, h.name, due ? el("span", { class: "pill soon", style: "margin-left:6px", text: "à racheter" }) : null),
         favBtn(h.name));
     }) : [el("p", { class: "small muted", text: "Touche ☆ à côté d'un produit pour le mettre en favori." })]))];
-  const kids = [...star, ...order.filter(c => groups[c] || grpOpen === c).map((c, n) => el("div", { class: "shop-group" }, ...grpHead(`${n + 1}. ${AISLE_EMO[c]} ${aisleName(c)}`, c),
+  const kids = [...star, ...order.filter(c => groups[c]).map((c, n) => el("div", { class: "shop-group" }, el("div", { class: "label", text: `${n + 1}. ${AISLE_EMO[c]} ${aisleName(c)}` }),
     ...(groups[c] || []).sort((a, b) => a.done - b.done).map(row)))];
   $("#shop-list").replaceChildren(...kids);
   $("#shop-suggest").replaceChildren(...[...new Set([...habits.map(h => h.name), ...purchases.map(p => p.name)])].map(n => el("option", { value: n })));
@@ -5978,7 +5976,7 @@ if (!localStorage.getItem("mq:shop2")) persistShop(); else shopBackup(false);
 /* Une seule validation (CéHa, 29/12) : sur iPhone, le 1er appui sur « Ajouter » ne faisait que fermer le clavier. L'appui compte tout de suite,
    et le ✓ du clavier ajoute aussi : on écrit, on valide UNE fois, c'est dans la liste. */
 {
-  const QUICK = ["#shop-form", ".grp-form", "#pharma-form", "#wish-form", "#todo-form", "#habit-form"], sel = QUICK.map(q => q + " button[type=submit]").join(",");
+  const QUICK = ["#shop-form", "#add-form", "#pharma-form", "#wish-form", "#todo-form", "#habit-form"], sel = QUICK.map(q => q + " button[type=submit]").join(",");
   let touch = 0, y0 = 0, x0 = 0;
   addEventListener("touchstart", e => { touch = Date.now(); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true, capture: true });
   addEventListener("touchend", e => {
@@ -6010,6 +6008,28 @@ function addMany(lines, aisle = null) {
   $("#shop-msg").textContent = added.length ? `✅ Ajouté : ${added.join(", ")}` : "";
   if (moved.length) { const t = el("div", { class: "toast", text: `${AISLE_EMO[moved[0].auto] || "✅"} ${moved.map(m => m.txt).join(" · ")}` }); document.body.append(t); setTimeout(() => t.remove(), 4500); }
   return added;
+}
+/* Gros « + » : on écrit le produit, il se range tout seul (même classement que le micro). Le rayon choisi s’affiche et se corrige sur place. */
+{
+  const inp = el("input", { type: "text", placeholder: "Quel produit ? (ex. lait)", "aria-label": "Produit à ajouter", autocomplete: "off", enterkeyhint: "done", list: "shop-suggest" });
+  const out = el("div", { class: "list", "aria-live": "polite" });
+  const close = () => { pop.hidden = true; fab.setAttribute("aria-expanded", "false"); inp.value = ""; out.replaceChildren(); inp.blur(); };
+  const addRow = n => {
+    const nm = fold(NOMS_FIXES[fold(n)] || n), id = (shop.filter(i => !i.done && fold(i.name) === nm).pop() || {}).id, it = () => shop.find(i => i.id === id); if (!it()) return null;
+    const known = it().aisle || rayonReconnu(it().name);
+    if (isFav(it().name)) return el("div", { class: "add-row" }, el("b", { text: "✅ " + it().name }), el("span", { text: "⭐ Mes favoris" }));
+    const row = el("div", { class: "add-row" + (known ? "" : " ask") }, el("b", { text: "✅ " + it().name }),
+      el("select", { "aria-label": "Rubrique de " + it().name, onchange: e => { const i = it(); if (!i) return; i.aisle = e.target.value; rayonsPerso[persoKey(i.name)] = i.aisle; store.set("rayonsPerso", rayonsPerso); saveShop(); row.classList.remove("ask"); } },
+        ...(known ? [] : [el("option", { value: "Autre", text: "❓ Choisis la rubrique" })]), ...AISLES.filter(([a]) => known || a !== "Autre").map(([a, e]) => el("option", { value: a, text: `${e} ${aisleName(a)}`, selected: a === known }))));
+    return row;
+  };
+  const form = el("form", { id: "add-form", onsubmit: e => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ""; const rows = addMany([t]).map(addRow).filter(Boolean); out.replaceChildren(...rows, ...[...out.children].slice(0, 4)); pop.scrollTop = 0; inp.focus(); } }, inp, el("button", { class: "btn", type: "submit", text: "Ajouter" }));
+  const pop = el("div", { id: "add-pop", role: "dialog", "aria-label": "Ajouter à ma liste de courses", hidden: true },
+    el("div", { class: "add-top" }, el("b", { text: "🛒 Ajouter à ma liste" }), el("button", { class: "icon-btn", id: "add-x", type: "button", "aria-label": "Fermer", text: "✕", onclick: close })), form, out);
+  const fab = el("button", { id: "add-fab", type: "button", "aria-label": "Ajouter un produit à ma liste", "aria-expanded": "false",
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    onclick: () => { if (!pop.hidden) return close(); closeTalk(); pop.hidden = false; fab.setAttribute("aria-expanded", "true"); inp.focus(); } });
+  document.body.append(fab, pop);
 }
 $("#shop-paste-go").addEventListener("click", () => { addMany($("#shop-paste").value.split(/\n|;/)); $("#shop-paste").value = ""; });
 /* Vérification manuelle avant la caisse : l'appli ne peut contrôler que les articles de la liste. */
@@ -7170,7 +7190,7 @@ function startListen() {
   try { r.start(); } catch { showFull(); setState("😕 Le micro n'a pas démarré. Touche-le encore une fois.", false); }
 }
 // Un seul appui sur le micro doré : il clignote et écoute tout de suite (pas de page), puis l'appli fait ce qui est demandé
-talkFab.addEventListener("click", () => { if (rec) { stopListen(); return; } if (!talk.hidden) closeTalk(); startListen(); });
+talkFab.addEventListener("click", () => { if (!$("#add-pop").hidden) $("#add-x").click(); if (rec) { stopListen(); return; } if (!talk.hidden) closeTalk(); startListen(); });
 bigMic.addEventListener("click", () => { if (rec) stopListen(); else startListen(); });
 const say = (text, ...extra) => talkOut.replaceChildren(el("div", { text }), ...(extra.length ? [el("div", { class: "row" }, ...extra)] : []));
 const askClaude = q => el("a", { class: "btn primary", href: "https://claude.ai/new?q=" + encodeURIComponent(q), target: "_blank", rel: "noopener", text: "💬 Demander à Claude" });
