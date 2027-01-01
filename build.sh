@@ -11,3 +11,14 @@ cd "$(dirname "$0")"
   cat app-body.html
   printf '\n</body></html>\n'
 } > index.html
+# Scanner végétarien / vegan de la page des enfants (courses.html) : copié d'ici, pour que les deux applis répondent toujours pareil.
+# Ne pas modifier scan-vege.js à la main : tout se change dans app-body.html.
+{
+  printf '/* Fabriqué par build.sh à partir de app-body.html : ne pas modifier à la main. */\n(function () {\n"use strict";\n'
+  printf 'const CSS = `\n'
+  sed -n '/^\.lecvg {/,/^#vg \.vg-tile ul/p' app-body.html
+  printf '`;\ndocument.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));\n'
+  sed -n '/^const \$ = (s, r/p; /^const frTypo = /,/: t;$/p; /^const el = (tag/,/^};/p; /^const fold = /p' app-body.html
+  sed -n '/^\/\* -* Scanner végétarien/,/^document\.addEventListener("visibilitychange", () => { if (!vg)/p' app-body.html
+  printf '})();\n'
+} > scan-vege.js
