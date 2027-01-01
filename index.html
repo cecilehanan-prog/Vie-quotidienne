@@ -636,7 +636,10 @@ header.top h1#greet { position: relative; flex: 1 1 100%; align-items: flex-end;
 .caisse { position: fixed; left: 12px; right: 12px; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); z-index: 8; max-width: 520px; margin: 0 auto; max-height: 60vh; overflow: auto;
   background: var(--surface); border: 3px solid #d32f2f; border-radius: 18px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 /* Mode Leclerc (Hanan, 01/01/2027) : un article à la fois, à coller dans l’appli Leclerc Drive */
-.lec-btn { width: 100%; margin: 10px 0 0; background: #0066b3 !important; border-color: #0066b3 !important; color: #fff !important; font-weight: 700; }
+/* Les magasins ensemble, 2 par ligne sur iPhone ; « Mon Leclerc drive » ouvre le mode copier-coller (Hanan, 01/01/2027) */
+#store-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } @media (min-width: 700px) { #store-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#store-tabs .btn { min-width: 0; min-height: 44px; padding: 5px 8px; font-size: .86rem; line-height: 1.2; white-space: normal; text-align: center; justify-content: center; overflow-wrap: break-word; }
+#store-tabs .lec-btn { background: #0066b3; border-color: #0066b3; color: #fff; font-weight: 700; }
 .lecvg { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60; background: var(--bg); color: var(--fg); overflow: auto; hyphens: none; -webkit-hyphens: none;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 .lecvg .lec-in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -1076,7 +1079,7 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
     <article class="card" data-sec="shop">
       <div class="card-head"><h2>Liste de courses</h2><span class="pill" id="shop-count"></span></div>
       <div id="store-banner" hidden></div>
-      <div class="tabs" id="store-tabs"></div>
+      <div id="store-tabs"></div>
       <button class="btn loc-btn" type="button" id="store-detect" hidden>📍 Me localiser</button>
       <p class="small muted" id="store-msg"></p>
       <details id="store-add">
@@ -1094,7 +1097,6 @@ button.btn.primary, .card[data-sec] .btn.primary { border-color: transparent; bo
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
       <div class="list" id="shop-list"></div>
-      <button class="btn lec-btn" type="button" id="lec-open">🔵 Mon Leclerc drive</button>
       <button class="btn caisse-btn" type="button" id="shop-caisse">🧾 Je passe en caisse : ai-je oublié quelque chose ?</button>
       <div class="row">
         <button class="btn primary" type="button" id="shop-done">✅ Vérifier et terminer</button>
@@ -5500,7 +5502,8 @@ if (!STORES[curStore]) curStore = "auchan";
 const getAisleOrder = () => { const names = AISLES.map(a => a[0]); const o = (aisleOrders[curStore] || STORES[curStore].order).filter(n => names.includes(n)); return [...o, ...names.filter(n => !o.includes(n))]; };
 function pickStore(k) { curStore = k; store.set("curStore", k); renderStores(); renderAisles(); renderShop(); }
 function renderStores() {
-  $("#store-tabs").replaceChildren(...Object.entries(STORES).map(([k, st]) => el("button", { class: "btn", type: "button", "aria-pressed": String(k === curStore), text: `${st.emo} ${st.name}`, onclick: () => pickStore(k) })));
+  $("#store-tabs").replaceChildren(...Object.entries(STORES).map(([k, st]) => el("button", { class: "btn", type: "button", "aria-pressed": String(k === curStore), text: `${st.emo} ${st.name}`, onclick: () => pickStore(k) })),
+    el("button", { class: "btn lec-btn", type: "button", id: "lec-open", text: "🔵 Mon Leclerc drive", onclick: lecShow }));
   $("#aisle-title").textContent = `🗺️ Ordre des rayons chez ${STORES[curStore].name}`;
   $("#store-del").replaceChildren(...(STORES[curStore].custom ? [el("button", { class: "btn", type: "button", style: "margin-top:8px", text: "🗑️ Retirer ce magasin",
     onclick: () => { if (!confirm(`Retirer ${STORES[curStore].name} ?`)) return; const id = curStore; customStores = customStores.filter(c => c.id !== id); store.set("customStores", customStores); delete STORES[id]; delete aisleOrders[id]; store.set("aisleOrders", aisleOrders); pickStore("auchan"); } })] : []));
@@ -6156,7 +6159,6 @@ function lecShow() {
   document.body.append(el("div", { id: "lec", class: "lecvg", role: "dialog", "aria-modal": "true", "aria-label": "Mon Leclerc drive" })); quietSet("lecOpen", Date.now()); renderLec();
 }
 function lecClose() { $("#lec")?.remove(); quietSet("lecOpen", 0); }
-$("#lec-open").addEventListener("click", lecShow);
 // L’iPhone peut recharger l’appli pendant qu’on est chez Leclerc : on revient au même endroit
 if (Date.now() - store.get("lecOpen", 0) < 45 * 60000) setTimeout(lecShow, 0);
 /* ---------- Scanner végétarien / vegan (Hanan, 01/01/2027) ----------
