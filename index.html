@@ -7318,10 +7318,12 @@ try {
       try { const v = document.documentElement.dataset.view || "home"; sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: v, page: pageNow[v], scroll: window.scrollY })); } catch {}
       location.reload();
     };
+    const look = () => sw.getRegistration().then(r => r && r.update()).catch(() => {}); // demande au site s’il y a du nouveau
     for (const ev of ["pointerdown", "touchmove", "keydown"]) document.addEventListener(ev, () => { touch = Date.now(); }, { capture: true, passive: true });
     document.addEventListener("input", e => { typed = /INPUT|TEXTAREA/.test(e.target.tagName) && !/checkbox|radio|range/.test(e.target.type) ? e.target : typed; }, true);
     sw.addEventListener("controllerchange", () => { if (!had) { had = true; return; } ready = true; go(); });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) return; touch = 0; go(); sw.getRegistration().then(r => r && r.update()).catch(() => {}); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return; touch = 0; go(); look(); });
+    look();
     setInterval(go, 5000);
   }
 } catch {}
