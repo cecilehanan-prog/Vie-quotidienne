@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors connexion (les données en direct restent en cache côté page).
-const CACHE = "mon-quotidien-v286";
+const CACHE = "mon-quotidien-v287";
 const PHOTOS = "mon-quotidien-photos"; // photos des recettes : gardées après la première visite, même sans internet
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "jsbarcode.min.js", "dhikr.json", "airports.json"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));

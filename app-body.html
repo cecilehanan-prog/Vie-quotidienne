@@ -48,7 +48,7 @@ a { color: var(--link); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
-.wrap { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 110px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.wrap { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 160px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 header.top h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; margin: 0; letter-spacing: -0.01em; }
 header.top .date { color: var(--muted); font-size: .95rem; }
@@ -686,13 +686,20 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .shop-group > .label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* Gros « + » rouge à côté du micro (Hanan, 01/01/2027) : seulement sur la page Courses. La bulle est en haut, le clavier ne la cache jamais. */
 #add-fab, #add-pop { display: none; }
-:root[data-view="home2"][data-shop-page="shop"] #add-fab { display: grid; place-items: center; position: fixed; right: 78px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
-  background: #d32f2f; color: #fff; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.3); }
+#add-fab.on { display: grid; place-items: center; position: fixed; right: 78px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--plus, #d32f2f); color: #fff; cursor: pointer; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--under), 0 4px 14px rgba(0,0,0,.3); }
 #add-fab svg { width: 34px; height: 34px; transition: transform .15s; } #add-fab[aria-expanded="true"] svg { transform: rotate(45deg); }
 :root[data-view="home2"][data-shop-page="shop"] #add-pop:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; position: fixed; z-index: 9; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: 520px; margin: 0 auto; max-height: 48vh; overflow: auto;
   background: var(--surface); color: var(--fg); border: 3px solid #d32f2f; border-radius: 18px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 #add-pop .add-top { display: flex; justify-content: space-between; align-items: center; } #add-pop .icon-btn { width: 44px; height: 40px; }
 #shop-list .shop-group > .label { margin-top: 14px; }
+/* Le même gros « + » sur toutes les pages où l'on ajoute quelque chose (Hanan, 02/01/2027), à la couleur de la page : le formulaire de la page vient dans cette bulle. */
+:root .pager.wk { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); margin-right: 0; } /* au-dessus du « + » et du micro */
+#plus-pop[hidden] { display: none; } #plus-pop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; position: fixed; z-index: 9; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: 520px; margin: 0 auto; max-height: 70vh; overflow: auto; box-sizing: border-box;
+  background: var(--surface); color: var(--fg); border-top: 4px solid var(--plus, #d32f2f); border-radius: 18px; padding: 12px 16px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 0 1px var(--line); }
+#plus-pop .add-top { display: flex; justify-content: space-between; align-items: center; } #plus-pop .add-top b { font-family: var(--title); font-weight: 600; font-size: 1.55rem; line-height: 1.15; } #plus-pop .icon-btn { width: 44px; height: 44px; }
+#plus-pop input, #plus-pop select, #plus-pop textarea { font-size: 17px; } #plus-pop form button[type=submit] { background: var(--plus, #d32f2f) !important; border-color: transparent; color: #fff !important; min-height: 46px; }
+#plus-pop .plus-said { font-weight: 700; margin: 0; } #plus-pop .plus-said:empty { display: none; } #plus-pop .btn.plus-paste { justify-self: start; }
 #add-form { display: flex; gap: 8px; } #add-form input { flex: 1; min-width: 0; font-size: 17px; padding: 11px 12px; } #add-form .btn { background: #d32f2f; border-color: #d32f2f; color: #fff; font-weight: 700; }
 #add-pop .add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 8px; align-items: center; } #add-pop .add-row b { overflow-wrap: break-word; } #add-pop select { width: 100%; font-size: 16px; }
 #add-pop .add-row.ask select { border: 2px solid #ef8a00; }
@@ -1845,6 +1852,7 @@ async function autoTripHere(force) {
 }
 /* Les pastilles des flèches prennent la couleur de la tuile où je me trouve : la petite tuile choisie, sinon celle de la rubrique (CéHa, 30/12) ; flèche foncée sur les couleurs claires */
 function navColor(id) {
+  try { plusSync(); } catch {} // pas encore prêt au tout premier affichage
   const b = document.querySelector(`#view-${id} .subtile[aria-pressed="true"]`) || document.querySelector(`.tile[data-goto="${id}"]`) || document.querySelector(`#tabbar [data-view="${id}"]`), root = document.documentElement.style, c = b && getComputedStyle(b).getPropertyValue("--sec").trim();
   if (!c) { root.removeProperty("--nav"); root.removeProperty("--on-nav"); return; }
   const p = document.createElement("i"); p.style.color = c; document.body.append(p); const [R, G, B] = getComputedStyle(p).color.match(/[\d.]+/g).map(Number); p.remove();
@@ -5683,7 +5691,7 @@ const WISH_EMO = [[/chaussure|basket|botte|sandale|escarpin/, "👟"], [/maquill
   [/cadeau|anniv/, "🎁"], [/livre|bd|roman/, "📚"], [/téléphone|ordinateur|écouteur|chargeur|câble|tablette/, "📱"], [/meuble|lampe|déco|coussin|rideau|tapis/, "🛋️"],
   [/outil|peinture|bricol|casto|leroy/, "🔧"], [/sport|décathlon|vélo|yoga|piscine/, "🏃"]];
 const PHARMA_EMO = [[/doliprane|paracétamol|ibuprof|advil|aspirine|spasfon|imigrane|douleur|tête/, "💊"], [/sirop|toux/, "🍯"], [/pansement|compresse|sparadrap|désinfect|bétadine/, "🩹"],
-  [/crème|pommade|baume|solaire/, "🧴"], [/vitamine|magnésium|fer\b|probiot|complément/, "🌿"], [/ordonnance/, "📄"], [/collyre|yeux|lentille/, "👁️"], [/thermomètre|test/, "🌡️"], [/chat|chien|véto/, "🐾"]];
+  [/collyre|yeux|lentille|sérum phy/, "👁️"], [/crème|pommade|baume|solaire|\bgel\b/, "🧴"], [/vitamine|magnésium|fer\b|probiot|complément/, "🌿"], [/ordonnance/, "📄"], [/thermomètre|test/, "🌡️"], [/chat|chien|véto/, "🐾"]];
 function simpleList(key, emoList, fallback, emptyText) {
   let items = store.get(key, []);
   const save = () => { store.set(key, items); render(); };
@@ -6043,10 +6051,70 @@ function addMany(lines, aisle = null) {
   const form = el("form", { id: "add-form", onsubmit: e => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ""; const rows = addMany([t]).map(addRow).filter(Boolean); out.replaceChildren(...rows, ...[...out.children].slice(0, 4)); pop.scrollTop = 0; inp.focus(); } }, inp, el("button", { class: "btn", type: "submit", text: "Ajouter" }));
   const pop = el("div", { id: "add-pop", role: "dialog", "aria-label": "Ajouter à ma liste de courses", hidden: true },
     el("div", { class: "add-top" }, el("b", { text: "🛒 Ajouter à ma liste" }), el("button", { class: "icon-btn", id: "add-x", type: "button", "aria-label": "Fermer", text: "✕", onclick: close })), form, out);
+  const onShop = () => document.documentElement.dataset.view === "home2" && pageNow.home2 === "shop";
   const fab = el("button", { id: "add-fab", type: "button", "aria-label": "Ajouter un produit à ma liste", "aria-expanded": "false",
     html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    onclick: () => { if (!pop.hidden) return close(); closeTalk(); pop.hidden = false; fab.setAttribute("aria-expanded", "true"); inp.focus(); } });
+    onclick: () => { if (!onShop()) return plusTap(); if (!pop.hidden) return close(); closeTalk(); pop.hidden = false; fab.setAttribute("aria-expanded", "true"); inp.focus(); } });
   document.body.append(fab, pop);
+}
+/* Le gros « + » partout (Hanan, 02/01/2027). Clé : « vue/page » (ou « vue » seule). f = formulaire à amener dans la bulle, l = liste qui doit bouger quand c'est ajouté,
+   many = on peut en ajouter plusieurs ou coller une liste, d = volet à ouvrir, go = autre geste. Nouvelle page avec un ajout = une ligne ici. */
+const PLUS = {
+  "home/rdv": { t: "Ajouter un rendez-vous", f: "ev-form", l: "agenda-list" }, "home/rap": { t: "Ajouter un rappel", f: "ev-form", l: "agenda-list" }, "home/dem": { t: "Ajouter une démarche", f: "adm-form", l: "admin-list" }, "home/todo": { t: "Ajouter une chose à faire", f: "todo-form", l: "todo-list", many: 1 },
+  agenda: { t: "Ajouter un rendez-vous", f: "ev-form", l: "agenda-list" },
+  "home2/shop": { t: "Ajouter un produit à ma liste" }, "home2/pharma": { t: "Ajouter à ma pharmacie", f: "pharma-form", l: "pharma-list", many: 1 }, "home2/wish": { t: "Ajouter une envie", f: "wish-form", l: "wish-list", many: 1 }, "home2/chores": { t: "Ajouter une tâche", f: "chore-form", l: "chore-list", many: 1 },
+  "home2/prices": { t: "Noter un prix", f: "pr-form", l: "pr-list" }, "home2/tank": { t: "Noter un plein", f: "tank-form", l: "tank-list" }, "home2/energy": { t: "Noter un relevé", f: "meter-form", l: "meter-list" }, "home2/loyal": { t: "Ajouter une carte", d: "#loyal-add" }, "home2/shops": { t: "Ajouter une boutique en ligne", go: () => $("#bt-webadd").click() },
+  "move/go": { t: "Ajouter un lieu préféré", d: "#fav-box" },
+  "trip/tickets": { t: "Ajouter un billet", f: "vt-form", l: "vt-list" }, "trip/dreams": { t: "Ajouter une envie de voyage", f: "dream-form", l: "dream-list" },
+  "auto/cars": { t: "Ajouter un véhicule", d: "#auto-add" }, "recettes/book": { t: "Ajouter une recette", go: () => { openPage("recettes", "add"); scrollTo(0, 0); } }, "rdv/pros": { t: "Ajouter une adresse", d: "#view-rdv .rdv-add" },
+  "bien/cycle": { t: "Noter une date", f: "cyc-form", l: "cyc-list" }, "bien/mine": { t: "Ajouter ma recette", f: "bien-form", l: "bien-mine" },
+  "culture/ideas": { t: "Ajouter une idée de sortie", f: "outing-form", l: "outing-list" }, "culture/loved": { t: "Ajouter une sortie aimée", f: "loved-form", l: "loved-list" }, "culture/films": { t: "Ajouter un film", f: "film-form", l: "film-list" }, "culture/books": { t: "Ajouter un livre", f: "book-form", l: "book-list" },
+  "admin/adm": { t: "Ajouter une démarche", f: "adm-form", l: "admin-list" }, "admin/papers": { t: "Ajouter un papier", f: "pap-form", l: "papers-list" },
+};
+const plusHere = () => { const v = document.documentElement.dataset.view, k = PAGES[v] ? v + "/" + pageNow[v] : v; return [PLUS[k], k]; };
+let plusClose = () => {}, plusTap = () => {}, plusSync = () => {};
+{
+  const fab = $("#add-fab"), ttl = el("b"), body = el("div"), said = el("p", { class: "plus-said", role: "status" });
+  const box = el("textarea", { rows: "6", placeholder: "Colle ta liste ici, une ligne par article", "aria-label": "Liste à coller", hidden: true });
+  const pasteBtn = el("button", { class: "btn plus-paste", type: "button", text: "📋 Coller une liste", onclick: async () => {
+    if (!box.hidden) { if (box.value.trim()) many(box.value); return; }
+    let t = ""; try { t = await navigator.clipboard.readText(); } catch {}
+    if (t && /\n/.test(t.trim())) many(t); else { box.hidden = false; pasteBtn.textContent = "✅ Ajouter cette liste"; box.focus(); }
+  } });
+  const pop = el("div", { id: "plus-pop", role: "dialog", hidden: true }, el("div", { class: "add-top" }, ttl, el("button", { class: "icon-btn", type: "button", "aria-label": "Fermer", text: "✕", onclick: () => plusClose() })), body, said, box, pasteBtn);
+  document.body.append(pop);
+  let cur = null, form = null, hole = null, obs = null, at = 0, key = "";
+  const first = () => form && form.querySelector("input[type=text], textarea, input:not([type=hidden])");
+  const names = () => new Set([...document.querySelectorAll(`#${cur.l} .what`)].flatMap(n => [...n.childNodes].filter(c => c.nodeType === 3).map(c => fold(c.textContent))));
+  const many = t => { // une ligne = un article ; ce qui est déjà sur la liste n'est pas remis
+    const inp = first(), go = form.querySelector("button[type=submit]"), have = names(), lines = t.split(/\r?\n|;/).map(x => x.replace(/^[\s\-•*◦○●☐✓✔\[\]]+/, "").trim()).filter(x => x && x.length < 90);
+    let n = 0, dup = 0; for (const x of lines) { const f = fold(x); if (have.has(f)) { dup++; continue; } inp.value = x; go.click(); have.add(f); n++; }
+    box.value = ""; box.hidden = true; pasteBtn.textContent = "📋 Coller une liste"; inp.value = ""; document.activeElement?.blur?.(); at = 0;
+    said.textContent = `✅ ${n} ajouté${n > 1 ? "s" : ""}${dup ? `, ${dup} déjà sur ta liste` : ""}`;
+  };
+  pop.addEventListener("paste", e => { const t = (e.clipboardData || {}).getData?.("text") || ""; if (cur && cur.many && e.target !== box && /\n/.test(t.trim())) { e.preventDefault(); many(t); } });
+  pop.addEventListener("submit", () => { const inp = first(), v = inp && inp.type !== "date" ? inp.value.trim() : ""; at = Date.now(); said.textContent = ""; if (v) setTimeout(() => { if (cur && inp.value === "") ok(v); }, 60); }, true);
+  const ok = v => { if (!at) return; at = 0;
+    if (cur.many) { said.textContent = "✅ Ajouté" + (v ? "\u00a0: " + v : ""); first().focus(); return; }
+    const t = el("div", { class: "toast", role: "status", text: "✅ C’est noté" + (v ? "\u00a0: " + v : "") }); document.body.append(t); setTimeout(() => t.remove(), 3000); plusClose(); };
+  plusClose = () => { if (pop.hidden) return; document.activeElement?.blur?.(); obs?.disconnect(); hole.replaceWith(form); cur = form = hole = null; at = 0; pop.hidden = true; fab.setAttribute("aria-expanded", "false"); };
+  plusTap = () => {
+    if (!pop.hidden) return plusClose();
+    const [p] = plusHere(); if (!p) return; closeTalk();
+    if (p.go) return p.go();
+    if (p.d) { const d = $(p.d), s = d.querySelector("summary"); if (d.open) d.scrollIntoView({ block: "start" }); else s.click(); (document.querySelector(".sheet form input[type=text]") || d.querySelector("form input[type=text]"))?.focus(); return; }
+    cur = p; form = document.getElementById(p.f); hole = el("div", { style: `height:${form.offsetHeight}px` }); form.replaceWith(hole); body.replaceChildren(form);
+    ttl.textContent = p.t; pop.setAttribute("aria-label", p.t); said.textContent = ""; box.hidden = true; box.value = ""; pasteBtn.textContent = "📋 Coller une liste"; pasteBtn.hidden = !p.many;
+    obs = new MutationObserver(() => { if (at && Date.now() - at < 120000 && !cur.many) setTimeout(() => cur && ok(""), 90); }); obs.observe(document.getElementById(p.l), { childList: true, subtree: true });
+    pop.hidden = false; pop.scrollTop = 0; fab.setAttribute("aria-expanded", "true"); const i = first(); if (i && i.type !== "date") i.focus();
+  };
+  plusSync = () => {
+    const [p, k] = plusHere(); if (k !== key) { plusClose(); key = k; }
+    fab.classList.toggle("on", !!p); if (!p) return; fab.setAttribute("aria-label", p.t);
+    const v = document.documentElement.dataset.view, b = document.querySelector(`#view-${v} .subtile[aria-pressed="true"]`) || document.querySelector(`.tile[data-goto="${v}"]`), c = b && getComputedStyle(b).getPropertyValue("--disc").trim();
+    document.documentElement.style.setProperty("--plus", c || "#d32f2f");
+  };
+  plusSync();
 }
 $("#shop-paste-go").addEventListener("click", () => { addMany($("#shop-paste").value.split(/\n|;/)); $("#shop-paste").value = ""; });
 /* Vérification manuelle avant la caisse : l'appli ne peut contrôler que les articles de la liste. */
@@ -7306,7 +7374,7 @@ try {
     const go = () => {
       if (!ready || document.hidden) return;
       const a = document.activeElement;
-      if (Date.now() - touch < 15000 || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (typed && typed.isConnected && typed.value) || document.querySelector(".sheet, #lec, #vg, #caisse, #add-pop:not([hidden]), #talk:not([hidden]), #trip-page, #ly-schedule-page, dialog[open]")) return;
+      if (Date.now() - touch < 15000 || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (typed && typed.isConnected && typed.value) || document.querySelector(".sheet, #lec, #vg, #caisse, #add-pop:not([hidden]), #plus-pop:not([hidden]), #talk:not([hidden]), #trip-page, #ly-schedule-page, dialog[open]")) return;
       ready = false;
       try { const v = document.documentElement.dataset.view || "home"; sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: v, page: pageNow[v], scroll: window.scrollY })); } catch {}
       location.reload();
@@ -7393,7 +7461,7 @@ function startListen() {
   try { r.start(); } catch { showFull(); setState("😕 Le micro n'a pas démarré. Touche-le encore une fois.", false); }
 }
 // Un seul appui sur le micro doré : il clignote et écoute tout de suite (pas de page), puis l'appli fait ce qui est demandé
-talkFab.addEventListener("click", () => { if (!$("#add-pop").hidden) $("#add-x").click(); if (rec) { stopListen(); return; } if (!talk.hidden) closeTalk(); startListen(); });
+talkFab.addEventListener("click", () => { plusClose(); if (!$("#add-pop").hidden) $("#add-x").click(); if (rec) { stopListen(); return; } if (!talk.hidden) closeTalk(); startListen(); });
 bigMic.addEventListener("click", () => { if (rec) stopListen(); else startListen(); });
 const say = (text, ...extra) => talkOut.replaceChildren(el("div", { text }), ...(extra.length ? [el("div", { class: "row" }, ...extra)] : []));
 const askClaude = q => el("a", { class: "btn primary", href: "https://claude.ai/new?q=" + encodeURIComponent(q), target: "_blank", rel: "noopener", text: "💬 Demander à Claude" });
