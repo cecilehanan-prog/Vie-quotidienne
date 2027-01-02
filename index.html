@@ -5495,7 +5495,7 @@ const BRANDS = [
 ];
 // Magasins ajoutés par CéHa (nom, mot reconnu autour d'elle) ; l'ordre de leurs rayons est gardé dans aisleOrders comme pour Auchan et Lidl
 let customStores = store.get("customStores", []);
-const loadCustomStores = () => customStores.forEach(c => { STORES[c.id] = { name: c.name, emo: "🛒", re: new RegExp(c.re, "i"), promo: "https://www.google.com/search?q=" + encodeURIComponent("promo " + c.name), order: AISLES.map(a => a[0]), custom: true }; });
+const loadCustomStores = () => customStores.forEach(c => { STORES[c.id] = { name: c.name, emo: /gaudry/i.test(c.name) ? "🟡" : "🛒", re: new RegExp(c.re, "i"), promo: "https://www.google.com/search?q=" + encodeURIComponent("promo " + c.name), order: AISLES.map(a => a[0]), custom: true }; });
 loadCustomStores();
 let curStore = store.get("curStore", "auchan"), aisleOrders = store.get("aisleOrders", {});
 if (!STORES[curStore]) curStore = "auchan";
