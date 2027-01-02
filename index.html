@@ -342,7 +342,7 @@ input.num { width: 7.5em; flex: 0 1 auto !important; }
 .loyal-card small { font-weight: 500; opacity: .85; font-size: .75rem; } [data-sec=culture] { --sec: #8e44ad; } [data-sec=films] { --sec: #1d1d22; --on-sec: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-sec=films] { --sec: #c4c4cf; --on-sec: #111; } }
 :root[data-theme="dark"] [data-sec=films] { --sec: #c4c4cf; --on-sec: #111; }
-#todo-list .item { grid-template-columns: auto minmax(0, 1fr) auto; }
+#todo-list .item, #chore-list .item:not(.ln-edit) { grid-template-columns: auto minmax(0, 1fr) auto; }
 #todo-list .item.done .what { text-decoration: line-through; } [data-sec=keep] { --sec: #7a4fd0; }
 .keep-pill { font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
 .k1 { background: #2fa65a; } .k2 { background: #0e9fc0; } .k5 { background: #ef8a00; } .k10 { background: #e8476a; } .kv { background: #7a4fd0; } .kx { background: #6b7a8c; }
@@ -690,6 +690,16 @@ p.small:empty, p.muted:empty, #store-msg:empty { display: none; }
 .shop-item.shop-row:not(.shop-edit) > button:last-child { font-size: 1.05rem; opacity: 1; }
 .shop-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
 .shop-edit input[name=n] { flex: 1 1 130px; min-width: 0; } .shop-edit input[name=q] { flex: 0 0 56px; width: 56px; } .shop-edit select { flex: 1 1 100%; min-width: 0; }
+/* ✏ et ✕ sur toutes les listes (Hanan, 02/01/2027), comme dans les Courses : deux cases de 44 px, rien ne se coche quand on touche à côté */
+.ln-tools { display: flex; align-items: center; } .item .ln-tools .icon-btn, .shop-item:not(.shop-edit) .ln-tools .icon-btn, .ln-tools .icon-btn { width: 40px; height: 44px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; line-height: 1; opacity: 1; color: var(--fg); }
+.ln-tools .icon-btn:last-child { width: 44px !important; font-size: 1.1rem !important; opacity: 1 !important; }
+.card[data-sec] .ln-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding-top: 2px; padding-bottom: 2px; } .ln-t .what { min-width: 0; overflow-wrap: break-word; } .ln-t .ln-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-left: 31px; }
+.shop-item.ln-t .ln-more .icon-btn { width: 44px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; opacity: 1; text-decoration: none; }
+label.ln-l { cursor: pointer; display: block; }
+.item.ln-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; grid-column: 1 / -1; } .ln-edit > label { display: grid; gap: 2px; flex: 1 1 130px; min-width: 0; font-size: .85rem; color: var(--muted); } .ln-edit > .ln-big, .ln-edit > .ln-stars { flex: 1 1 100%; } .ln-edit .ln-n { display: flex; gap: 6px; align-items: center; }
+.ln-edit input, .ln-edit select, .ln-edit textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 10px; font: inherit; font-size: 16px; color: var(--fg); } .ln-edit .mic { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; } .ln-edit .ln-stars { display: flex; gap: 4px; } .ln-edit .ln-stars .btn { padding: 6px 10px; } .ln-edit > .row .btn { min-height: 44px; }
+.loyal-w { position: relative; display: grid; } .loyal-w .ln-tools { position: absolute; right: 2px; bottom: 2px; } .loyal-w .icon-btn { color: #fff; background: none; }
+.pro-top .icon-btn { min-width: 44px; height: 44px; }
 .shop-edit input, .shop-edit select { padding: 6px 8px; font-size: 1rem; } .shop-edit .btn { padding: 6px 10px; } .shop-edit .mic { width: 34px; height: 34px; font-size: 1rem; padding: 0; }
 .shop-group > .label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* Gros « + » rouge à côté du micro (Hanan, 01/01/2027) : seulement sur la page Courses. La bulle est en haut, le clavier ne la cache jamais. */
@@ -2303,14 +2313,53 @@ if (!events) {
 const saveEvents = () => { store.set("events", events); renderAgenda(); scheduleReminders(); };
 const evDate = e => new Date(`${e.date}T${e.time || "09:00"}`);
 const shortPlace = p => { p = (p || "").replace(/\\n|\n/g, ", ").replace(/#\S+/g, "").replace(/\s+/g, " ").replace(/^[\s,·-]+|[\s,·-]+$/g, ""); return p.length > 42 ? p.slice(0, 40).replace(/[\s,]+\S*$/, "") + "…" : p; };
+/* ✏ corriger et ✕ supprimer sur n'importe quelle ligne (Hanan, 02/01/2027), comme dans les Courses. Nouvelle liste = lnForm(x) || ligne avec lnTools(…).
+   fields : [clé, étiquette, valeur, type, choix] ; type = text (défaut), date, time, num, select, stars, long. Le 1er champ est obligatoire. save reçoit { clé: valeur } ; s'il renvoie false, la ligne reste ouverte. */
+let lnEd = null;
+const lnForm = it => lnEd && lnEd.it === it ? lnEd.form : null;
+function lnOpen(it, render, fields, save) {
+  const old = lnEd, get = {}, close = () => { lnEd = null; render(); };
+  const kids = fields.map(([k, label, v, type = "text", opts], n) => {
+    if (type === "stars") {
+      let cur = v || 5; const box = el("span", { class: "ln-stars", role: "group", "aria-label": label }), paint = () => box.replaceChildren(...[1, 2, 3, 4, 5].map(i => el("button", { class: "btn", type: "button", "aria-pressed": String(i <= cur), "aria-label": i + " étoile" + (i > 1 ? "s" : ""), text: "★", onclick: () => { cur = i; paint(); } })));
+      paint(); get[k] = () => cur; return box;
+    }
+    const big = type === "long" || (type === "text" && String(v || "").length > 34);
+    const inp = type === "select" ? el("select", {}, ...opts.map(([val, t]) => el("option", { value: val, text: t, selected: String(val) === String(v) })))
+      : big ? el("textarea", { rows: type === "long" ? "6" : String(Math.min(8, Math.ceil(String(v).length / 30) + 1)) })
+      : el("input", { type: type === "num" ? "text" : type, inputmode: type === "num" ? "decimal" : false, autocomplete: "off" });
+    if (type !== "select") inp.value = v == null ? "" : type === "num" ? String(v).replace(".", ",") : v;
+    if (big && type !== "long") inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); form.querySelector("button[type=submit]").click(); } });
+    if (!n) inp.required = true;
+    get[k] = () => type === "num" ? parseNum(inp.value) : type === "long" ? inp.value.trim() : inp.value.replace(/\s*\n\s*/g, " ").trim();
+    const mic = !n && type === "text" && SpeechRec ? el("button", { class: "btn mic", type: "button", "aria-label": "Dicter", html: MIC_SVG, onclick: e => { e.preventDefault(); dictate(mic, t => { t = t.trim().replace(/[.!?]+$/, ""); if (t) inp.value = t[0].toUpperCase() + t.slice(1); }); } }) : null;
+    return el("label", { class: !n || big ? "ln-big" : "" }, label, mic ? el("span", { class: "ln-n" }, inp, mic) : inp);
+  });
+  const form = el("form", { class: "item ln-edit", onsubmit: e => {
+    e.preventDefault(); const val = {}; for (const k in get) val[k] = get[k]();
+    if (val[fields[0][0]] === "" || val[fields[0][0]] == null) return;
+    const ed = lnEd; lnEd = null; if (save(val) === false) lnEd = ed;
+  } }, ...kids, el("div", { class: "row ln-big" }, el("button", { class: "btn primary", type: "submit", text: "✅ Enregistrer" }), el("button", { class: "btn", type: "button", text: "Annuler", onclick: close })));
+  lnEd = { it, form, render }; if (old && old.render !== render) old.render(); render();
+  const f = form.querySelector("input[type=text], textarea"); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
+}
+const lnTools = (it, name, render, del, fields, save) => el("span", { class: "ln-tools" },
+  el("button", { class: "icon-btn", type: "button", "aria-label": "Corriger " + name, text: "✏", onclick: e => { e.preventDefault(); e.stopPropagation(); lnOpen(it, render, fields(), save); } }),
+  el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + name, text: "✕", onclick: e => { e.preventDefault(); e.stopPropagation(); del(); } }));
 function evItem(e, withDelete, sameDay) {
+  if (withDelete && lnForm(e)) return lnForm(e);
   const d = new Date(e.date + "T12:00");
   const dd = daysUntil(e.date);
   const it = el("div", { class: "item ev" + (dd <= 1 && !e.cal ? " soon" : "") + (e.cal ? " cal" : "") + (sameDay ? " same" : ""), style: e.cal ? `--cal:${CAL_COLOR[e.cal] || "#888"};--cal-fg:${calFg(CAL_COLOR[e.cal] || "#888")}` : false },
     el("div", { class: "when" }, sameDay ? "" : el("small", { text: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "") }), sameDay ? "" : el("b", { text: d.getDate() }), el("span", { class: "ev-time", text: e.time || (sameDay ? "" : "journée") }), e.time && e.fin && e.fin !== e.time ? el("span", { class: "ev-time", "aria-label": "jusqu'à " + e.fin, text: "→\u00a0" + e.fin }) : ""),
     el("div", { class: "what" }, el("div", { class: "ev-title" }, /^\p{Extended_Pictographic}/u.test(e.title) ? "" : emoSpan(e.title, ""), e.title),
       el("div", { class: "small muted", text: [e.cal ? "● " + e.cal : "", shortPlace(e.place), e.remind && !e.gcal ? "rappel " + ({ 30: "30 min avant", 60: "1 h avant", 1440: "la veille", 2880: "2 jours avant" }[e.remind] || "") : ""].filter(Boolean).join(" · ") })),
-    withDelete && !e.gcal ? el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + e.title, text: "✕", onclick: () => { if (e.out) { const o = outings.find(x => "o:" + x.id === e.id); if (o) { o.time = ""; store.set("outings", outings); try { renderOutings(); } catch {} } } events = events.filter(x => x.id !== e.id); saveEvents(); } }) : (dd <= 1 ? el("span", { class: "pill soon", text: dd === 0 ? "aujourd'hui" : "demain" }) : el("span", { class: "pill", text: `J-${dd}` })));
+    withDelete && !e.gcal ? lnTools(e, e.title, renderAgenda, () => { if (e.out) { const o = outings.find(x => "o:" + x.id === e.id); if (o) { o.time = ""; store.set("outings", outings); try { renderOutings(); } catch {} } } events = events.filter(x => x.id !== e.id); saveEvents(); },
+      () => [["title", "Intitulé", e.title], ["date", "Jour", e.date, "date"], ["time", "Horaire", e.time, "time"], ["place", "Lieu", e.place], ...(e.out ? [] : [["remind", "Rappel", e.remind || 0, "select", [[30, "30 min avant"], [60, "1 h avant"], [1440, "La veille"], [2880, "2 jours avant"], [0, "Aucun"]]]])],
+      v => { if (!v.date) return false;
+        const o = e.out && outings.find(x => "o:" + x.id === e.id);
+        if (o) { outEdit(o, { name: v.title, where: v.place, date: v.date, time: v.time }); renderAgenda(); return; }
+        Object.assign(e, { title: v.title, date: v.date, time: v.time, place: v.place, remind: +v.remind || 0 }); saveEvents(); }) : (dd <= 1 ? el("span", { class: "pill soon", text: dd === 0 ? "aujourd'hui" : "demain" }) : el("span", { class: "pill", text: `J-${dd}` })));
   return it;
 }
 /* Week-ends de garde de Charlie et Gabriel (CéHa, 26/10) : pas de pavé, juste une pastille de la couleur de l'agenda */
@@ -2595,18 +2644,20 @@ const PAPER_INFO = [
 ];
 const paperInfo = t => (PAPER_INFO.find(([r]) => r.test(t || "")) || [0, {}])[1];
 function dueItem(x, list, save, kind) {
+  if (lnForm(x)) return lnForm(x);
   const info = kind === "paper" ? paperInfo(x.title) : {};
+  const tools = lnTools(x, x.title, kind === "paper" ? renderPapers : renderAdmin, () => { list.splice(list.indexOf(x), 1); save(); }, () => [["title", "Intitulé", x.title], ["date", kind === "paper" ? "Expire le" : "Date", x.date, "date"]], v => { Object.assign(x, v); save(); });
   if (info.never) return el("div", { class: "item" }, el("span", { class: "emo", text: "✅" }),
     el("div", { class: "what" }, el("div", {}, emoSpan(x.title, "📁"), x.title), el("div", { class: "small muted", text: info.note })),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + x.title, text: "✕", onclick: () => { list.splice(list.indexOf(x), 1); save(); } }));
+    tools);
   const dd = x.date ? daysUntil(x.date) : null;
   const state = x.done ? "done" : dd == null ? "" : dd < 0 ? "late" : dd <= 30 ? "soon" : "";
   const pill = x.done ? "fait" : dd == null ? "date ?" : kind === "paper" ? (dd < 0 ? "expiré" : dd <= 90 ? `expire dans ${dd} j` : "valide") : dd < 0 ? "dépassé" : dd === 0 ? "aujourd'hui" : `J-${dd}`;
   const date = el("input", { type: "date", value: x.date || "", "aria-label": "Date pour " + x.title, onchange: e => { x.date = e.target.value; save(); } });
   return el("div", { class: "item " + state },
-    el("input", { type: "checkbox", checked: !!x.done, "aria-label": "Marquer comme fait : " + x.title, onchange: e => { x.done = e.target.checked; save(); } }),
-    el("div", { class: "what" }, el("div", {}, emoSpan(x.title, kind === "paper" ? "📁" : "📌"), x.title), (x.note || info.note) ? el("div", { class: "small muted" }, x.note || info.note, x.src ? el("a", { href: x.src, target: "_blank", rel: "noopener", text: " · source" }) : null) : null, el("div", { class: "row small" }, date, el("span", { class: "pill " + (state === "late" ? "warn" : state === "soon" ? "soon" : ""), text: pill }))),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + x.title, text: "✕", onclick: () => { list.splice(list.indexOf(x), 1); save(); } }));
+    el("input", { id: "ck-" + x.id, type: "checkbox", checked: !!x.done, "aria-label": "Marquer comme fait : " + x.title, onchange: e => { x.done = e.target.checked; save(); } }),
+    el("div", { class: "what" }, el("label", { class: "ln-l", for: "ck-" + x.id }, emoSpan(x.title, kind === "paper" ? "📁" : "📌"), x.title), (x.note || info.note) ? el("div", { class: "small muted" }, x.note || info.note, x.src ? el("a", { href: x.src, target: "_blank", rel: "noopener", text: " · source" }) : null) : null, el("div", { class: "row small" }, date, el("span", { class: "pill " + (state === "late" ? "warn" : state === "soon" ? "soon" : ""), text: pill }))),
+    tools);
 }
 const byDate = (a, b) => (a.done - b.done) || ((a.date || "9999") < (b.date || "9999") ? -1 : 1);
 function renderAdmin() {
@@ -2635,14 +2686,15 @@ function renderTodos() {
   const left = todos.filter(x => !x.done).length;
   $("#todo-count").textContent = todos.length ? `${left} à faire` : "rien";
   $("#todo-list").replaceChildren(...(todos.length ? todos.map(x => {
+    if (lnForm(x)) return lnForm(x);
     const dd = x.date ? daysUntil(x.date) : null;
     const state = x.done ? "done" : dd == null ? "" : dd < 0 ? "late" : dd <= 7 ? "soon" : "";
     return el("div", { class: "item " + state },
-      el("input", { type: "checkbox", checked: !!x.done, "aria-label": "Fait : " + x.title, onchange: e => { x.done = e.target.checked; saveTodos(); } }),
-      el("div", { class: "what" }, el("div", {}, emoSpan(x.title, "📝"), x.title),
+      el("input", { id: "ck-" + x.id, type: "checkbox", checked: !!x.done, "aria-label": "Fait : " + x.title, onchange: e => { x.done = e.target.checked; saveTodos(); } }),
+      el("div", { class: "what" }, el("label", { class: "ln-l", for: "ck-" + x.id }, emoSpan(x.title, "📝"), x.title),
         el("div", { class: "row small" }, el("input", { type: "date", value: x.date || "", "aria-label": "Date (facultative) pour " + x.title, onchange: e => { x.date = e.target.value; saveTodos(); } }),
           dd != null && !x.done ? el("span", { class: "pill " + (dd < 0 ? "warn" : dd <= 7 ? "soon" : ""), text: dd < 0 ? "dépassé" : dd === 0 ? "aujourd'hui" : `J-${dd}` }) : null)),
-      el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + x.title, text: "✕", onclick: () => { todos = todos.filter(y => y !== x); saveTodos(); } }));
+      lnTools(x, x.title, renderTodos, () => { todos = todos.filter(y => y !== x); saveTodos(); }, () => [["title", "Chose à faire", x.title], ["date", "Date (facultative)", x.date, "date"]], v => { Object.assign(x, v); saveTodos(); }));
   }) : [el("p", { class: "muted", text: "Rien à faire pour l'instant." })]));
 }
 $("#todo-form").addEventListener("submit", e => { e.preventDefault(); const t = $("#todo-title").value.trim(); if (t) todos.push({ id: uid(), title: t, date: "", done: false }); e.target.reset(); saveTodos(); });
@@ -4423,12 +4475,12 @@ let dreams = store.get("dreams", []);
 function renderDreams() {
   $("#dream-count").textContent = dreams.length ? `${dreams.length} lieu${dreams.length > 1 ? "x" : ""}` : "";
   const sorted = [...dreams].sort((a, b) => (a.date || "9999") < (b.date || "9999") ? -1 : 1);
-  $("#dream-list").replaceChildren(...(sorted.length ? sorted.map(d => el("div", { class: "shop-item" },
+  $("#dream-list").replaceChildren(...(sorted.length ? sorted.map(d => lnForm(d) || el("div", { class: "shop-item ln-t" },
     el("button", { class: "what", type: "button", style: "border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0", onclick: () => {
       $("#trip-to").value = d.place; if (d.date) { $("#trip-date").value = d.date; tcalMonth = null; paintTripCal(); } tripExtraLinks(); $("#trip-to").scrollIntoView({ behavior: "smooth", block: "center" });
     } }, el("i", { class: "emo", "aria-hidden": "true", text: "📍" }), el("strong", { text: d.place }),
       el("span", { class: "muted", text: d.date ? " · " + new Date(d.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : " · un jour ✨" })),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + d.place, text: "✕", onclick: () => { dreams = dreams.filter(x => x !== d); store.set("dreams", dreams); renderDreams(); } })))
+    lnTools(d, d.place, renderDreams, () => { dreams = dreams.filter(x => x !== d); store.set("dreams", dreams); renderDreams(); }, () => [["place", "Lieu", d.place], ["date", "Date (facultative)", d.date, "date"]], v => { Object.assign(d, v); store.set("dreams", dreams); renderDreams(); })))
     : [el("p", { class: "muted", text: "Note ici les lieux qui te font rêver 🌴" })]));
 }
 $("#dream-form").addEventListener("submit", e => {
@@ -4545,9 +4597,9 @@ async function loadAlerts(city = "Tarare", zone = "lyon") {
 }
 function renderTrips() {
   if (!$("#trip-list")) return;
-  $("#trip-list").replaceChildren(...tripsPlanned.map(t => el("div", { class: "shop-item" },
+  $("#trip-list").replaceChildren(...tripsPlanned.map(t => lnForm(t) || el("div", { class: "shop-item ln-t" },
     el("span", { class: "what", text: `🧳 ${t.city} · ${new Date(t.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}` }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { tripsPlanned = tripsPlanned.filter(x => x !== t); store.set("tripsPlanned", tripsPlanned); loadAlerts(); } }))));
+    lnTools(t, t.city, renderTrips, () => { tripsPlanned = tripsPlanned.filter(x => x !== t); store.set("tripsPlanned", tripsPlanned); renderTrips(); loadAlerts(); }, () => [["city", "Ville", t.city], ["date", "Jour", t.date, "date"]], v => { if (!v.date) return false; Object.assign(t, v); store.set("tripsPlanned", tripsPlanned); renderTrips(); loadAlerts(); }))));
 }
 function alertsHere(silent) {
   if (!navigator.geolocation) return;
@@ -4603,10 +4655,14 @@ function renderPack() {
   const groups = Object.entries(PACK).filter(([g]) => !(g.includes("été") && packSeason === "hiver") && !(g.includes("hiver") && packSeason === "ete"));
   if (packExtra.length) groups.push(["⭐ Mes ajouts", packExtra]);
   const all = groups.flatMap(([, items]) => items), done = all.filter(t => packDone[t]).length;
-  const item = (t, extra) => el("label", { class: "item" + (packDone[t] ? " done" : "") },
+  const item = (t, extra) => extra ? lnForm("pack:" + t) || el("div", { class: "item ln-t" + (packDone[t] ? " done" : "") },
+    el("label", { class: "shop-tick" }, el("input", { type: "checkbox", checked: !!packDone[t], onchange: e => { if (e.target.checked) packDone[t] = 1; else delete packDone[t]; store.set("packDone", packDone); renderPack(); } }), el("span", { class: "what", text: t })),
+    lnTools("pack:" + t, t, renderPack, () => { packExtra = packExtra.filter(x => x !== t); delete packDone[t]; store.set("packExtra", packExtra); store.set("packDone", packDone); renderPack(); }, () => [["n", "Objet", t]],
+      v => { if (v.n !== t) { const ok = packDone[t]; delete packDone[t]; if (ok) packDone[v.n] = 1; packExtra = [...new Set(packExtra.map(x => x === t ? v.n : x))]; store.set("packExtra", packExtra); store.set("packDone", packDone); } renderPack(); }))
+    : el("label", { class: "item" + (packDone[t] ? " done" : "") },
     el("input", { type: "checkbox", checked: !!packDone[t], onchange: e => { if (e.target.checked) packDone[t] = 1; else delete packDone[t]; store.set("packDone", packDone); renderPack(); } }),
     el("span", { class: "what", text: t }),
-    extra ? el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + t, text: "✕", onclick: e => { e.preventDefault(); packExtra = packExtra.filter(x => x !== t); delete packDone[t]; store.set("packExtra", packExtra); store.set("packDone", packDone); renderPack(); } }) : el("span"));
+    el("span"));
   const addIn = el("input", { type: "text", placeholder: "Ajouter un objet", "aria-label": "Objet" });
   $("#pack-list").replaceChildren(
     el("div", { class: "seg", role: "group", style: "margin-bottom:6px" }, ...[["ete", "☀️ Été"], ["hiver", "❄️ Hiver"]].map(([k, l]) => el("button", { class: "btn", type: "button", "aria-pressed": String(packSeason === k), text: l, onclick: () => { packSeason = k; store.set("packSeason", k); renderPack(); } }))),
@@ -5700,16 +5756,17 @@ const WISH_EMO = [[/chaussure|basket|botte|sandale|escarpin/, "👟"], [/maquill
   [/outil|peinture|bricol|casto|leroy/, "🔧"], [/sport|décathlon|vélo|yoga|piscine/, "🏃"]];
 const PHARMA_EMO = [[/doliprane|paracétamol|ibuprof|advil|aspirine|spasfon|imigrane|douleur|tête/, "💊"], [/sirop|toux/, "🍯"], [/pansement|compresse|sparadrap|désinfect|bétadine/, "🩹"],
   [/collyre|yeux|lentille|sérum phy/, "👁️"], [/crème|pommade|baume|solaire|\bgel\b/, "🧴"], [/vitamine|magnésium|fer\b|probiot|complément/, "🌿"], [/ordonnance/, "📄"], [/thermomètre|test/, "🌡️"], [/chat|chien|véto/, "🐾"]];
-function simpleList(key, emoList, fallback, emptyText) {
+function simpleList(key, emoList, fallback, emptyText, whereLabel) {
   let items = store.get(key, []);
   const save = () => { store.set(key, items); render(); };
   const render = () => {
     const left = items.filter(w => !w.done).length;
     $(`#${key}-count`).textContent = items.length ? `${left} à acheter` : "";
-    $(`#${key}-list`).replaceChildren(...(items.length ? [...items].sort((a, b) => a.done - b.done).map(w => el("label", { class: "shop-item" + (w.done ? " done" : "") },
-      el("input", { type: "checkbox", checked: !!w.done, onchange: e => { w.done = e.target.checked; save(); } }),
-      el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: (emoList.find(([re]) => re.test(w.name.toLowerCase())) || [, fallback])[1] }), w.name, w.where ? el("span", { class: "muted", text: " · " + w.where }) : null),
-      el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + w.name, text: "✕", onclick: e => { e.preventDefault(); items = items.filter(x => x !== w); save(); } })))
+    $(`#${key}-list`).replaceChildren(...(items.length ? [...items].sort((a, b) => a.done - b.done).map(w => lnForm(w) || el("div", { class: "shop-item ln-t" + (w.done ? " done" : "") },
+      // seuls la case et le nom cochent, comme dans les Courses
+      el("label", { class: "shop-tick" }, el("input", { type: "checkbox", checked: !!w.done, onchange: e => { w.done = e.target.checked; save(); } }),
+        el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: (emoList.find(([re]) => re.test(w.name.toLowerCase())) || [, fallback])[1] }), w.name, w.where ? el("span", { class: "muted", text: " · " + w.where }) : null)),
+      lnTools(w, w.name, render, () => { items = items.filter(x => x !== w); save(); }, () => [["name", "Nom", w.name], ["where", whereLabel, w.where]], v => { Object.assign(w, v); save(); })))
       : [el("p", { class: "muted", text: emptyText })]));
   };
   $(`#${key}-form`).addEventListener("submit", e => {
@@ -5720,8 +5777,8 @@ function simpleList(key, emoList, fallback, emptyText) {
   });
   render();
 }
-simpleList("wish", WISH_EMO, "🛍️", "Rien pour l'instant. Note ici ce que tu veux acheter un jour.");
-simpleList("pharma", PHARMA_EMO, "💊", "Rien à prendre à la pharmacie pour l'instant.");
+simpleList("wish", WISH_EMO, "🛍️", "Rien pour l'instant. Note ici ce que tu veux acheter un jour.", "Où ? (facultatif)");
+simpleList("pharma", PHARMA_EMO, "💊", "Rien à prendre à la pharmacie pour l'instant.", "Note (facultatif)");
 
 /* ---------- 🛍️ Boutiques (CéHa, 26/12) ----------
    Une seule page pour toutes les boutiques : on cherche par type (vêtements, parfumerie…) ou par nom, près de soi ou dans une ville.
@@ -6410,18 +6467,21 @@ $("#shop-habits-add").addEventListener("click", () => {
   $("#shop-msg").textContent = due.length ? `Ajouté : ${due.map(h => h.name).join(", ")}.` : "Rien à racheter pour l'instant.";
   saveShop();
 });
+const everyOpts = n => { const o = [[1, "Chaque jour"], [3, "Tous les 3 jours"], [7, "Chaque semaine"], [14, "Toutes les 2 semaines"], [30, "Chaque mois"], [90, "Tous les 3 mois"], [180, "Tous les 6 mois"], [365, "Chaque année"]]; return o.some(x => x[0] === n) ? o : [[n, `Tous les ${n} jours`], ...o]; };
 function renderHabits() {
   const month = todayISO().slice(0, 7);
   const spend = purchases.filter(p => p.date.startsWith(month) && p.price).reduce((s, p) => s + p.price, 0);
   $("#habit-spend").textContent = spend ? `Habituels ce mois : ${euro(spend)}` : "";
   $("#habit-list").replaceChildren(...habits.map(h => {
+    if (lnForm(h)) return lnForm(h);
     const l = lastBought(h.name), n4 = purchases.filter(p => p.name.toLowerCase() === h.name.toLowerCase() && daysUntil(p.date) >= -28).length;
     const due = habitDue(h), ago = l ? -daysUntil(l) : null;
     const sub = [l ? (ago === 0 ? "aujourd'hui" : `il y a ${ago} j`) : null, n4 ? `${n4}× en 4 sem.` : null, h.price ? euro(h.price) : null].filter(Boolean).join(" · ");
     return el("div", { class: "item" + (due ? " soon" : "") },
       el("button", { class: "btn" + (onList(h.name) ? "" : " primary"), type: "button", "aria-label": "Ajouter " + h.name + " à la liste", text: onList(h.name) ? "✓" : "+ 🛒", disabled: onList(h.name), onclick: () => { addToList(h.name); saveShop(); } }),
       el("div", { class: "what" }, el("div", {}, emoSpan(h.name, "⭐"), h.name, " ", el("span", { class: "pill" + (due ? " soon" : ""), text: due ? "à racheter" : ({ 3: "tous les 3 j", 7: "chaque semaine", 14: "toutes les 2 sem.", 30: "chaque mois" }[h.every] || `tous les ${h.every} j`) })), el("div", { class: "small muted", text: sub })),
-      el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer " + h.name, text: "✕", onclick: () => { habits = habits.filter(x => x !== h); saveShop(); } }));
+      lnTools(h, h.name, renderHabits, () => { habits = habits.filter(x => x !== h); saveShop(); }, () => [["name", "Produit", h.name], ["every", "Fréquence", h.every, "select", everyOpts(h.every)], ["price", "Prix (€)", h.price, "num"]],
+        v => { const was = h.name.toLowerCase(); if (v.name !== h.name) { shop.forEach(i => { if (i.name.toLowerCase() === was) { i.name = v.name; i.cat = rayonOf(v.name); } }); purchases.forEach(p => { if (p.name.toLowerCase() === was) p.name = v.name; }); } Object.assign(h, { name: v.name, every: +v.every, price: v.price }); saveShop(); }));
   }));
 }
 $("#habit-form").addEventListener("submit", e => { e.preventDefault(); habits.push({ id: uid(), name: $("#habit-name").value.trim(), every: +$("#habit-every").value, price: parseNum($("#habit-price").value) }); e.target.reset(); saveShop(); });
@@ -6468,8 +6528,8 @@ function renderMeter() {
   const anySample = R.some(r => r.sample);
   $("#meter-list").replaceChildren(
     ...(anySample ? [el("div", { class: "notice", text: "👀 Relevés d'exemple : ils partent dès ton premier relevé." })] : []),
-    ...R.slice(-4).reverse().map(r => el("div", { class: "item" }, el("div", { class: "when", text: new Date(r.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) }), el("div", { class: "what", text: `${r.index.toLocaleString("fr-FR")} ${M.unit}` }),
-      el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer ce relevé", text: "✕", onclick: () => { readings[meter] = readings[meter].filter(x => x !== r); saveMeters(); } }))));
+    ...R.slice(-4).reverse().map(r => lnForm(r) || el("div", { class: "item" }, el("div", { class: "when", text: new Date(r.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) }), el("div", { class: "what", text: `${r.index.toLocaleString("fr-FR")} ${M.unit}` }),
+      lnTools(r, "ce relevé", renderMeter, () => { readings[meter] = readings[meter].filter(x => x !== r); saveMeters(); }, () => [["index", `Index (${M.unit})`, r.index, "num"], ["date", "Jour", r.date, "date"]], v => { if (!v.date) return false; readings[meter] = readings[meter].filter(x => x === r || x.date !== v.date); Object.assign(r, v); delete r.sample; saveMeters(); }))));
   $("#meter-links").replaceChildren(...M.links.map(([href, t], i) => lb(href, meter === "elec" ? ["⚡", "💡"][i] : ["💧", "🚿"][i], t)));
 }
 $("#meter-form").addEventListener("submit", e => {
@@ -6508,9 +6568,11 @@ function renderTank() {
   const show = F.slice(-8);
   $("#tank-chart").replaceChildren(...(show.length > 1 ? [el("div", { class: "label", text: `Prix au litre (€), plein par plein` }), barsOf(show.map(f => f.pl), [v => num2(v, 2), show.map(f => shortDate(f.date))], "Prix au litre à chaque plein")] : []));
   if (!$("#tank-date").value) $("#tank-date").value = todayISO();
-  $("#tank-list").replaceChildren(...F.slice(-5).reverse().map(f => el("div", { class: "item" }, el("div", { class: "when", text: shortDate(f.date) }),
+  $("#tank-list").replaceChildren(...F.slice(-5).reverse().map(f => lnForm(f) || el("div", { class: "item" }, el("div", { class: "when", text: shortDate(f.date) }),
     el("div", { class: "what", text: `${num2(f.l, 2)} L × ${num2(f.pl, 3)} €/L = ${euro(f.tot)}` }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer ce plein", text: "✕", onclick: () => { tankFills = tankFills.filter(x => x !== f); saveTank(); } }))));
+    lnTools(f, "ce plein", renderTank, () => { tankFills = tankFills.filter(x => x !== f); saveTank(); }, () => [["l", "Litres", f.l, "num"], ["pl", "€/litre", f.pl, "num"], ["tot", "Total (€)", f.tot, "num"], ["date", "Jour", f.date, "date"]],
+      v => { if (!v.date || !(v.l > 0)) return false; const same = v.l === f.l && v.pl === f.pl; if (same && v.tot > 0) { if (v.tot !== f.tot) v.pl = v.tot / v.l; } else if (v.pl > 0) v.tot = v.l * v.pl; else if (v.tot > 0) v.pl = v.tot / v.l; else return false;
+        Object.assign(f, { l: Math.round(v.l * 100) / 100, pl: Math.round(v.pl * 1000) / 1000, tot: Math.round(v.tot * 100) / 100, date: v.date }); saveTank(); }))));
 }
 $("#tank-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -6542,8 +6604,8 @@ function renderPrices() {
   $("#pr-chart").replaceChildren(...(show.length > 1 ? [el("div", { class: "label", text: `${prCur} : prix payé (€)` }), barsOf(show.map(p => p.price), [v => num2(v, 2), show.map(p => shortDate(p.date))], "Évolution du prix de " + prCur)] : []));
   if (!$("#pr-date").value) $("#pr-date").value = todayISO();
   $("#pr-suggest").replaceChildren(...[...new Set([...names, ...habits.map(h => h.name)])].map(n => el("option", { value: n })));
-  $("#pr-list").replaceChildren(...P.slice(-5).reverse().map(p => el("div", { class: "item" }, el("div", { class: "when", text: shortDate(p.date) }), el("div", { class: "what", text: `${p.name} : ${euro(p.price)}` }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Supprimer ce prix", text: "✕", onclick: () => { priceLog = priceLog.filter(x => x !== p); savePriceLog(); } }))));
+  $("#pr-list").replaceChildren(...P.slice(-5).reverse().map(p => lnForm(p) || el("div", { class: "item" }, el("div", { class: "when", text: shortDate(p.date) }), el("div", { class: "what", text: `${p.name} : ${euro(p.price)}` }),
+    lnTools(p, "ce prix", renderPrices, () => { priceLog = priceLog.filter(x => x !== p); savePriceLog(); }, () => [["name", "Produit", p.name], ["price", "Prix (€)", p.price, "num"], ["date", "Jour", p.date, "date"]], v => { if (v.price == null || !v.date) return false; Object.assign(p, v); prCur = p.name; savePriceLog(); }))));
 }
 $("#pr-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -6558,11 +6620,12 @@ const choreLeft = c => c.last ? c.every + daysUntil(c.last) : 0;
 function renderChores() {
   chores.sort((a, b) => choreLeft(a) - choreLeft(b));
   $("#chore-list").replaceChildren(...chores.map(c => {
+    if (lnForm(c)) return lnForm(c);
     const left = choreLeft(c);
     return el("div", { class: "item" + (left < 0 ? " late" : left === 0 ? " soon" : "") },
       el("button", { class: "btn", type: "button", text: "✓", "aria-label": "Marquer fait : " + c.name, onclick: () => { c.last = todayISO(); saveChores(); } }),
-      el("div", { class: "what" }, el("div", {}, emoSpan(c.name, "✨"), c.name), el("div", { class: "small muted", text: (c.last ? `fait le ${new Date(c.last).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · ` : "") + ({ 1: "chaque jour", 7: "chaque semaine", 14: "toutes les 2 semaines", 30: "chaque mois", 90: "tous les 3 mois", 365: "chaque année" }[c.every] || `tous les ${c.every} jours`) })),
-      el("span", { class: "pill" + (left < 0 ? " warn" : left === 0 ? " soon" : ""), text: !c.last ? "à faire" : left < 0 ? `retard ${-left} j` : left === 0 ? "aujourd'hui" : `dans ${left} j` }));
+      el("div", { class: "what" }, el("div", {}, emoSpan(c.name, "✨"), c.name), el("div", { class: "small muted", text: (c.last ? `fait le ${new Date(c.last).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · ` : "") + ({ 1: "chaque jour", 7: "chaque semaine", 14: "toutes les 2 semaines", 30: "chaque mois", 90: "tous les 3 mois", 365: "chaque année" }[c.every] || `tous les ${c.every} jours`) }), el("span", { class: "pill" + (left < 0 ? " warn" : left === 0 ? " soon" : ""), text: !c.last ? "à faire" : left < 0 ? `retard ${-left} j` : left === 0 ? "aujourd'hui" : `dans ${left} j` })),
+      lnTools(c, c.name, renderChores, () => { chores = chores.filter(x => x !== c); saveChores(); }, () => [["name", "Tâche", c.name], ["every", "Fréquence", c.every, "select", everyOpts(c.every)]], v => { Object.assign(c, { name: v.name, every: +v.every }); saveChores(); }));
   }));
 }
 $("#chore-form").addEventListener("submit", e => { e.preventDefault(); chores.push({ id: uid(), name: $("#chore-name").value.trim(), every: +$("#chore-every").value, last: "" }); e.target.reset(); saveChores(); });
@@ -6636,12 +6699,14 @@ function renderLoyal() {
   $("#loyal-count").textContent = loyal.length ? `${loyal.length} carte${loyal.length > 1 ? "s" : ""}` : "";
   $("#loyal-suggest").replaceChildren(...LOYAL_BRANDS.map(([n]) => el("option", { value: n })));
   $("#loyal-list").replaceChildren(...(loyal.length ? loyal.map(c => {
-    const b = loyalBrand(c.name);
-    return el("button", { class: "loyal-card", type: "button", style: `background:${b ? b[2] : "#6d4bd1"}`, onclick: () => showLoyal(c.id),
-      oncontextmenu: e => { e.preventDefault(); if (confirm(`Supprimer la carte ${c.name} ?`)) { loyal = loyal.filter(x => x !== c); store.set("loyal", loyal); ticketDel("card-" + c.id).catch(() => {}); renderLoyal(); } } },
-      el("span", { text: c.name }), el("small", { text: c.num ? "•••• " + c.num.replace(/\s/g, "").slice(-4) : "🖼️ capture" }));
+    if (lnForm(c)) return lnForm(c);
+    const b = loyalBrand(c.name), del = () => { if (confirm(`Supprimer la carte ${c.name}\u00a0?`)) { loyal = loyal.filter(x => x !== c); store.set("loyal", loyal); ticketDel("card-" + c.id).catch(() => {}); renderLoyal(); } };
+    return el("div", { class: "loyal-w" }, el("button", { class: "loyal-card", type: "button", style: `background:${b ? b[2] : "#6d4bd1"}`, onclick: () => showLoyal(c.id),
+      oncontextmenu: e => { e.preventDefault(); del(); } },
+      el("span", { text: c.name }), el("small", { text: c.num ? "•••• " + c.num.replace(/\s/g, "").slice(-4) : "🖼️ capture" })),
+      lnTools(c, c.name, renderLoyal, del, () => [["name", "Magasin", c.name], ["num", "Numéro de la carte", c.num]], v => { if (!v.num && !c.img) return false; const k = loyalBrand(v.name); Object.assign(c, { name: k ? k[0] : v.name, num: v.num }); store.set("loyal", loyal); renderLoyal(); }));
   }) : [el("p", { class: "muted", text: "Ajoute ta première carte 👇", style: "grid-column:1/-1" })]));
-  if (loyal.length) $("#loyal-list").append(el("p", { class: "small muted", style: "grid-column:1/-1;margin:0", text: "Touche une carte pour l'afficher en caisse. Appui long pour la supprimer." }));
+  if (loyal.length) $("#loyal-list").append(el("p", { class: "small muted", style: "grid-column:1/-1;margin:0", text: "Touche une carte pour l’afficher en caisse. ✏ pour la corriger, ✕ pour la supprimer." }));
 }
 $("#loyal-img").addEventListener("change", e => { loyalFile = e.target.files[0] || null; $("#loyal-img-name").textContent = loyalFile ? "✅ Capture choisie" : ""; });
 $("#loyal-form").addEventListener("submit", async e => {
@@ -6687,15 +6752,16 @@ function renderAuto() {
         (v.log = v.log || []).push({ id: uid(), op: opSel.value, date: dIn.value, km, note: nIn.value.trim() });
         if (km > (v.km || 0)) v.km = km; saveAuto();
       } }, opSel, dIn, kIn, nIn, el("button", { class: "btn primary", type: "submit", text: "✅ Noter" })),
-      el("div", { class: "row", style: "margin-top:8px" },
+      lnForm(v), el("div", { class: "row", style: "margin-top:8px" },
+        el("button", { class: "btn", type: "button", text: "✏ Corriger le nom", onclick: () => lnOpen(v, renderAuto, [["name", "Véhicule", v.name], ["plate", "Immatriculation", v.plate]], n => { Object.assign(v, { name: n.name, plate: n.plate.toUpperCase() }); saveAuto(); }) }),
         el("button", { class: "btn", type: "button", text: "🔢 Mettre à jour les km", onclick: () => { const k = prompt("Kilométrage actuel ?", v.km || ""); const n = parseInt((k || "").replace(/\D/g, "")); if (n) { v.km = n; saveAuto(); } } }),
         v.doc ? el("button", { class: "btn primary", type: "button", text: "📄 Carte grise", onclick: () => showTicket("cg-" + v.id, "Carte grise " + v.name) })
               : el("button", { class: "btn", type: "button", text: "📄 Ajouter la carte grise", onclick: () => pickFile(async f => { try { await ticketPut("cg-" + v.id, f); v.doc = true; saveAuto(); } catch { alert("Impossible d'enregistrer sur ce téléphone."); } }) })),
       el("details", {}, el("summary", { text: `📒 Carnet d'entretien (${log.length})` }),
-        el("div", { class: "list" }, ...(log.length ? log.map(l => el("div", { class: "item" },
+        el("div", { class: "list" }, ...(log.length ? log.map(l => lnForm(l) || el("div", { class: "item" },
           el("div", { class: "when", text: l.date ? new Date(l.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "2-digit" }) : "" }),
           el("div", { class: "what" }, el("div", { text: ((rules.find(r => r[0] === l.op) || [, "🔧 Autre"])[1]) + (l.km ? ` · ${l.km.toLocaleString("fr-FR")} km` : "") }), l.note ? el("div", { class: "small muted", text: l.note }) : null),
-          el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer", text: "✕", onclick: () => { v.log = v.log.filter(x => x !== l); saveAuto(); } })))
+          lnTools(l, "cet entretien", renderAuto, () => { v.log = v.log.filter(x => x !== l); saveAuto(); }, () => [["op", "Entretien", l.op, "select", [...opSel.options].map(o => [o.value, o.text])], ["date", "Jour", l.date, "date"], ["km", "Kilométrage", l.km || "", "num"], ["note", "Note", l.note]], n => { Object.assign(l, n, { km: n.km || 0 }); saveAuto(); })))
           : [el("p", { class: "muted", text: "Note ici chaque entretien : l'appli calcule le prochain." })])),
         el("button", { class: "btn", type: "button", style: "margin-top:8px", text: "🗑️ Supprimer ce véhicule", onclick: () => { if (confirm(`Supprimer ${v.name} et son carnet ?`)) { if (v.doc) ticketDel("cg-" + v.id).catch(() => {}); vehicles = vehicles.filter(x => x !== v); saveAuto(); } } })));
   }));
@@ -6719,12 +6785,12 @@ function renderVtix() {
   const today = new Date().toISOString().slice(0, 10);
   $("#vt-count").textContent = vtix.length ? `${vtix.length} billet${vtix.length > 1 ? "s" : ""}` : "";
   const sorted = [...vtix].sort((a, b) => ((a.date || "9999") < today) - ((b.date || "9999") < today) || (a.date || "9999").localeCompare(b.date || "9999"));
-  $("#vt-list").replaceChildren(...(sorted.length ? sorted.map(t => el("div", { class: "shop-item" + (t.date && t.date < today ? " done" : "") },
+  $("#vt-list").replaceChildren(...(sorted.length ? sorted.map(t => lnForm(t) || el("div", { class: "shop-item ln-t" + (t.date && t.date < today ? " done" : "") },
     el("button", { class: "what", type: "button", style: "border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0", onclick: () => showTicket(t.id, t.name) },
       el("i", { class: "emo", "aria-hidden": "true", text: /avion|vol|easyjet|air/i.test(t.name) ? "✈️" : /car|bus|flix|blabla/i.test(t.name) ? "🚌" : "🚆" }), el("strong", { text: t.name }),
       t.date ? el("span", { class: "muted", text: " · " + new Date(t.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) }) : null),
-    el("button", { class: "btn primary", type: "button", style: "padding:4px 10px", text: "🎫 Afficher", onclick: () => showTicket(t.id, t.name) }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + t.name, text: "✕", onclick: () => { if (!confirm("Supprimer ce billet ?")) return; ticketDel(t.id).catch(() => {}); vtix = vtix.filter(x => x !== t); store.set("vtix", vtix); renderVtix(); } })))
+    lnTools(t, t.name, renderVtix, () => { if (!confirm("Supprimer ce billet\u00a0?")) return; ticketDel(t.id).catch(() => {}); vtix = vtix.filter(x => x !== t); store.set("vtix", vtix); renderVtix(); }, () => [["name", "Billet", t.name], ["date", "Jour", t.date, "date"]], v => { Object.assign(t, v); store.set("vtix", vtix); renderVtix(); }),
+    el("div", { class: "ln-more" }, el("button", { class: "btn primary", type: "button", style: "padding:4px 10px", text: "🎫 Afficher", onclick: () => showTicket(t.id, t.name) }))))
     : [el("p", { class: "muted", text: "Aucun billet rangé pour l'instant 🧳" })]));
 }
 $("#vt-form").addEventListener("submit", e => {
@@ -6752,28 +6818,32 @@ function syncOutings() {
     if (ign.includes(e.id)) return;
     outings.push({ id: uid(), name: e.title, where: shortPlace(e.place), date: e.date, time: e.time || "", done: false, from: e.id });
   });
-  const want = outings.filter(o => o.date && o.time && !o.done && o.date >= today && !events.some(g => g.gcal && outSame(g, { date: o.date, title: o.name })));
+  const want = outings.filter(o => o.date && o.time && !o.done && o.date >= today && !events.some(g => g.gcal && (outSame(g, { date: o.date, title: o.name }) || (g.id === o.from && g.date === o.date))));
   events = events.filter(e => !e.out || want.some(o => "o:" + o.id === e.id));
   want.forEach(o => { const id = "o:" + o.id, cur = events.find(e => e.id === id), ev = { id, title: o.name, date: o.date, time: o.time, place: o.where || "", remind: 60, out: true, cal: "Sorties" };
     if (!cur) events.push(ev); else Object.assign(cur, ev); });
   if (JSON.stringify([outings, events]) !== before) { store.set("outings", outings); store.set("events", events); try { renderAgenda(); scheduleReminders(); } catch {} }
 }
 const outChanged = () => { store.set("outings", outings); try { syncOutings(); } catch {} renderOutings(); renderTiles(); };
+/* Corriger une sortie : si elle vient de Google Agenda, on retient l'original pour qu'il ne revienne pas en double */
+function outEdit(o, v) { if (o.from && !store.get("outIgnored", []).includes(o.from)) store.set("outIgnored", [...store.get("outIgnored", []), o.from]); Object.assign(o, v); outChanged(); }
 function renderOutings() {
   $("#outing-count").textContent = outings.length ? `${outings.filter(o => !o.done).length} à voir` : "";
   const sorted = [...outings].sort((a, b) => a.done - b.done || (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""));
-  $("#outing-list").replaceChildren(...(sorted.length ? sorted.map(o => el("label", { class: "shop-item" + (o.done ? " done" : "") },
-    el("input", { type: "checkbox", checked: !!o.done, "aria-label": "Vu", onchange: e => { o.done = e.target.checked; outChanged(); } }),
+  $("#outing-list").replaceChildren(...(sorted.length ? sorted.map(o => lnForm(o) || el("div", { class: "shop-item ln-t" + (o.done ? " done" : "") },
+    el("label", { class: "shop-tick" }, el("input", { type: "checkbox", checked: !!o.done, "aria-label": "Vu", onchange: e => { o.done = e.target.checked; outChanged(); } }),
     el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: (OUT_EMO.find(([re]) => re.test(o.name.toLowerCase())) || [, "🎨"])[1] }), o.name,
-      el("span", { class: "muted", text: [o.where && " · 📍 " + o.where, o.date && (o.time ? ` · 🗓️ le ${new Date(o.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}` : ` · jusqu'au ${new Date(o.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`), o.time && ` · 🕘 ${o.time.replace(":", "h")}`].filter(Boolean).join("") })),
+      el("span", { class: "muted", text: [o.where && " · 📍 " + o.where, o.date && (o.time ? ` · 🗓️ le ${new Date(o.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}` : ` · jusqu'au ${new Date(o.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`), o.time && ` · 🕘 ${o.time.replace(":", "h")}`].filter(Boolean).join("") }))),
+    lnTools(o, o.name, renderOutings, () => { if (o.ticket) ticketDel(o.id).catch(() => {}); if (o.from) store.set("outIgnored", [...store.get("outIgnored", []), o.from]); outings = outings.filter(x => x !== o); outChanged(); },
+      () => [["name", "Sortie", o.name], ["where", "Où", o.where], ["date", "Date (ou jusqu’à quand)", o.date, "date"], ["time", "Heure", o.time, "time"]], v => outEdit(o, v)),
+    el("div", { class: "ln-more" },
     el("button", { class: "icon-btn", type: "button", "aria-label": "Mettre l'heure", title: "Mettre l'heure", text: "🕘", onclick: e => { e.preventDefault(); const v = prompt("À quelle heure ? (ex. 20:30, vide pour enlever)", o.time || ""); if (v === null) return; const m = /^\s*(\d{1,2})\s*(?:[:hH]\s*(\d{0,2}))?\s*$/.exec(v); if (v.trim() && !m) { alert("Écris par exemple 20:30"); return; } o.time = m ? String(Math.min(23, +m[1])).padStart(2, "0") + ":" + String(Math.min(59, +(m[2] || 0))).padStart(2, "0") : ""; outChanged(); } }),
     o.date && o.time ? el("a", { class: "icon-btn", href: gcalLink({ title: o.name, date: o.date, time: o.time, place: o.where }), target: "_blank", rel: "noopener", "aria-label": "Mettre dans Google Agenda", title: "Mettre dans Google Agenda", text: "📅" }) : null,
     el("a", { class: "icon-btn", href: `https://www.google.com/search?q=${encodeURIComponent(o.name + " " + (o.where || ""))}`, target: "_blank", rel: "noopener", "aria-label": "Infos", text: "🔎" }),
     o.ticket
       ? el("button", { class: "btn primary", type: "button", style: "padding:4px 10px", text: "🎟️ Billet", onclick: async e => {
           e.preventDefault(); showTicket(o.id, o.name); } })
-      : el("button", { class: "icon-btn", type: "button", "aria-label": "Ajouter le billet", title: "Ajouter le billet", text: "🎟️", onclick: e => { e.preventDefault(); ticketPick(o); } }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + o.name, text: "✕", onclick: e => { e.preventDefault(); if (o.ticket) ticketDel(o.id).catch(() => {}); if (o.from) store.set("outIgnored", [...store.get("outIgnored", []), o.from]); outings = outings.filter(x => x !== o); outChanged(); } })))
+      : el("button", { class: "icon-btn", type: "button", "aria-label": "Ajouter le billet", title: "Ajouter le billet", text: "🎟️", onclick: e => { e.preventDefault(); ticketPick(o); } }))))
     : [el("p", { class: "muted", text: "Note ici les sorties qui te font envie ✨" })]));
 }
 function ticketPick(o) {
@@ -6792,10 +6862,10 @@ function renderStars() {
 }
 function renderFilms() {
   $("#film-count").textContent = films.length ? `${films.length} film${films.length > 1 ? "s" : ""}` : "";
-  $("#film-list").replaceChildren(...(films.length ? [...films].reverse().map(f => el("div", { class: "shop-item" },
+  $("#film-list").replaceChildren(...(films.length ? [...films].reverse().map(f => lnForm(f) || el("div", { class: "shop-item ln-t" },
     el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: "🎬" }), el("strong", { text: f.name }), el("span", { text: " " + "⭐".repeat(f.stars) }),
       f.note ? el("div", { class: "small muted", text: f.note }) : null),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + f.name, text: "✕", onclick: () => { films = films.filter(x => x !== f); store.set("films", films); renderFilms(); } })))
+    lnTools(f, f.name, renderFilms, () => { films = films.filter(x => x !== f); store.set("films", films); renderFilms(); }, () => [["name", "Titre", f.name], ["stars", "Étoiles", f.stars, "stars"], ["note", "Un petit mot (facultatif)", f.note]], n => { Object.assign(f, n); store.set("films", films); renderFilms(); })))
     : [el("p", { class: "muted", text: "Note ici les films que tu as adorés 🍿" })]));
 }
 $("#film-form").addEventListener("submit", e => {
@@ -6810,10 +6880,10 @@ function renderBookStars() {
 }
 function renderBooks() {
   $("#book-count").textContent = books.length ? `${books.length} livre${books.length > 1 ? "s" : ""}` : "";
-  $("#book-list").replaceChildren(...(books.length ? [...books].reverse().map(b => el("div", { class: "shop-item" },
+  $("#book-list").replaceChildren(...(books.length ? [...books].reverse().map(b => lnForm(b) || el("div", { class: "shop-item ln-t" },
     el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: "📖" }), el("strong", { text: b.name }), el("span", { text: " " + "⭐".repeat(b.stars) }),
       b.note ? el("div", { class: "small muted", text: b.note }) : null),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + b.name, text: "✕", onclick: () => { books = books.filter(x => x !== b); store.set("books", books); renderBooks(); } })))
+    lnTools(b, b.name, renderBooks, () => { books = books.filter(x => x !== b); store.set("books", books); renderBooks(); }, () => [["name", "Titre", b.name], ["stars", "Étoiles", b.stars, "stars"], ["note", "Un petit mot (facultatif)", b.note]], n => { Object.assign(b, n); store.set("books", books); renderBooks(); })))
     : [el("p", { class: "muted", text: "Note ici les livres que tu as adorés 📚" })]));
 }
 $("#book-form").addEventListener("submit", e => {
@@ -6828,10 +6898,10 @@ function renderLovedStars() {
 }
 function renderLoved() {
   $("#loved-count").textContent = loved.length ? `${loved.length} sortie${loved.length > 1 ? "s" : ""}` : "";
-  $("#loved-list").replaceChildren(...(loved.length ? [...loved].reverse().map(o => el("div", { class: "shop-item" },
+  $("#loved-list").replaceChildren(...(loved.length ? [...loved].reverse().map(o => lnForm(o) || el("div", { class: "shop-item ln-t" },
     el("span", { class: "what" }, el("i", { class: "emo", "aria-hidden": "true", text: (OUT_EMO.find(([re]) => re.test(o.name.toLowerCase())) || [, "💖"])[1] }), el("strong", { text: o.name }), el("span", { text: " " + "⭐".repeat(o.stars) }),
       o.note ? el("div", { class: "small muted", text: o.note }) : null),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Retirer " + o.name, text: "✕", onclick: () => { loved = loved.filter(x => x !== o); store.set("lovedOutings", loved); renderLoved(); } })))
+    lnTools(o, o.name, renderLoved, () => { loved = loved.filter(x => x !== o); store.set("lovedOutings", loved); renderLoved(); }, () => [["name", "Titre", o.name], ["stars", "Étoiles", o.stars, "stars"], ["note", "Un petit mot (facultatif)", o.note]], n => { Object.assign(o, n); store.set("lovedOutings", loved); renderLoved(); })))
     : [el("p", { class: "muted", text: "Note ici les sorties que tu as adorées 💖" })]));
 }
 $("#loved-form").addEventListener("submit", e => {
@@ -7325,8 +7395,8 @@ function renderCycle() {
   const gaps = cycles.slice(1).map((d, i) => dd(cycles[i], d)).filter(g => g >= 18 && g <= 45).slice(-6);
   const len = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 28, last = cycles[cycles.length - 1];
   const durs = cycles.filter(c => cycleEnds[c]).map(c => dd(c, cycleEnds[c]) + 1).filter(n => n > 0 && n < 12), rl = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 5;
-  $("#cyc-list").replaceChildren(...[...cycles].reverse().slice(0, 8).map(d => el("div", { class: "item" }, el("div", { class: "what", text: "🩸 " + new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) + (cycleEnds[d] ? " → " + new Date(cycleEnds[d] + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : "") }),
-    el("button", { class: "icon-btn", type: "button", "aria-label": "Effacer", text: "✕", onclick: () => { cycles = cycles.filter(x => x !== d); saveCycles(); } }))));
+  $("#cyc-list").replaceChildren(...[...cycles].reverse().slice(0, 8).map(d => lnForm("cyc:" + d) || el("div", { class: "item" }, el("div", { class: "what", text: "🩸 " + new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) + (cycleEnds[d] ? " → " + new Date(cycleEnds[d] + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : "") }),
+    lnTools("cyc:" + d, "cette date", renderCycle, () => { cycles = cycles.filter(x => x !== d); saveCycles(); }, () => [["a", "1er jour", d, "date"], ["b", "Dernier jour (facultatif)", cycleEnds[d], "date"]], v => { if (v.b && v.b < v.a) return false; cycles = cycles.filter(x => x !== d); delete cycleEnds[d]; cycles.push(v.a); if (v.b) cycleEnds[v.a] = v.b; else delete cycleEnds[v.a]; saveCycles(); }))));
   if (!last) { $("#cyc-body").replaceChildren(el("p", { class: "muted", text: "Touche le bouton le 1er jour de tes règles : je calcule les prochaines toute seule." })); return; }
   const day = dd(last, todayISO()) + 1, next = new Date(new Date(last + "T12:00").getTime() + len * DAY), inDays = dd(todayISO(), ymd(next)), ov = len - 14;
   $("#cyc-body").replaceChildren(
@@ -7359,7 +7429,7 @@ function renderBien() {
     el("div", { class: "ion-chart" }, ...ION.map(([c, n, m]) => el("div", { class: "ion-c" }, el("i", { style: `background:${c}` }), el("span", {}, el("b", { text: n }), " : " + m)))),
     el("div", { class: "truth" }, el("b", { text: "💡 Pour être honnête : " }), "la couleur vient surtout de l'électrode qui rouille, du sel et de l'eau. L'eau change même sans pieds dedans. Les médecins rappellent que le foie et les reins font seuls la détox. Profite-en comme d'un vrai moment de détente pour les pieds 🌿"),
     el("p", { class: "warn small", style: "margin-top:8px", text: "⚠️ Pas avec un pacemaker ou un implant électronique, enceinte, si épilepsie, ni sur une plaie ou une peau abîmée. Diabète avec pieds sensibles : demander au médecin." }));
-  $("#bien-mine").replaceChildren(...bienMine.map(r => el("details", { class: "dk" }, el("summary", {}, el("span", { text: "📝 " + r.t }), el("button", { class: "icon-btn", type: "button", text: "✕", "aria-label": "Supprimer " + r.t, onclick: ev => { ev.preventDefault(); bienMine = bienMine.filter(x => x.id !== r.id); store.set("bienMine", bienMine); renderBien(); } })), el("p", { style: "white-space:pre-wrap;margin:4px 0", text: r.x }))));
+  $("#bien-mine").replaceChildren(...bienMine.map(r => lnForm(r) || el("details", { class: "dk" }, el("summary", {}, el("span", { text: "📝 " + r.t }), lnTools(r, r.t, renderBien, () => { bienMine = bienMine.filter(x => x.id !== r.id); store.set("bienMine", bienMine); renderBien(); }, () => [["t", "Nom", r.t], ["x", "Recette", r.x, "long"]], v => { Object.assign(r, v); store.set("bienMine", bienMine); renderBien(); })), el("p", { style: "white-space:pre-wrap;margin:4px 0", text: r.x }))));
 }
 $("#bien-form").addEventListener("submit", e => { e.preventDefault(); bienMine.push({ id: uid(), t: $("#bien-t").value.trim(), x: $("#bien-x").value.trim() }); store.set("bienMine", bienMine); e.target.reset(); renderBien(); });
 renderPrayers(); renderRamadan(); setInterval(renderPrayers, 60000);
@@ -7382,7 +7452,7 @@ try {
     const go = () => {
       if (!ready || document.hidden) return;
       const a = document.activeElement;
-      if (Date.now() - touch < 15000 || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (typed && typed.isConnected && typed.value) || document.querySelector(".sheet, #lec, #vg, #caisse, #add-pop:not([hidden]), #plus-pop:not([hidden]), #talk:not([hidden]), #trip-page, #ly-schedule-page, dialog[open]")) return;
+      if (Date.now() - touch < 15000 || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (typed && typed.isConnected && typed.value) || document.querySelector(".ln-edit, .shop-edit, .sheet, #lec, #vg, #caisse, #add-pop:not([hidden]), #plus-pop:not([hidden]), #talk:not([hidden]), #trip-page, #ly-schedule-page, dialog[open]")) return;
       ready = false;
       try { const v = document.documentElement.dataset.view || "home"; sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: v, page: pageNow[v], scroll: window.scrollY })); } catch {}
       location.reload();
@@ -7591,7 +7661,7 @@ const scheduleRefresh = () => {
     const a = document.activeElement;
     if (document.hidden || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
     /* jamais de rechargement tant que tu es dans une page ouverte (horaires, trajet, recette…), qu'une recherche tourne ou que tu viens de toucher l'écran : on réessaie plus tard */
-    if (Object.keys(lyPend).length || document.querySelector(".sheet, #trip-page, #ly-schedule-page") || Date.now() - lastInteraction < 20000) { clearTimeout(refreshTimer); refreshTimer = setTimeout(scheduleRefresh, 8000); return; }
+    if (Object.keys(lyPend).length || document.querySelector(".sheet, #trip-page, #ly-schedule-page, .ln-edit, .shop-edit") || Date.now() - lastInteraction < 20000) { clearTimeout(refreshTimer); refreshTimer = setTimeout(scheduleRefresh, 8000); return; }
     wantReload = false;
     try { sessionStorage.setItem("mq:restoreView", JSON.stringify({ view: store.get("view", "home"), page: pageNow[store.get("view", "home")], scroll: window.scrollY })); } catch {}
     location.reload();
